@@ -1,0 +1,38 @@
+﻿@model IEnumerable<CashSession>
+
+<h2>جلسات الصندوق</h2>
+
+<a asp-action="Create" class="btn btn-primary">فتح جلسة جديدة</a>
+
+<table class="table mt-3">
+    <thead>
+        <tr>
+            <th>المستخدم</th>
+            <th>وقت الافتتاح</th>
+            <th>وقت الإغلاق</th>
+            <th>رصيد الافتتاح</th>
+            <th>رصيد الإغلاق</th>
+            <th>الفرق</th>
+            <th>إجراءات</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var session in Model)
+        {
+            <tr>
+                <td>@session.User?.UserName</td>
+                <td>@session.OpenTime.ToString("g")</td>
+                <td>@(session.CloseTime.HasValue ? session.CloseTime.Value.ToString("g") : "-")</td>
+                <td>@session.OpeningBalance.ToString("N2")</td>
+                <td>@session.ClosingBalance.ToString("N2")</td>
+                <td>@session.Difference.ToString("N2")</td>
+                <td>
+                    @if (!session.CloseTime.HasValue)
+                    {
+                        <a asp-action="Details" asp-route-id="@session.SessionID" class="btn btn-warning btn-sm">إغلاق</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

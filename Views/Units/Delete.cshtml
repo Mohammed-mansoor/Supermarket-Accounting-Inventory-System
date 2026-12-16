@@ -1,0 +1,95 @@
+﻿@model Unit
+
+@{
+    ViewData["Title"] = "حذف الوحدة";
+
+    int productsCount =
+        ViewBag.ProductsCount ?? 0;
+
+    int conversionsCount =
+        ViewBag.ConversionsCount ?? 0;
+}
+
+<div class="container py-4">
+
+    <div class="card border-0 shadow-sm rounded-4">
+
+        <div class="card-header bg-danger text-white p-4">
+
+            <h4 class="fw-bold">
+                🗑️ حذف الوحدة
+            </h4>
+
+        </div>
+
+        <div class="card-body p-4">
+
+            @if (productsCount > 0 ||
+            conversionsCount > 0)
+            {
+                <div class="alert alert-warning">
+
+                    ⚠️ لا يمكن حذف هذه الوحدة لأنها مستخدمة.
+
+                    <br />
+
+                    المنتجات المرتبطة:
+                    <strong>@productsCount</strong>
+
+                    <br />
+
+                    تحويلات الوحدات:
+                    <strong>@conversionsCount</strong>
+
+                </div>
+
+                <a asp-action="Index"
+               class="btn btn-secondary">
+                    ↩️ رجوع
+                </a>
+            }
+            else
+            {
+                <div class="alert alert-danger">
+
+                    هل أنت متأكد من حذف:
+
+                    <strong>
+                        @Model.Code - @Model.Name
+                    </strong>
+
+                    ؟
+
+                </div>
+
+                <form asp-action="DeleteConfirmed"
+                  method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                       name="id"
+                       value="@Model.UnitID" />
+
+                    <div class="d-flex gap-2">
+
+                        <a asp-action="Index"
+                       class="btn btn-secondary">
+                            إلغاء
+                        </a>
+
+                        <button type="submit"
+                            class="btn btn-danger">
+                            🗑️ تأكيد الحذف
+                        </button>
+
+                    </div>
+
+                </form>
+            }
+
+        </div>
+
+    </div>
+
+</div>

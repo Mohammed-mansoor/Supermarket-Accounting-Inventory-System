@@ -1,0 +1,1409 @@
+﻿@model DashboardViewModel
+
+@{
+    ViewData["Title"] = "لوحة التحكم";
+
+    string[] months =
+    {
+        "يناير",
+        "فبراير",
+        "مارس",
+        "أبريل",
+        "مايو",
+        "يونيو",
+        "يوليو",
+        "أغسطس",
+        "سبتمبر",
+        "أكتوبر",
+        "نوفمبر",
+        "ديسمبر"
+    };
+
+    var sales =
+        Model.SalesChart
+            .OrderBy(x => x.Month)
+            .ToList();
+
+    var purchases =
+        Model.PurchaseChart
+            .OrderBy(x => x.Month)
+            .ToList();
+
+    var stock =
+        Model.StockChart
+            .OrderBy(x => x.Month)
+            .ToList();
+
+    var maxSales =
+        sales.Any()
+            ? Math.Max(
+                sales.Max(x => x.Amount),
+                1m)
+            : 1m;
+
+    var maxPurchases =
+        purchases.Any()
+            ? Math.Max(
+                purchases.Max(x => x.Amount),
+                1m)
+            : 1m;
+
+    var maxStock =
+        stock.Any()
+            ? Math.Max(
+                stock.Max(x => Math.Abs(x.Amount)),
+                1m)
+            : 1m;
+
+    var profitClass =
+        Model.Profit >= 0
+            ? "text-success"
+            : "text-danger";
+
+    var cashClass =
+        Model.CashBalance >= 0
+            ? "text-success"
+            : "text-danger";
+
+    var alertCount =
+        0;
+
+    if (Model.CustomerDebts > 0)
+        alertCount++;
+
+    if (Model.SupplierDebts > 0)
+        alertCount++;
+
+    if (Model.LowStock != null &&
+        Model.LowStock.Any())
+        alertCount++;
+
+    if (Model.OpenCash)
+        alertCount++;
+}
+
+<div class="container-fluid py-4 dashboard-page">
+
+    <!-- ===================================================== -->
+    <!-- Header -->
+    <!-- ===================================================== -->
+
+    <div class="dashboard-hero mb-4">
+
+        <div>
+
+            <div class="hero-badge">
+                نظام الإدارة والمبيعات والمخزون والمحاسبة
+            </div>
+
+            <h1>
+                لوحة التحكم
+            </h1>
+
+            <p>
+                مؤشرات التشغيل والحركة المالية والمحاسبية في مكان واحد.
+            </p>
+
+            <span class="hero-date">
+                <i class="bi bi-calendar3 me-1"></i>
+                @DateTime.Now.ToString("yyyy/MM/dd HH:mm")
+            </span>
+
+        </div>
+
+        <div class="hero-actions">
+
+            <a asp-controller="ManualJournal"
+               asp-action="Create"
+               class="btn btn-light">
+
+                <i class="bi bi-journal-plus me-1"></i>
+                قيد يدوي
+
+            </a>
+
+            <a asp-controller="ChartOfAccount"
+               asp-action="Index"
+               class="btn btn-outline-light">
+
+                <i class="bi bi-diagram-3-fill me-1"></i>
+                الدليل المحاسبي
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- KPI -->
+    <!-- ===================================================== -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="kpi-card">
+
+                <div class="kpi-icon">
+                    <i class="bi bi-cart-check-fill"></i>
+                </div>
+
+                <span>
+                    مبيعات اليوم
+                </span>
+
+                <strong>
+                    @Model.TodaySales.ToString("N2")
+                </strong>
+
+                <small>
+                    إجمالي مبيعات اليوم
+                </small>
+
+            </div>
+
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="kpi-card">
+
+                <div class="kpi-icon">
+                    <i class="bi bi-bag-check-fill"></i>
+                </div>
+
+                <span>
+                    مشتريات اليوم
+                </span>
+
+                <strong>
+                    @Model.TodayPurchases.ToString("N2")
+                </strong>
+
+                <small>
+                    إجمالي مشتريات اليوم
+                </small>
+
+            </div>
+
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="kpi-card">
+
+                <div class="kpi-icon">
+                    <i class="bi bi-cash-stack"></i>
+                </div>
+
+                <span>
+                    رصيد الصندوق
+                </span>
+
+                <strong class="@cashClass">
+                    @Model.CashBalance.ToString("N2")
+                </strong>
+
+                <small>
+                    الحساب 1110
+                </small>
+
+            </div>
+
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="kpi-card">
+
+                <div class="kpi-icon">
+                    <i class="bi bi-graph-up-arrow"></i>
+                </div>
+
+                <span>
+                    صافي نتيجة الشهر
+                </span>
+
+                <strong class="@profitClass">
+                    @Model.Profit.ToString("N2")
+                </strong>
+
+                <small>
+                    من القيود المحاسبية
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- Basic stats -->
+    <!-- ===================================================== -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-xl-3 col-md-6">
+            <div class="mini-card">
+                <span>العملاء</span>
+                <strong>@Model.CustomersCount</strong>
+                <small>العملاء المسجلون</small>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="mini-card">
+                <span>الموردون</span>
+                <strong>@Model.SuppliersCount</strong>
+                <small>الموردون المسجلون</small>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="mini-card">
+                <span>المنتجات</span>
+                <strong>@Model.ProductsCount</strong>
+                <small>الأصناف الحالية</small>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="mini-card">
+                <span>الفواتير</span>
+                <strong>@Model.InvoiceCount</strong>
+                <small>بيع وشراء</small>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- Charts -->
+    <!-- ===================================================== -->
+
+    <div class="row g-4 mb-4">
+
+        <!-- Sales -->
+
+        <div class="col-xl-4">
+
+            <div class="panel-card">
+
+                <div class="panel-header">
+
+                    <div>
+                        <strong>
+                            المبيعات الشهرية
+                        </strong>
+
+                        <small>
+                            @DateTime.Now.Year
+                        </small>
+                    </div>
+
+                    <i class="bi bi-bar-chart-fill"></i>
+
+                </div>
+
+                <div class="chart-area">
+
+                    @for (var i = 0; i < sales.Count; i++)
+                    {
+                        var value =
+                        sales[i].Amount;
+
+                        var width =
+                        (double)(
+                        value /
+                        maxSales *
+                        100m);
+
+                        <div class="chart-row">
+
+                            <span>
+                                @months[i]
+                            </span>
+
+                            <div class="chart-track">
+
+                                <div class="chart-fill sales"
+                                 style="width:@width.ToString("0.##")%;">
+                                </div>
+
+                            </div>
+
+                            <small>
+                                @value.ToString("N0")
+                            </small>
+
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Purchases -->
+
+        <div class="col-xl-4">
+
+            <div class="panel-card">
+
+                <div class="panel-header">
+
+                    <div>
+                        <strong>
+                            المشتريات الشهرية
+                        </strong>
+
+                        <small>
+                            @DateTime.Now.Year
+                        </small>
+                    </div>
+
+                    <i class="bi bi-graph-up"></i>
+
+                </div>
+
+                <div class="chart-area">
+
+                    @for (var i = 0; i < purchases.Count; i++)
+                    {
+                        var value =
+                        purchases[i].Amount;
+
+                        var width =
+                        (double)(
+                        value /
+                        maxPurchases *
+                        100m);
+
+                        <div class="chart-row">
+
+                            <span>
+                                @months[i]
+                            </span>
+
+                            <div class="chart-track">
+
+                                <div class="chart-fill purchases"
+                                 style="width:@width.ToString("0.##")%;">
+                                </div>
+
+                            </div>
+
+                            <small>
+                                @value.ToString("N0")
+                            </small>
+
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Stock -->
+
+        <div class="col-xl-4">
+
+            <div class="panel-card">
+
+                <div class="panel-header">
+
+                    <div>
+                        <strong>
+                            حركة المخزون
+                        </strong>
+
+                        <small>
+                            صافي الحركة
+                        </small>
+                    </div>
+
+                    <i class="bi bi-box-seam-fill"></i>
+
+                </div>
+
+                <div class="chart-area">
+
+                    @for (var i = 0; i < stock.Count; i++)
+                    {
+                        var value =
+                        stock[i].Amount;
+
+                        var width =
+                        (double)(
+                        Math.Abs(value) /
+                        maxStock *
+                        100m);
+
+                        <div class="chart-row">
+
+                            <span>
+                                @months[i]
+                            </span>
+
+                            <div class="chart-track">
+
+                                <div class="chart-fill stock"
+                                 style="width:@width.ToString("0.##")%;">
+                                </div>
+
+                            </div>
+
+                            <small class="@(value < 0
+                                ? "text-danger"
+                                : "text-success")">
+
+                                @value.ToString("N0")
+
+                            </small>
+
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- آخر المبيعات / الصندوق -->
+    <!-- ===================================================== -->
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-xl-6">
+
+            <div class="panel-card">
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <strong>
+                            آخر المبيعات
+                        </strong>
+
+                        <small>
+                            أحدث 10 فواتير
+                        </small>
+
+                    </div>
+
+                </div>
+
+                <div class="table-responsive">
+
+                    <table class="dashboard-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>الفاتورة</th>
+                                <th>التاريخ</th>
+                                <th>العميل</th>
+                                <th>المبلغ</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @if (Model.LastSales != null &&
+                            Model.LastSales.Any())
+                            {
+                                foreach (var sale in Model.LastSales)
+                                {
+                                    <tr>
+
+                                        <td class="reference">
+                                            @sale.Salecode
+                                        </td>
+
+                                        <td>
+                                            @sale.Date.ToString(
+                                    "MM/dd HH:mm")
+                                        </td>
+
+                                        <td>
+                                            @(sale.Customer?.Name ?? "نقدي")
+                                        </td>
+
+                                        <td class="amount-positive">
+                                            @sale.TotalAmount.ToString("N2")
+                                        </td>
+
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="4"
+                                    class="empty-cell">
+                                        لا توجد مبيعات.
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-xl-6">
+
+            <div class="panel-card">
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <strong>
+                            آخر عمليات الصندوق
+                        </strong>
+
+                        <small>
+                            أحدث الحركات
+                        </small>
+
+                    </div>
+
+                </div>
+
+                <div class="table-responsive">
+
+                    <table class="dashboard-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>التاريخ</th>
+                                <th>المرجع</th>
+                                <th>الحركة</th>
+                                <th>المبلغ</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @if (Model.LastCashTransactions != null &&
+                            Model.LastCashTransactions.Any())
+                            {
+                                foreach (var transaction
+                                in Model.LastCashTransactions)
+                                {
+                                    <tr>
+
+                                        <td>
+                                            @transaction.Date.ToString(
+                                    "MM/dd HH:mm")
+                                        </td>
+
+                                        <td class="reference">
+                                            @transaction.Reference
+                                        </td>
+
+                                        <td>
+
+                                            @if (transaction.IsIncoming)
+                                            {
+                                                <span class="status-badge incoming">
+                                                    قبض
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="status-badge outgoing">
+                                                    صرف
+                                                </span>
+                                            }
+
+                                        </td>
+
+                                        <td class="@(transaction.IsIncoming
+                                        ? "amount-positive"
+                                        : "amount-negative")">
+
+                                            @transaction.Amount.ToString("N2")
+
+                                        </td>
+
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="4"
+                                    class="empty-cell">
+                                        لا توجد حركات.
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- Products -->
+    <!-- ===================================================== -->
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-xl-6">
+
+            <div class="panel-card">
+
+                <div class="panel-header">
+
+                    <div>
+                        <strong>
+                            أكثر المنتجات مبيعاً
+                        </strong>
+
+                        <small>
+                            أفضل 10
+                        </small>
+                    </div>
+
+                    <i class="bi bi-trophy-fill"></i>
+
+                </div>
+
+                <div class="ranking-list">
+
+                    @{
+                        var rank = 1;
+                    }
+
+                    @if (Model.TopProducts != null &&
+                    Model.TopProducts.Any())
+                    {
+                        foreach (var item in Model.TopProducts)
+                        {
+                            <div class="ranking-item">
+
+                                <span class="rank">
+                                    @rank
+                                </span>
+
+                                <div class="ranking-name">
+                                    @item.Product
+                                </div>
+
+                                <strong>
+                                    @item.Qty.ToString("N2")
+                                </strong>
+
+                            </div>
+
+                            rank++;
+                        }
+                    }
+                    else
+                    {
+                        <div class="empty-cell">
+                            لا توجد بيانات.
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-xl-6">
+
+            <div class="panel-card">
+
+                <div class="panel-header">
+
+                    <div>
+                        <strong>
+                            المخزون المنخفض
+                        </strong>
+
+                        <small>
+                            تنبيه عند 10 أو أقل
+                        </small>
+                    </div>
+
+                    <i class="bi bi-exclamation-triangle-fill text-warning"></i>
+
+                </div>
+
+                <div class="table-responsive">
+
+                    <table class="dashboard-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>المنتج</th>
+                                <th>الكمية</th>
+                                <th>الحالة</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @if (Model.LowStock != null &&
+                            Model.LowStock.Any())
+                            {
+                                foreach (var item in Model.LowStock)
+                                {
+                                    <tr>
+
+                                        <td>
+                                            @(item.Product?.Name ?? "-")
+                                        </td>
+
+                                        <td class="amount-negative">
+                                            @item.Quantity.ToString("N2")
+                                        </td>
+
+                                        <td>
+
+                                            @if (item.Quantity <= 5)
+                                            {
+                                                <span class="status-badge outgoing">
+                                                    حرج
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="status-badge warning">
+                                                    منخفض
+                                                </span>
+                                            }
+
+                                        </td>
+
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="3"
+                                    class="empty-cell">
+                                        المخزون ضمن الحد الحالي.
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- Journals -->
+    <!-- ===================================================== -->
+
+    <div class="panel-card mb-4">
+
+        <div class="panel-header">
+
+            <div>
+
+                <strong>
+                    آخر القيود المحاسبية
+                </strong>
+
+                <small>
+                    أحدث 10 قيود
+                </small>
+
+            </div>
+
+            <a asp-controller="JournalEntries"
+               asp-action="Index"
+               class="panel-link">
+
+                عرض اليومية
+                <i class="bi bi-arrow-left"></i>
+
+            </a>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="dashboard-table">
+
+                <thead>
+
+                    <tr>
+                        <th>التاريخ</th>
+                        <th>المرجع</th>
+                        <th>البيان</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @if (Model.LastJournals != null &&
+                    Model.LastJournals.Any())
+                    {
+                        foreach (var entry in Model.LastJournals)
+                        {
+                            <tr>
+
+                                <td>
+                                    @entry.Date.ToString(
+                            "yyyy/MM/dd HH:mm")
+                                </td>
+
+                                <td>
+
+                                    <a asp-controller="JournalEntries"
+                               asp-action="Details"
+                               asp-route-id="@entry.EntryID"
+                               class="reference">
+
+                                        @entry.RefNo
+
+                                    </a>
+
+                                </td>
+
+                                <td>
+                                    @entry.Description
+                                </td>
+
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="3"
+                            class="empty-cell">
+                                لا توجد قيود.
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- Alerts -->
+    <!-- ===================================================== -->
+
+    <div class="panel-card alerts-panel">
+
+        <div class="panel-header">
+
+            <div>
+
+                <strong>
+                    مركز التنبيهات
+                </strong>
+
+                <small>
+                    الحالات التي تحتاج متابعة
+                </small>
+
+            </div>
+
+            <span class="alert-counter">
+                @alertCount
+            </span>
+
+        </div>
+
+        <div class="alerts-list">
+
+            @if (Model.CustomerDebts > 0)
+            {
+                <div class="alert-item danger">
+                    <i class="bi bi-people-fill"></i>
+                    <span>
+                        يوجد
+                        <strong>@Model.CustomerDebts</strong>
+                        فاتورة بيع آجلة.
+                    </span>
+                </div>
+            }
+
+            @if (Model.SupplierDebts > 0)
+            {
+                <div class="alert-item warning">
+                    <i class="bi bi-truck"></i>
+                    <span>
+                        يوجد
+                        <strong>@Model.SupplierDebts</strong>
+                        فاتورة شراء معلقة.
+                    </span>
+                </div>
+            }
+
+            @if (Model.LowStock != null &&
+            Model.LowStock.Any())
+            {
+                <div class="alert-item danger">
+                    <i class="bi bi-box-seam"></i>
+                    <span>
+                        يوجد
+                        <strong>@Model.LowStock.Count</strong>
+                        صنف منخفض المخزون.
+                    </span>
+                </div>
+            }
+
+            @if (Model.OpenCash)
+            {
+                <div class="alert-item success">
+                    <i class="bi bi-cash-stack"></i>
+                    <span>
+                        توجد جلسة صندوق مفتوحة حالياً.
+                    </span>
+                </div>
+            }
+
+            @if (alertCount == 0)
+            {
+                <div class="alert-item success">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <span>
+                        لا توجد تنبيهات حالياً.
+                    </span>
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+
+    .dashboard-page {
+        direction: rtl;
+        background: #f6f8fb;
+    }
+
+    .dashboard-hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 25px;
+        padding: 30px;
+        border-radius: 24px;
+        background: linear-gradient(135deg, #0d6efd, #173a7a);
+        color: #fff;
+        box-shadow: 0 18px 45px rgba(13,110,253,.18);
+    }
+
+    .hero-badge {
+        display: inline-flex;
+        padding: 6px 11px;
+        border-radius: 20px;
+        background: rgba(255,255,255,.12);
+        font-size: .74rem;
+    }
+
+    .dashboard-hero h1 {
+        margin: 10px 0 5px;
+        font-size: 2rem;
+        font-weight: 850;
+    }
+
+    .dashboard-hero p {
+        opacity: .85;
+        margin-bottom: 10px;
+    }
+
+    .hero-date {
+        display: inline-flex;
+        padding: 7px 11px;
+        border-radius: 9px;
+        background: rgba(255,255,255,.10);
+        font-size: .75rem;
+    }
+
+    .hero-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .kpi-card,
+    .mini-card,
+    .panel-card {
+        background: #fff;
+        border: 1px solid #edf0f4;
+        border-radius: 18px;
+        box-shadow: 0 7px 25px rgba(0,0,0,.045);
+    }
+
+    .kpi-card {
+        min-height: 160px;
+        padding: 20px;
+    }
+
+    .kpi-icon {
+        width: 44px;
+        height: 44px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 13px;
+        background: #f2f5f9;
+        margin-bottom: 13px;
+    }
+
+    .kpi-card span {
+        display: block;
+        color: #6b7280;
+        font-size: .8rem;
+        font-weight: 700;
+    }
+
+    .kpi-card strong {
+        display: block;
+        margin-top: 5px;
+        font-size: 1.55rem;
+        font-family: Consolas, monospace;
+        direction: ltr;
+    }
+
+    .kpi-card small {
+        display: block;
+        margin-top: 5px;
+        color: #9ca3af;
+        font-size: .7rem;
+    }
+
+    .mini-card {
+        padding: 18px;
+    }
+
+        .mini-card span,
+        .mini-card small {
+            display: block;
+        }
+
+        .mini-card span {
+            color: #6b7280;
+            font-size: .76rem;
+        }
+
+        .mini-card strong {
+            display: block;
+            margin-top: 5px;
+            font-size: 1.45rem;
+        }
+
+        .mini-card small {
+            margin-top: 3px;
+            color: #9ca3af;
+            font-size: .68rem;
+        }
+
+    .panel-card {
+        overflow: hidden;
+    }
+
+    .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 17px 19px;
+        border-bottom: 1px solid #edf0f4;
+    }
+
+        .panel-header strong {
+            display: block;
+            font-size: .92rem;
+        }
+
+        .panel-header small {
+            display: block;
+            margin-top: 3px;
+            color: #9ca3af;
+            font-size: .68rem;
+        }
+
+        .panel-header > i {
+            font-size: 1rem;
+        }
+
+    .panel-link {
+        color: #0d6efd;
+        text-decoration: none;
+        font-size: .72rem;
+        font-weight: 800;
+    }
+
+    .chart-area {
+        padding: 17px;
+    }
+
+    .chart-row {
+        display: grid;
+        grid-template-columns: 52px 1fr 62px;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 9px;
+    }
+
+        .chart-row > span {
+            color: #6c757d;
+            font-size: .63rem;
+        }
+
+    .chart-track {
+        height: 8px;
+        background: #edf1f5;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .chart-fill {
+        height: 100%;
+        border-radius: 20px;
+    }
+
+        .chart-fill.sales {
+            background: #198754;
+        }
+
+        .chart-fill.purchases {
+            background: #0d6efd;
+        }
+
+        .chart-fill.stock {
+            background: #6f42c1;
+        }
+
+    .chart-row small {
+        text-align: left;
+        direction: ltr;
+        font-size: .61rem;
+        font-family: Consolas, monospace;
+    }
+
+    .dashboard-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .dashboard-table thead th {
+            background: #f8fafc;
+            color: #6c757d;
+            padding: 11px 14px;
+            font-size: .67rem;
+            white-space: nowrap;
+        }
+
+        .dashboard-table td {
+            padding: 12px 14px;
+            border-top: 1px solid #f0f2f5;
+            font-size: .72rem;
+        }
+
+    .reference {
+        color: #0d6efd;
+        font-family: Consolas, monospace;
+        font-weight: 800;
+        text-decoration: none;
+    }
+
+    .amount-positive {
+        color: #198754 !important;
+        font-weight: 800;
+    }
+
+    .amount-negative {
+        color: #dc3545 !important;
+        font-weight: 800;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        padding: 4px 8px;
+        border-radius: 20px;
+        font-size: .62rem;
+        font-weight: 800;
+    }
+
+    .incoming {
+        background: #e8f7ef;
+        color: #157347;
+    }
+
+    .outgoing {
+        background: #fdebed;
+        color: #b02a37;
+    }
+
+    .warning {
+        background: #fff7df;
+        color: #946200;
+    }
+
+    .ranking-list {
+        padding: 7px 15px;
+    }
+
+    .ranking-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 0;
+        border-bottom: 1px solid #f0f2f5;
+    }
+
+        .ranking-item:last-child {
+            border-bottom: 0;
+        }
+
+    .rank {
+        width: 27px;
+        height: 27px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #f1f4f7;
+        font-size: .65rem;
+        font-weight: 800;
+    }
+
+    .ranking-name {
+        flex: 1;
+        font-size: .74rem;
+        font-weight: 700;
+    }
+
+    .ranking-item strong {
+        font-family: Consolas, monospace;
+        direction: ltr;
+        font-size: .72rem;
+    }
+
+    .empty-cell {
+        padding: 30px !important;
+        text-align: center;
+        color: #9ca3af !important;
+    }
+
+    .alerts-list {
+        padding: 14px;
+    }
+
+    .alert-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px;
+        border-radius: 11px;
+        margin-bottom: 8px;
+        font-size: .72rem;
+    }
+
+        .alert-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .alert-item.danger {
+            background: #fff0f2;
+            color: #b02a37;
+        }
+
+        .alert-item.warning {
+            background: #fff7e1;
+            color: #946200;
+        }
+
+        .alert-item.success {
+            background: #eaf8f0;
+            color: #157347;
+        }
+
+    .alert-counter {
+        min-width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #f1f3f5;
+        font-size: .72rem;
+        font-weight: 800;
+    }
+
+    @@media (max-width: 900px) {
+
+        .dashboard-hero {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+
+    @@media (max-width: 576px) {
+
+        .dashboard-hero {
+            padding: 22px;
+        }
+
+            .dashboard-hero h1 {
+                font-size: 1.5rem;
+            }
+
+        .hero-actions {
+            width: 100%;
+        }
+
+            .hero-actions .btn {
+                flex: 1;
+            }
+    }
+</style>

@@ -1,0 +1,285 @@
+﻿@model Suppermaket.Models.ViewModel.AccountTreeNodeViewModel
+
+@{
+    var balanceClass =
+        Model.Balance < 0
+            ? "text-danger"
+            : Model.Balance > 0
+                ? "text-success"
+                : "text-muted";
+
+    var expanded =
+        Model.Depth == 0 && Model.HasChildren;
+}
+
+<div class="account-tree-node"
+     data-tree-node>
+
+    <div class="account-tree-row"
+         style="padding-inline-start:@(13 + (Model.Depth * 28))px;">
+
+        @if (Model.HasChildren)
+        {
+            <button type="button"
+                class="account-tree-toggle btn btn-sm"
+                data-tree-toggle
+                data-target="children-@Model.AccountID"
+                aria-expanded="@(expanded ? "true" : "false")">
+
+                <i class="bi @(expanded
+                    ? "bi-chevron-down"
+                    : "bi-chevron-left")"></i>
+
+            </button>
+        }
+        else
+        {
+            <span class="account-tree-toggle-placeholder"></span>
+        }
+
+        <span class="account-node-icon">
+            <i class="bi @(Model.HasChildren
+                ? "bi-folder2-open"
+                : "bi-journal-text")"></i>
+        </span>
+
+        <a asp-action="Details"
+           asp-route-id="@Model.AccountID"
+           class="account-title text-decoration-none">
+
+            <span class="account-name d-block">
+
+                @Model.Name
+
+                @if (Model.IsSystem)
+                {
+                    <span class="badge text-bg-dark system-lock ms-1">
+
+                        <i class="bi bi-lock-fill me-1"></i>
+                        حساب نظام
+
+                    </span>
+                }
+
+            </span>
+
+            <span class="account-subtitle">
+
+                <span>
+                    @Model.Code
+                </span>
+
+                <span class="mx-1">•</span>
+
+                <span>
+                    @Model.TypeName
+                </span>
+
+                <span class="mx-1">•</span>
+
+                @if (Model.AllowPosting)
+                {
+                    <span class="text-success">
+                        قابل للترحيل
+                    </span>
+                }
+                else
+                {
+                    <span class="text-secondary">
+                        حساب تجميعي
+                    </span>
+                }
+
+                @if (!Model.IsActive)
+                {
+                    <span class="badge text-bg-warning ms-1">
+                        معطل
+                    </span>
+                }
+
+            </span>
+
+        </a>
+
+        <div class="account-balance @balanceClass">
+            @Model.Balance.ToString("N2")
+        </div>
+
+        <div class="account-actions">
+
+            <div class="dropdown">
+
+                <button type="button"
+                        class="btn btn-sm btn-light border"
+                        data-bs-toggle="dropdown"
+                        data-bs-boundary="viewport"
+                        aria-expanded="false"
+                        title="إجراءات الحساب">
+
+                    <i class="bi bi-three-dots-vertical"></i>
+
+                </button>
+
+                <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+
+                    <li>
+
+                        <a class="dropdown-item"
+                           asp-action="Details"
+                           asp-route-id="@Model.AccountID">
+
+                            <i class="bi bi-eye me-2"></i>
+                            تفاصيل الحساب
+
+                        </a>
+
+                    </li>
+
+                    <li>
+
+                        <a class="dropdown-item"
+                           asp-action="Create"
+                           asp-route-parentId="@Model.AccountID">
+
+                            <i class="bi bi-diagram-3 me-2"></i>
+                            إضافة حساب فرعي
+
+                        </a>
+
+                    </li>
+
+                    <li>
+
+                        <a class="dropdown-item"
+                           asp-action="Edit"
+                           asp-route-id="@Model.AccountID">
+
+                            <i class="bi bi-pencil-square me-2"></i>
+                            تعديل الحساب
+
+                        </a>
+
+                    </li>
+
+                    <li>
+                        <hr class="dropdown-divider" />
+                    </li>
+
+                    <li>
+
+                        <a class="dropdown-item"
+                           asp-controller="JournalDetails"
+                           asp-action="Index"
+                           asp-route-accountId="@Model.AccountID">
+
+                            <i class="bi bi-card-list me-2"></i>
+                            كشف القيود
+
+                        </a>
+
+                    </li>
+
+                    <li>
+
+                        <a class="dropdown-item"
+                           asp-action="Details"
+                           asp-route-id="@Model.AccountID">
+
+                            <i class="bi bi-journal-text me-2"></i>
+                            كشف الحساب
+
+                        </a>
+
+                    </li>
+
+                    @if (!Model.IsSystem)
+                    {
+                        <li>
+                            <hr class="dropdown-divider" />
+                        </li>
+
+                        <li>
+
+                            <form asp-action="ToggleStatus"
+                              method="post">
+
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden"
+                                   name="id"
+                                   value="@Model.AccountID" />
+
+                                <button type="submit"
+                                    class="dropdown-item">
+
+                                    @if (Model.IsActive)
+                                    {
+                                        <i class="bi bi-pause-circle me-2"></i>
+                                        <span>تعطيل الحساب</span>
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-play-circle me-2"></i>
+                                        <span>تفعيل الحساب</span>
+                                    }
+
+                                </button>
+
+                            </form>
+
+                        </li>
+
+                        @if (!Model.HasChildren &&
+                       Model.DirectJournalCount == 0)
+                        {
+                            <li>
+
+                                <form asp-action="Delete"
+                              method="post"
+                              onsubmit="return confirm('هل أنت متأكد من حذف الحساب؟');">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden"
+                                   name="id"
+                                   value="@Model.AccountID" />
+
+                                    <button type="submit"
+                                    class="dropdown-item text-danger">
+
+                                        <i class="bi bi-trash me-2"></i>
+                                        حذف الحساب
+
+                                    </button>
+
+                                </form>
+
+                            </li>
+                        }
+                    }
+
+                </ul>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    @if (Model.HasChildren)
+    {
+        <div id="children-@Model.AccountID"
+         class="account-children"
+         style="display:@(expanded ? "block" : "none");">
+
+            @foreach (var child in Model.Children)
+            {
+                @await Html.PartialAsync(
+        "_AccountTreeNode",
+        child)
+            }
+
+        </div>
+    }
+
+</div>

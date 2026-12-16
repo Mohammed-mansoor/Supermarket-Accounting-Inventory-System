@@ -1,0 +1,424 @@
+﻿@model Suppermaket.Models.ViewModel.SalesIndexViewModel
+
+@{
+    ViewData["Title"] = "المبيعات";
+}
+
+<style>
+    .sales-list-page {
+        max-width: 1400px;
+        margin: 25px auto;
+    }
+
+    .page-card {
+        border: 0;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px rgba(0,0,0,.08);
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, #0d6efd, #0a58ca);
+        color: #fff;
+        padding: 24px 28px;
+    }
+
+        .page-header h3 {
+            margin: 0;
+            font-weight: 800;
+        }
+
+        .page-header p {
+            margin: 6px 0 0;
+            opacity: .9;
+        }
+
+    .page-body {
+        padding: 25px;
+    }
+
+    .summary-box {
+        padding: 18px;
+        border-radius: 16px;
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+    }
+
+    .summary-label {
+        color: #6c757d;
+        font-size: 13px;
+    }
+
+    .summary-value {
+        font-size: 25px;
+        font-weight: 900;
+    }
+
+    .filter-box {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 16px;
+        padding: 18px;
+    }
+
+        .filter-box .form-control,
+        .filter-box .form-select {
+            border-radius: 12px;
+        }
+
+    .table-wrap {
+        margin-top: 22px;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid #e9ecef;
+    }
+
+    .table {
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+
+        .table thead th {
+            background: #f8f9fa;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+    .invoice-code {
+        font-weight: 800;
+        color: #0d6efd;
+    }
+
+    .action-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #6c757d;
+    }
+
+        .empty-state i {
+            font-size: 60px;
+            display: block;
+            margin-bottom: 12px;
+        }
+</style>
+
+<div class="container-fluid">
+
+    <div class="sales-list-page">
+
+        <div class="page-card">
+
+            <div class="page-header">
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                    <div>
+
+                        <h3>
+                            <i class="bi bi-cart-check-fill me-2"></i>
+                            فواتير المبيعات
+                        </h3>
+
+                        <p>
+                            إدارة ومراجعة جميع عمليات البيع المسجلة.
+                        </p>
+
+                    </div>
+
+                    <a asp-action="Create"
+                       class="btn btn-light fw-bold px-4">
+
+                        <i class="bi bi-plus-circle me-1"></i>
+                        فاتورة بيع جديدة
+
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="page-body">
+
+                <!-- الإحصائيات -->
+
+                <div class="row g-3 mb-4">
+
+                    <div class="col-md-6">
+
+                        <div class="summary-box">
+
+                            <div class="summary-label">
+                                عدد الفواتير
+                            </div>
+
+                            <div class="summary-value text-primary">
+                                @Model.TotalInvoices.ToString("N0")
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <div class="summary-box">
+
+                            <div class="summary-label">
+                                إجمالي قيمة الفواتير المعروضة
+                            </div>
+
+                            <div class="summary-value text-success">
+                                @Model.TotalAmount.ToString("N2")
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- البحث والفلترة -->
+
+                <div class="filter-box">
+
+                    <form asp-action="Index"
+                          method="get">
+
+                        <div class="row g-3">
+
+                            <div class="col-lg-6">
+
+                                <label class="form-label fw-bold">
+                                    بحث
+                                </label>
+
+                                <input asp-for="Search"
+                                       class="form-control"
+                                       placeholder="رقم الفاتورة أو اسم العميل..." />
+
+                            </div>
+
+                            <div class="col-lg-3">
+
+                                <label class="form-label fw-bold">
+                                    طريقة الدفع
+                                </label>
+
+                                <select asp-for="PaymentType"
+                                        class="form-select">
+
+                                    <option value="">
+                                        جميع الطرق
+                                    </option>
+
+                                    <option value="Cash">
+                                        نقدي
+                                    </option>
+
+                                    <option value="Credit">
+                                        آجل
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="col-lg-3">
+
+                                <label class="form-label fw-bold">
+                                    الحالة
+                                </label>
+
+                                <select asp-for="Status"
+                                        class="form-select">
+
+                                    <option value="">
+                                        جميع الحالات
+                                    </option>
+
+                                    <option value="Paid">
+                                        مسددة
+                                    </option>
+
+                                    <option value="Pending">
+                                        غير مسددة
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="col-12">
+
+                                <button type="submit"
+                                        class="btn btn-primary px-4 fw-bold">
+
+                                    <i class="bi bi-search me-1"></i>
+                                    بحث وتصفية
+
+                                </button>
+
+                                <a asp-action="Index"
+                                   class="btn btn-outline-secondary px-4">
+
+                                    <i class="bi bi-arrow-counterclockwise me-1"></i>
+                                    إعادة ضبط
+
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+                @if (Model.Sales.Any())
+                {
+                    <div class="table-wrap">
+
+                        <div class="table-responsive">
+
+                            <table class="table table-hover">
+
+                                <thead>
+
+                                    <tr>
+
+                                        <th>الفاتورة</th>
+                                        <th>التاريخ</th>
+                                        <th>العميل</th>
+                                        <th>طريقة الدفع</th>
+                                        <th>الإجمالي</th>
+                                        <th>الحالة</th>
+                                        <th class="text-center">الإجراء</th>
+
+                                    </tr>
+
+                                </thead>
+
+                                <tbody>
+
+                                    @foreach (var item in Model.Sales)
+                                    {
+                                        <tr>
+
+                                            <td class="invoice-code">
+                                                @item.Salecode
+                                            </td>
+
+                                            <td>
+                                                @item.Date.ToString("yyyy/MM/dd HH:mm")
+                                            </td>
+
+                                            <td>
+                                                @(item.Customer?.Name ??
+                                                    "هذه العملية غير مربوطة بعميل")
+                                            </td>
+
+                                            <td>
+
+                                                @if (item.PaymentType == "Cash")
+                                                {
+                                                    <span class="badge bg-success-subtle text-success border px-3 py-2">
+                                                        نقدي
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-warning-subtle text-dark border px-3 py-2">
+                                                        آجل
+                                                    </span>
+                                                }
+
+                                            </td>
+
+                                            <td class="fw-bold">
+                                                @item.TotalAmount.ToString("N2")
+                                            </td>
+
+                                            <td>
+
+                                                @if (item.Status == "Paid")
+                                                {
+                                                    <span class="badge bg-success px-3 py-2">
+                                                        <i class="bi bi-check-circle me-1"></i>
+                                                        مسددة
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-warning text-dark px-3 py-2">
+                                                        <i class="bi bi-clock-history me-1"></i>
+                                                        غير مسددة
+                                                    </span>
+                                                }
+
+                                            </td>
+
+                                            <td class="text-center">
+
+                                                <a asp-action="Details"
+                                           asp-route-id="@item.SaleID"
+                                           class="btn btn-outline-primary action-btn"
+                                           title="التفاصيل">
+
+                                                    <i class="bi bi-eye"></i>
+
+                                                </a>
+
+                                            </td>
+
+                                        </tr>
+                                    }
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+
+                        <i class="bi bi-cart-x"></i>
+
+                        <h5 class="fw-bold">
+                            لا توجد فواتير
+                        </h5>
+
+                        <p>
+                            لم يتم العثور على فواتير مطابقة للبحث الحالي.
+                        </p>
+
+                        <a asp-action="Create"
+                       class="btn btn-primary">
+
+                            <i class="bi bi-plus-circle me-1"></i>
+                            إنشاء فاتورة
+
+                        </a>
+
+                    </div>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

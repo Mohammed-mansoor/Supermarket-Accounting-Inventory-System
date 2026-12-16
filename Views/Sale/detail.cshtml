@@ -1,0 +1,35 @@
+﻿@model Sale
+<h2>Sale Details</h2>
+<p><strong>Customer:</strong> @Model.Customer?.Name</p>
+<p><strong>Date:</strong> @Model.Date.ToString("yyyy-MM-dd")</p>
+<p><strong>Total:</strong> @Model.TotalAmount</p>
+<p><strong>Payment Type:</strong> @Model.PaymentType</p>
+<p><strong>Status:</strong> @Model.Status</p>
+
+<h3>Sale Items</h3>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Qty</th>
+            <th>Unit Price</th>
+            <th>Discount</th>
+            <th>Tax</th>
+            <th>Line Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.SaleDetails)
+        {
+            <tr>
+                <td>@item.Product?.Name</td>
+                <td>@item.Quantity</td>
+                <td>@item.UnitPrice</td>
+                <td>@item.Discount</td>
+                <td>@item.TaxRate</td>
+                <td>@item.LineTotal</td>
+            </tr>
+        }
+    </tbody>
+</table>
+<a asp-action="Index" class="btn btn-secondary">Back</a>

@@ -1,0 +1,494 @@
+﻿@model Suppermaket.Models.ViewModel.ProductDetailsViewModel
+
+@{
+    ViewData["Title"] = "تفاصيل المنتج";
+}
+
+<style>
+    .product-details-page {
+        max-width: 1250px;
+        margin: 30px auto;
+    }
+
+    .main-card {
+        border: 0;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px rgba(0,0,0,.08);
+    }
+
+    .details-header {
+        background: linear-gradient(135deg,#6f42c1,#59359a);
+        color: #fff;
+        padding: 25px 30px;
+    }
+
+        .details-header h3 {
+            margin: 0;
+            font-weight: 900;
+        }
+
+    .details-body {
+        padding: 28px;
+    }
+
+    .info-box,
+    .stat-box {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 17px;
+        padding: 18px;
+        height: 100%;
+    }
+
+    .label {
+        display: block;
+        color: #6c757d;
+        font-size: 13px;
+        margin-bottom: 7px;
+    }
+
+    .value {
+        font-size: 19px;
+        font-weight: 900;
+    }
+
+    .stat-value {
+        font-size: 26px;
+        font-weight: 900;
+    }
+
+    .code {
+        font-family: Consolas, monospace;
+    }
+
+    .table-wrap {
+        border: 1px solid #e9ecef;
+        border-radius: 17px;
+        overflow: hidden;
+    }
+
+    .table {
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+
+        .table thead th {
+            background: #f8f9fa;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+</style>
+
+<div class="container-fluid">
+
+    <div class="product-details-page">
+
+        <div class="main-card">
+
+            <div class="details-header">
+
+                <h3>
+                    <i class="bi bi-box-seam-fill me-2"></i>
+                    تفاصيل المنتج
+                </h3>
+
+                <p class="mb-0 mt-1 opacity-75">
+                    معلومات المنتج والمخزون والحركة التشغيلية.
+                </p>
+
+            </div>
+
+            <div class="details-body">
+
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success rounded-4">
+                        <i class="bi bi-check-circle-fill me-1"></i>
+                        @TempData["SuccessMessage"]
+                    </div>
+                }
+
+                <!-- البيانات -->
+
+                <div class="row g-3 mb-4">
+
+                    <div class="col-md-6">
+
+                        <div class="info-box">
+
+                            <span class="label">
+                                اسم المنتج
+                            </span>
+
+                            <div class="value">
+                                @Model.Product.Name
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <div class="info-box">
+
+                            <span class="label">
+                                الباركود
+                            </span>
+
+                            <div class="value code">
+                                @(Model.Product.Barcode ?? "غير محدد")
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <div class="info-box">
+
+                            <span class="label">
+                                SKU
+                            </span>
+
+                            <div class="value code">
+                                @(Model.Product.SKU ?? "غير محدد")
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <div class="info-box">
+
+                            <span class="label">
+                                التصنيف
+                            </span>
+
+                            <div class="value">
+                                @Model.CategoryName
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <div class="info-box">
+
+                            <span class="label">
+                                الوحدة
+                            </span>
+
+                            <div class="value">
+                                @Model.UnitName
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <div class="info-box">
+
+                            <span class="label">
+                                سعر البيع
+                            </span>
+
+                            <div class="value text-primary">
+                                @Model.Product.Price.ToString("N2")
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <div class="info-box">
+
+                            <span class="label">
+                                التكلفة
+                            </span>
+
+                            <div class="value text-info">
+                                @Model.Product.Cost.ToString("N2")
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- إحصائيات -->
+
+                <div class="row g-3 mb-4">
+
+                    <div class="col-md-3">
+
+                        <div class="stat-box">
+
+                            <div class="label">
+                                الرصيد الحالي
+                            </div>
+
+                            <div class="stat-value text-success">
+                                @Model.Quantity.ToString("N2")
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <div class="stat-box">
+
+                            <div class="label">
+                                قيمة المخزون
+                            </div>
+
+                            <div class="stat-value text-primary">
+                                @Model.StockValue.ToString("N2")
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <div class="stat-box">
+
+                            <div class="label">
+                                الكمية المشتراة
+                            </div>
+
+                            <div class="stat-value text-info">
+                                @Model.PurchasedQuantity.ToString("N2")
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <div class="stat-box">
+
+                            <div class="label">
+                                الكمية المباعة
+                            </div>
+
+                            <div class="stat-value text-danger">
+                                @Model.SoldQuantity.ToString("N2")
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- الحالة -->
+
+                <div class="alert @(Model.Product.IsActive ? "alert-success" : "alert-secondary") rounded-4">
+
+                    <i class="bi @(Model.Product.IsActive ? "bi-check-circle-fill" : "bi-pause-circle-fill") me-1"></i>
+
+                    المنتج حالياً:
+
+                    <strong>
+                        @(Model.Product.IsActive ? "نشط" : "غير نشط")
+                    </strong>
+
+                    @if (Model.Product.Taxable)
+                    {
+                        <span class="ms-3">
+                            <i class="bi bi-percent"></i>
+                            خاضع للضريبة
+                        </span>
+                    }
+
+                </div>
+
+                <!-- الحركات الأخيرة -->
+
+                <div class="mt-4">
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+
+                        <h5 class="fw-bold mb-0">
+
+                            <i class="bi bi-arrow-left-right me-1"></i>
+                            آخر حركات المخزون
+
+                        </h5>
+
+                        <span class="badge bg-light text-dark border">
+                            @Model.MovementCount حركة
+                        </span>
+
+                    </div>
+
+                    @if (Model.RecentMovements.Any())
+                    {
+                        <div class="table-wrap">
+
+                            <div class="table-responsive">
+
+                                <table class="table table-hover">
+
+                                    <thead>
+
+                                        <tr>
+                                            <th>التاريخ</th>
+                                            <th>العملية</th>
+                                            <th>الكمية</th>
+                                            <th>المستخدم</th>
+                                            <th>المرجع</th>
+                                        </tr>
+
+                                    </thead>
+
+                                    <tbody>
+
+                                        @foreach (var movement in Model.RecentMovements)
+                                        {
+                                            <tr>
+
+                                                <td>
+                                                    @movement.Date.ToString("yyyy/MM/dd HH:mm")
+                                                </td>
+
+                                                <td>
+
+                                                    @if (movement.Type == "Purchase")
+                                                    {
+                                                        <span class="badge bg-success">
+                                                            شراء
+                                                        </span>
+                                                    }
+                                                    else if (movement.Type == "CreateSale" ||
+                                                    movement.Type == "Sale")
+                                                    {
+                                                        <span class="badge bg-danger">
+                                                            بيع
+                                                        </span>
+                                                    }
+                                                    else if (movement.Type == "SaleReturn")
+                                                    {
+                                                        <span class="badge bg-info text-dark">
+                                                            مرتجع مبيعات
+                                                        </span>
+                                                    }
+                                                    else if (movement.Type == "PurchaseReturn")
+                                                    {
+                                                        <span class="badge bg-warning text-dark">
+                                                            مرتجع مشتريات
+                                                        </span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-secondary">
+                                                            @movement.Type
+                                                        </span>
+                                                    }
+
+                                                </td>
+
+                                                <td class="fw-bold">
+                                                    @movement.Quantity.ToString("N2")
+                                                </td>
+
+                                                <td>
+                                                    @(movement.User?.FullName ?? "غير معروف")
+                                                </td>
+
+                                                <td>
+                                                    @(movement.RefTable ?? "-")
+                                                    @(movement.RefID.HasValue
+                                                        ? $" #{movement.RefID}"
+                                                        : "")
+                                                </td>
+
+                                            </tr>
+                                        }
+
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-light border rounded-4">
+                            لا توجد حركات مخزون لهذا المنتج حتى الآن.
+                        </div>
+                    }
+
+                </div>
+
+                <!-- الإجراءات -->
+
+                <div class="d-flex flex-wrap gap-2 mt-4">
+
+                    <a asp-action="Edit"
+                       asp-route-id="@Model.Product.ProductID"
+                       class="btn btn-warning px-4 fw-bold">
+
+                        <i class="bi bi-pencil-square me-1"></i>
+                        تعديل
+
+                    </a>
+
+                    @if (Model.InventoryID.HasValue)
+                    {
+                        <a asp-controller="Inventories"
+                       asp-action="Details"
+                       asp-route-id="@Model.InventoryID.Value"
+                       class="btn btn-outline-success px-4 fw-bold">
+
+                            <i class="bi bi-database-fill me-1"></i>
+                            بطاقة المخزون
+
+                        </a>
+                    }
+
+                    <a asp-controller="StockMovement"
+                       asp-action="Index"
+                       asp-route-productId="@Model.Product.ProductID"
+                       class="btn btn-outline-primary px-4 fw-bold">
+
+                        <i class="bi bi-arrow-left-right me-1"></i>
+                        حركة المخزون
+
+                    </a>
+
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary px-4 fw-bold">
+
+                        <i class="bi bi-arrow-right me-1"></i>
+                        العودة
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

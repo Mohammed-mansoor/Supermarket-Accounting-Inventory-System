@@ -1,0 +1,260 @@
+﻿@model IEnumerable<SaleDetail>
+
+@{
+    ViewData["Title"] = "تفاصيل المبيعات";
+    var saleId = ViewBag.SaleId as int?;
+    var search = ViewBag.Search as string;
+}
+
+<style>
+    .details-list-page {
+        max-width: 1400px;
+        margin: 25px auto;
+    }
+
+    .page-card {
+        border: 0;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px rgba(0,0,0,.08);
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, #6f42c1, #59359a);
+        color: #fff;
+        padding: 24px 28px;
+    }
+
+        .page-header h3 {
+            margin: 0;
+            font-weight: 800;
+        }
+
+    .page-body {
+        padding: 25px;
+    }
+
+    .filter-box {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 16px;
+        padding: 18px;
+        margin-bottom: 22px;
+    }
+
+        .filter-box .form-control {
+            border-radius: 12px;
+        }
+
+    .table-wrap {
+        border: 1px solid #e9ecef;
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    .table {
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+
+        .table thead th {
+            background: #f8f9fa;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+    .invoice-code {
+        color: #0d6efd;
+        font-weight: 800;
+    }
+
+    .empty-state {
+        padding: 60px 20px;
+        text-align: center;
+        color: #6c757d;
+    }
+
+        .empty-state i {
+            font-size: 60px;
+            display: block;
+            margin-bottom: 12px;
+        }
+</style>
+
+<div class="container-fluid">
+
+    <div class="details-list-page">
+
+        <div class="page-card">
+
+            <div class="page-header">
+
+                <h3>
+                    <i class="bi bi-list-check me-2"></i>
+                    تفاصيل فواتير المبيعات
+                </h3>
+
+            </div>
+
+            <div class="page-body">
+
+                <div class="filter-box">
+
+                    <form asp-action="Index"
+                          method="get">
+
+                        @if (saleId.HasValue)
+                        {
+                            <input type="hidden"
+                               name="saleId"
+                               value="@saleId" />
+                        }
+
+                        <div class="row g-3">
+
+                            <div class="col-md-9">
+
+                                <label class="form-label fw-bold">
+                                    بحث
+                                </label>
+
+                                <input name="search"
+                                       value="@search"
+                                       class="form-control"
+                                       placeholder="رقم الفاتورة أو اسم المنتج أو الباركود..." />
+
+                            </div>
+
+                            <div class="col-md-3 d-flex align-items-end">
+
+                                <button type="submit"
+                                        class="btn btn-primary w-100 fw-bold">
+
+                                    <i class="bi bi-search me-1"></i>
+                                    بحث
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+                @if (Model.Any())
+                {
+                    <div class="table-wrap">
+
+                        <div class="table-responsive">
+
+                            <table class="table table-hover">
+
+                                <thead>
+
+                                    <tr>
+
+                                        <th>الفاتورة</th>
+                                        <th>المنتج</th>
+                                        <th>الباركود</th>
+                                        <th>الكمية</th>
+                                        <th>سعر الوحدة</th>
+                                        <th>الخصم</th>
+                                        <th>الضريبة</th>
+                                        <th>الإجمالي</th>
+                                        <th class="text-center">الفاتورة</th>
+
+                                    </tr>
+
+                                </thead>
+
+                                <tbody>
+
+                                    @foreach (var item in Model)
+                                    {
+                                        <tr>
+
+                                            <td class="invoice-code">
+                                                @(item.SaleIMP?.Salecode ?? "غير متوفر")
+                                            </td>
+
+                                            <td class="fw-bold">
+                                                @(item.Product?.Name ?? "منتج غير متوفر")
+                                            </td>
+
+                                            <td>
+                                                @(item.Product?.Barcode ?? "غير متوفر")
+                                            </td>
+
+                                            <td>
+                                                @item.Quantity.ToString("N2")
+                                            </td>
+
+                                            <td>
+                                                @item.UnitPrice.ToString("N2")
+                                            </td>
+
+                                            <td>
+                                                @item.Discount.ToString("N2")
+                                            </td>
+
+                                            <td>
+                                                @item.TaxRate.ToString("N2")%
+                                            </td>
+
+                                            <td class="fw-bold text-primary">
+                                                @item.LineTotal.ToString("N2")
+                                            </td>
+
+                                            <td class="text-center">
+
+                                                @if (item.SaleIMP != null)
+                                                {
+                                                    <a asp-controller="Sale"
+                                           asp-action="Details"
+                                           asp-route-id="@item.SaleID"
+                                           class="btn btn-outline-primary btn-sm">
+
+                                                        <i class="bi bi-eye"></i>
+
+                                                    </a>
+                                                }
+
+                                            </td>
+
+                                        </tr>
+                                    }
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+
+                        <i class="bi bi-box2"></i>
+
+                        <h5 class="fw-bold">
+                            لا توجد تفاصيل
+                        </h5>
+
+                        <p>
+                            لم يتم العثور على تفاصيل مطابقة للبحث.
+                        </p>
+
+                    </div>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

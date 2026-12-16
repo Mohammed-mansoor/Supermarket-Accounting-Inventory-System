@@ -1,0 +1,1185 @@
+﻿@model List<StockCardViewModel>
+
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "كرت الصنف";
+
+    var rows = Model ?? new List<StockCardViewModel>();
+
+    var chartLabels = rows
+        .OrderBy(x => x.Date)
+        .Select(x => x.Date.ToString("MM/dd"))
+        .ToList();
+
+    var chartBalances = rows
+        .OrderBy(x => x.Date)
+        .Select(x => x.Balance)
+        .ToList();
+}
+
+<style>
+
+    /* =========================================================
+           الصفحة الرئيسية
+           ========================================================= */
+
+    .stock-page {
+        width: 100%;
+        max-width: 1400px;
+        margin: 30px auto;
+        padding: 0 15px 40px;
+    }
+
+    /* =========================================================
+           Header
+           ========================================================= */
+
+    .stock-header {
+        width: 100%;
+        background: linear-gradient(135deg, #1f4e79, #173b5c);
+        color: #fff;
+        border-radius: 22px;
+        padding: 25px 28px;
+        margin-bottom: 24px;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, .08);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .stock-header::after {
+            content: "";
+            position: absolute;
+            left: -60px;
+            bottom: -80px;
+            width: 210px;
+            height: 210px;
+            background: rgba(255,255,255,.05);
+            border-radius: 50%;
+        }
+
+    .stock-header-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .stock-header h2 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 800;
+    }
+
+    .stock-header p {
+        margin: 7px 0 0;
+        font-size: 13px;
+        opacity: .88;
+    }
+
+    .stock-actions {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+        .stock-actions .btn {
+            min-height: 44px;
+            border-radius: 10px;
+            font-weight: 700;
+            padding: 9px 16px;
+        }
+
+    /* =========================================================
+           KPI Grid
+           ========================================================= */
+
+    .stock-kpi {
+        height: 100%;
+        background: #fff;
+        border: 1px solid #edf0f4;
+        border-radius: 18px;
+        box-shadow: 0 8px 25px rgba(0,0,0,.05);
+        overflow: hidden;
+        transition: all .25s ease;
+    }
+
+        .stock-kpi:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 13px 30px rgba(0,0,0,.08);
+        }
+
+        .stock-kpi .card-body {
+            min-height: 145px;
+            padding: 22px 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stock-kpi h6 {
+            margin-bottom: 10px;
+            color: #6b7280;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .stock-kpi h2,
+        .stock-kpi h3,
+        .stock-kpi h5 {
+            margin-bottom: 0;
+            font-weight: 800;
+        }
+
+        .stock-kpi small {
+            display: block;
+            margin-top: 7px;
+            color: #9ca3af;
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+    /* =========================================================
+           ألوان الأرقام
+           ========================================================= */
+
+    .stock-in {
+        color: #198754 !important;
+        font-weight: 800;
+    }
+
+    .stock-out {
+        color: #dc3545 !important;
+        font-weight: 800;
+    }
+
+    .stock-balance {
+        color: #1f4e79 !important;
+        font-weight: 800;
+    }
+
+    .stock-value {
+        color: #d97706 !important;
+        font-weight: 800;
+    }
+
+    /* =========================================================
+           بطاقات المعلومات
+           ========================================================= */
+
+    .stock-info-card {
+        height: 100%;
+        background: #fff;
+        border: 1px solid #edf0f4;
+        border-radius: 18px;
+        box-shadow: 0 8px 25px rgba(0,0,0,.05);
+        overflow: hidden;
+    }
+
+        .stock-info-card .card-body {
+            min-height: 120px;
+            padding: 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stock-info-card h6 {
+            margin-bottom: 10px;
+            color: #6b7280;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .stock-info-card h5,
+        .stock-info-card h2 {
+            margin-bottom: 0;
+            font-weight: 800;
+        }
+
+    /* =========================================================
+           Chart Card
+           ========================================================= */
+
+    .stock-chart-card {
+        background: #fff;
+        border: 1px solid #edf0f4;
+        border-radius: 18px;
+        box-shadow: 0 8px 25px rgba(0,0,0,.05);
+        overflow: hidden;
+        margin-bottom: 22px;
+    }
+
+    .stock-card-header {
+        background: #1f4e79;
+        color: #fff;
+        padding: 16px 22px;
+        font-size: 15px;
+        font-weight: 800;
+    }
+
+    .stock-chart-body {
+        padding: 22px;
+    }
+
+    .stock-chart-wrapper {
+        width: 100%;
+        height: 330px;
+        position: relative;
+    }
+
+        .stock-chart-wrapper canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+    .empty-chart {
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #9ca3af;
+        background: #f8fafc;
+        border-radius: 14px;
+        font-size: 14px;
+    }
+
+    /* =========================================================
+           Table Card
+           ========================================================= */
+
+    .stock-table-card {
+        background: #fff;
+        border: 1px solid #edf0f4;
+        border-radius: 18px;
+        box-shadow: 0 8px 25px rgba(0,0,0,.05);
+        overflow: hidden;
+    }
+
+    .stock-table-body {
+        padding: 22px;
+    }
+
+    /* =========================================================
+           Search
+           ========================================================= */
+
+    .stock-search {
+        width: 100%;
+        min-height: 46px;
+        border: 1px solid #dfe3e8;
+        border-radius: 11px;
+        padding: 10px 14px;
+        color: #374151;
+        background: #fff;
+        font-family: inherit;
+        transition: all .2s ease;
+        margin-bottom: 18px;
+    }
+
+        .stock-search:focus {
+            border-color: #1f4e79;
+            box-shadow: 0 0 0 .18rem rgba(31,78,121,.10);
+            outline: none;
+        }
+
+    /* =========================================================
+           Table
+           ========================================================= */
+
+    .stock-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        border-radius: 13px;
+    }
+
+    .stock-table {
+        width: 100%;
+        min-width: 900px;
+        margin: 0;
+        border-collapse: collapse;
+    }
+
+        .stock-table thead th {
+            background: #1f4e79;
+            color: #fff;
+            border: none;
+            padding: 13px 10px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .stock-table tbody td {
+            padding: 12px 10px;
+            text-align: center;
+            vertical-align: middle;
+            color: #374151;
+            font-size: 13px;
+            border-bottom: 1px solid #edf0f3;
+            white-space: nowrap;
+        }
+
+        .stock-table tbody tr:nth-child(even) {
+            background: #fbfcfd;
+        }
+
+        .stock-table tbody tr:hover {
+            background: #f4f8fc;
+        }
+
+        /* =========================================================
+           Badges
+           ========================================================= */
+
+        .stock-table .badge {
+            border-radius: 20px;
+            padding: 6px 10px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+    /* =========================================================
+           حالة عدم وجود بيانات
+           ========================================================= */
+
+    .stock-empty {
+        padding: 50px 20px;
+        text-align: center;
+        color: #9ca3af;
+    }
+
+    .stock-empty-icon {
+        font-size: 45px;
+        margin-bottom: 10px;
+    }
+
+    .stock-empty-text {
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    /* =========================================================
+           Responsive
+           ========================================================= */
+
+    @@media (max-width: 992px) {
+
+        .stock-page {
+            max-width: 100%;
+        }
+
+        .stock-header h2 {
+            font-size: 24px;
+        }
+    }
+
+    @@media (max-width: 768px) {
+
+        .stock-page {
+            margin-top: 18px;
+            padding: 0 10px 30px;
+        }
+
+        .stock-header {
+            padding: 21px;
+            border-radius: 17px;
+        }
+
+            .stock-header h2 {
+                font-size: 21px;
+            }
+
+            .stock-header p {
+                font-size: 12px;
+            }
+
+        .stock-actions {
+            width: 100%;
+        }
+
+            .stock-actions .btn {
+                flex: 1;
+            }
+
+        .stock-kpi .card-body {
+            min-height: 125px;
+            padding: 18px 12px;
+        }
+
+        .stock-chart-body,
+        .stock-table-body {
+            padding: 16px;
+        }
+
+        .stock-chart-wrapper {
+            height: 250px;
+        }
+    }
+
+    @@media (max-width: 576px) {
+
+        .stock-header {
+            padding: 18px;
+        }
+
+        .stock-actions {
+            flex-direction: column;
+        }
+
+            .stock-actions .btn {
+                width: 100%;
+            }
+
+        .stock-chart-wrapper {
+            height: 220px;
+        }
+    }
+
+    /* =========================================================
+           Print
+           ========================================================= */
+
+    @@media print {
+
+        .navbar,
+        .sidebar,
+        footer,
+        .stock-actions,
+        .stock-search {
+            display: none !important;
+        }
+
+        .main-content {
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        body {
+            background: #fff !important;
+        }
+
+        .stock-page {
+            max-width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        .stock-header,
+        .stock-kpi,
+        .stock-info-card,
+        .stock-chart-card,
+        .stock-table-card {
+            box-shadow: none !important;
+        }
+    }
+
+</style>
+
+<div class="stock-page">
+
+    <!-- ======================================================
+         Header
+         ====================================================== -->
+
+    <div class="stock-header">
+
+        <div class="stock-header-content">
+
+            <h2>
+                📦 كرت الصنف
+            </h2>
+
+            <p>
+                متابعة حركة المخزون والكميات الداخلة والخارجة والرصيد الحالي
+            </p>
+
+        </div>
+
+        <div class="stock-actions">
+
+            <button type="button"
+                    onclick="window.print()"
+                    class="btn btn-danger">
+
+                🖨 طباعة
+
+            </button>
+
+            <a asp-action="ExportStockCardExcel"
+               asp-route-productId="@ViewBag.ProductID"
+               class="btn btn-success">
+
+                📊 Excel
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- ======================================================
+         KPI Cards - الجزء الأول
+         ====================================================== -->
+
+    <div class="row g-3 mb-4">
+
+        <!-- إجمالي الداخل -->
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="stock-kpi">
+
+                <div class="card-body">
+
+                    <h6>
+                        إجمالي الداخل
+                    </h6>
+
+                    <h3 class="stock-in">
+                        @ViewBag.TotalPurchased
+                    </h3>
+
+                    <small>
+                        مشتريات + مرتجعات بيع
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- إجمالي الخارج -->
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="stock-kpi">
+
+                <div class="card-body">
+
+                    <h6>
+                        إجمالي الخارج
+                    </h6>
+
+                    <h3 class="stock-out">
+                        @ViewBag.TotalSold
+                    </h3>
+
+                    <small>
+                        مبيعات + مرتجعات شراء
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- اسم الصنف -->
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="stock-kpi">
+
+                <div class="card-body">
+
+                    <h6>
+                        اسم الصنف
+                    </h6>
+
+                    <h5 class="text-primary">
+
+                        @(ViewBag.ProductName ?? "غير محدد")
+
+                    </h5>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- الباركود -->
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="stock-kpi">
+
+                <div class="card-body">
+
+                    <h6>
+                        الباركود
+                    </h6>
+
+                    <h5>
+
+                        @(ViewBag.Barcode ?? "لا يوجد")
+
+                    </h5>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ======================================================
+         KPI Cards - الجزء الثاني
+         ====================================================== -->
+
+    <div class="row g-3 mb-4">
+
+        <!-- الرصيد الحالي -->
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="stock-kpi">
+
+                <div class="card-body">
+
+                    <h6>
+                        الرصيد الحالي
+                    </h6>
+
+                    <h3 class="stock-in">
+
+                        @ViewBag.CurrentBalance
+
+                    </h3>
+
+                    <small>
+                        الكمية المتوفرة حالياً
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- قيمة المخزون -->
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="stock-kpi">
+
+                <div class="card-body">
+
+                    <h6>
+                        قيمة المخزون
+                    </h6>
+
+                    <h3 class="stock-value">
+
+                        @String.Format(
+                        "{0:N2}",
+                        ViewBag.StockValue
+                        )
+
+                    </h3>
+
+                    <small>
+                        بناءً على تكلفة الصنف
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- عدد الحركات -->
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="stock-kpi">
+
+                <div class="card-body">
+
+                    <h6>
+                        عدد الحركات
+                    </h6>
+
+                    <h2 class="stock-balance">
+
+                        @ViewBag.MovementCount
+
+                    </h2>
+
+                    <small>
+                        جميع حركات الصنف
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- آخر حركة -->
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="stock-kpi">
+
+                <div class="card-body">
+
+                    <h6>
+                        آخر حركة
+                    </h6>
+
+                    <h5>
+
+                        @(
+                            ViewBag.LastMovement != null
+                            ? ViewBag.LastMovement
+                            : "لا توجد حركات"
+                            )
+
+                    </h5>
+
+                    <small>
+                        آخر تحديث للمخزون
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ======================================================
+         المخطط الزمني
+         ====================================================== -->
+
+    <div class="stock-chart-card">
+
+        <div class="stock-card-header">
+
+            📈 المخطط الزمني لحركة الصنف
+
+        </div>
+
+        <div class="stock-chart-body">
+
+            @if (rows.Any())
+            {
+                <div class="stock-chart-wrapper">
+
+                    <canvas id="stockChart"></canvas>
+
+                </div>
+            }
+            else
+            {
+                <div class="empty-chart">
+
+                    لا توجد بيانات كافية لعرض المخطط.
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+    <!-- ======================================================
+         سجل حركة الصنف
+         ====================================================== -->
+
+    <div class="stock-table-card">
+
+        <div class="stock-card-header">
+
+            📋 سجل حركة الصنف
+
+        </div>
+
+        <div class="stock-table-body">
+
+            <!-- البحث -->
+
+            <input type="text"
+                   id="searchInput"
+                   class="stock-search"
+                   placeholder="🔍 بحث بالتاريخ أو المرجع أو نوع الحركة..." />
+
+            @if (rows.Any())
+            {
+                <div class="stock-table-wrapper">
+
+                    <table class="stock-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    التاريخ
+                                </th>
+
+                                <th>
+                                    نوع الحركة
+                                </th>
+
+                                <th>
+                                    المرجع
+                                </th>
+
+                                <th>
+                                    داخل
+                                </th>
+
+                                <th>
+                                    خارج
+                                </th>
+
+                                <th>
+                                    الرصيد
+                                </th>
+
+                                <th>
+                                    اتجاه الحركة
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="stockTable">
+
+                            @foreach (var row in rows.OrderBy(x => x.Date))
+                            {
+                                <tr>
+
+                                    <!-- التاريخ -->
+
+                                    <td>
+
+                                        @row.Date.ToString("yyyy/MM/dd HH:mm")
+
+                                    </td>
+
+                                    <!-- نوع الحركة -->
+
+                                    <td>
+
+                                        @switch (row.Type)
+                                        {
+                                            case "Purchase":
+
+                                                <span class="badge bg-success">
+                                                    شراء
+                                                </span>
+
+                                                break;
+
+                                            case "Sale":
+                                            case "CreateSale":
+
+                                                <span class="badge bg-danger">
+                                                    بيع
+                                                </span>
+
+                                                break;
+
+                                            case "SaleReturn":
+
+                                                <span class="badge bg-info text-dark">
+                                                    مرتجع بيع
+                                                </span>
+
+                                                break;
+
+                                            case "PurchaseReturn":
+
+                                                <span class="badge bg-warning text-dark">
+                                                    مرتجع شراء
+                                                </span>
+
+                                                break;
+
+                                            default:
+
+                                                <span class="badge bg-secondary">
+                                                    @(row.Type ?? "غير محدد")
+                                                </span>
+
+                                                break;
+                                        }
+
+                                    </td>
+
+                                    <!-- المرجع -->
+
+                                    <td>
+
+                                        @(string.IsNullOrWhiteSpace(row.RefNo)
+                                            ? "-"
+                                            : row.RefNo)
+
+                                    </td>
+
+                                    <!-- الداخل -->
+
+                                    <td class="stock-in">
+
+                                        @if (row.QtyIn > 0)
+                                        {
+                                            @row.QtyIn
+                                        }
+                                        else
+                                        {
+                                            <span>0</span>
+                                        }
+
+                                    </td>
+
+                                    <!-- الخارج -->
+
+                                    <td class="stock-out">
+
+                                        @if (row.QtyOut > 0)
+                                        {
+                                            @row.QtyOut
+                                        }
+                                        else
+                                        {
+                                            <span>0</span>
+                                        }
+
+                                    </td>
+
+                                    <!-- الرصيد -->
+
+                                    <td class="stock-balance">
+
+                                        @row.Balance
+
+                                    </td>
+
+                                    <!-- اتجاه الحركة -->
+
+                                    <td>
+
+                                        @if (row.QtyIn > 0)
+                                        {
+                                            <span class="badge bg-success">
+                                                ↑ دخول للمخزون
+                                            </span>
+                                        }
+                                        else if (row.QtyOut > 0)
+                                        {
+                                            <span class="badge bg-danger">
+                                                ↓ خروج من المخزون
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                بدون حركة
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+            else
+            {
+                <div class="stock-empty">
+
+                    <div class="stock-empty-icon">
+                        📦
+                    </div>
+
+                    <div class="stock-empty-text">
+                        لا توجد حركات مسجلة لهذا الصنف حتى الآن.
+                    </div>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <!-- ======================================================
+         Chart.js
+         ====================================================== -->
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // ==================================================
+            // بيانات المخطط
+            // ==================================================
+
+            const labels =
+        @Html.Raw(
+            JsonSerializer.Serialize(chartLabels)
+            );
+
+            const balances =
+        @Html.Raw(
+            JsonSerializer.Serialize(chartBalances)
+            );
+
+            // ==================================================
+            // إنشاء المخطط
+            // ==================================================
+
+            const chartElement =
+                document.getElementById("stockChart");
+
+            if (chartElement && labels.length > 0) {
+
+                new Chart(
+                    chartElement,
+                    {
+                        type: "line",
+
+                        data: {
+
+                            labels: labels,
+
+                            datasets: [
+                                {
+                                    label: "رصيد الصنف",
+
+                                    data: balances,
+
+                                    tension: 0.35,
+
+                                    fill: true,
+
+                                    borderWidth: 2,
+
+                                    pointRadius: 3,
+
+                                    pointHoverRadius: 5
+                                }
+                            ]
+
+                        },
+
+                        options: {
+
+                            responsive: true,
+
+                            maintainAspectRatio: false,
+
+                            interaction: {
+                                intersect: false,
+                                mode: "index"
+                            },
+
+                            plugins: {
+
+                                legend: {
+                                    display: true
+                                },
+
+                                tooltip: {
+                                    rtl: true,
+                                    textDirection: "rtl"
+                                }
+
+                            },
+
+                            scales: {
+
+                                y: {
+                                    beginAtZero: false,
+
+                                    ticks: {
+                                        precision: 2
+                                    }
+
+                                }
+
+                            }
+
+                        }
+
+                    }
+                );
+
+            }
+
+            // ==================================================
+            // البحث في جدول الحركات
+            // ==================================================
+
+            const searchInput =
+                document.getElementById("searchInput");
+
+            const stockTable =
+                document.getElementById("stockTable");
+
+            if (searchInput && stockTable) {
+
+                searchInput.addEventListener(
+                    "input",
+                    function () {
+
+                        const value =
+                            this.value
+                                .trim()
+                                .toLowerCase();
+
+                        const rows =
+                            stockTable.querySelectorAll("tr");
+
+                        rows.forEach(function (row) {
+
+                            const text =
+                                row.innerText
+                                    .toLowerCase();
+
+                            row.style.display =
+                                text.includes(value)
+                                    ? ""
+                                    : "none";
+
+                        });
+
+                    }
+                );
+
+            }
+
+        });
+
+    </script>
+
+}

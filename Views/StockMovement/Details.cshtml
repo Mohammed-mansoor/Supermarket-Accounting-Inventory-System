@@ -1,0 +1,271 @@
+﻿@model StockMovement
+
+@{
+    ViewData["Title"] = "تفاصيل حركة المخزون";
+}
+
+<style>
+    .movement-details-page {
+        max-width: 850px;
+        margin: 40px auto;
+    }
+
+    .main-card {
+        border: 0;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px rgba(0,0,0,.08);
+    }
+
+    .header {
+        background: linear-gradient(135deg,#6f42c1,#59359a);
+        color: #fff;
+        padding: 25px 30px;
+    }
+
+        .header h3 {
+            margin: 0;
+            font-weight: 900;
+        }
+
+    .body {
+        padding: 30px;
+    }
+
+    .info-box {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 17px;
+        padding: 18px;
+        height: 100%;
+    }
+
+    .label {
+        display: block;
+        color: #6c757d;
+        font-size: 13px;
+        margin-bottom: 7px;
+    }
+
+    .value {
+        font-size: 19px;
+        font-weight: 900;
+    }
+
+    .action-btn {
+        border-radius: 12px;
+        padding: 12px 24px;
+        font-weight: 800;
+    }
+</style>
+
+<div class="container-fluid">
+
+    <div class="movement-details-page">
+
+        <div class="main-card">
+
+            <div class="header">
+
+                <h3>
+                    <i class="bi bi-arrow-left-right me-2"></i>
+                    تفاصيل حركة المخزون
+                </h3>
+
+            </div>
+
+            <div class="body">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+
+                        <div class="info-box">
+
+                            <span class="label">
+                                المنتج
+                            </span>
+
+                            <div class="value">
+                                @(Model.Product?.Name ??
+                                    "منتج غير متوفر")
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <div class="info-box">
+
+                            <span class="label">
+                                نوع الحركة
+                            </span>
+
+                            <div class="value">
+                                @GetMovementName(Model.Type)
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <div class="info-box">
+
+                            <span class="label">
+                                الكمية
+                            </span>
+
+                            <div class="value">
+
+                                @if (IsIncoming(Model.Type))
+                                {
+                                    <span class="text-success">
+                                        +@Model.Quantity.ToString("N2")
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-danger">
+                                        -@Model.Quantity.ToString("N2")
+                                    </span>
+                                }
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <div class="info-box">
+
+                            <span class="label">
+                                التاريخ
+                            </span>
+
+                            <div class="value">
+                                @Model.Date.ToString("yyyy/MM/dd HH:mm:ss")
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <div class="info-box">
+
+                            <span class="label">
+                                المستخدم
+                            </span>
+
+                            <div class="value">
+                                @(Model.User?.FullName ?? "غير معروف")
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <div class="info-box">
+
+                            <span class="label">
+                                المرجع
+                            </span>
+
+                            <div class="value">
+
+                                @(Model.RefTable ?? "-")
+
+                                @if (Model.RefID.HasValue)
+                                {
+                                    <span>
+                                        #@Model.RefID.Value
+                                    </span>
+                                }
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="alert alert-info rounded-4 mt-4">
+
+                    <i class="bi bi-shield-check me-1"></i>
+
+                    حركة المخزون سجل تاريخي للعملية، ولا يمكن تعديلها أو حذفها
+                    بعد تسجيلها.
+
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mt-4">
+
+                    <a asp-controller="Prodects"
+                       asp-action="Details"
+                       asp-route-id="@Model.ProductID"
+                       class="btn btn-outline-primary action-btn">
+
+                        <i class="bi bi-box-seam me-1"></i>
+                        المنتج
+
+                    </a>
+
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary action-btn">
+
+                        <i class="bi bi-arrow-right me-1"></i>
+                        العودة للحركات
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@functions {
+
+    bool IsIncoming(string? type)
+    {
+        return type switch
+        {
+            "Purchase" => true,
+            "SaleReturn" => true,
+            "AdjustmentIn" => true,
+            _ => false
+        };
+    }
+
+    string GetMovementName(string? type)
+    {
+        return type switch
+        {
+            "Purchase" => "شراء",
+            "CreateSale" => "بيع",
+            "Sale" => "بيع",
+            "SaleReturn" => "مرتجع مبيعات",
+            "PurchaseReturn" => "مرتجع مشتريات",
+            "AdjustmentIn" => "تسوية جرد - إضافة",
+            "AdjustmentOut" => "تسوية جرد - خصم",
+            "CreateProduct" => "إضافة منتج",
+            _ => type ?? "غير معروف"
+        };
+    }
+
+}
+

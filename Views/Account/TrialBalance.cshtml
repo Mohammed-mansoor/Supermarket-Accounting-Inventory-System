@@ -1,0 +1,84 @@
+﻿@model List<TrialBalanceVM>
+
+@{
+    decimal totalDebit =
+        ViewBag.TotalDebit;
+
+    decimal totalCredit =
+        ViewBag.TotalCredit;
+}
+
+<div class="card shadow mb-4">
+
+    <div class="card-header">
+        <h3>ميزان المراجعة</h3>
+    </div>
+
+    <div class="card-body">
+
+        <table class="table table-bordered">
+
+            <thead class="table-dark">
+
+                <tr>
+
+                    <th>الكود</th>
+
+                    <th>الحساب</th>
+
+                    <th>مدين</th>
+
+                    <th>دائن</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+
+                        <td>@item.AccountCode</td>
+
+                        <td>@item.AccountName</td>
+
+                        <td>
+                            @item.Debit.ToString("N2")
+                        </td>
+
+                        <td>
+                            @item.Credit.ToString("N2")
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+            <tfoot class="table-secondary">
+
+                <tr>
+
+                    <th colspan="2">
+                        الإجمالي
+                    </th>
+
+                    <th>
+                        @totalDebit.ToString("N2")
+                    </th>
+
+                    <th>
+                        @totalCredit.ToString("N2")
+                    </th>
+
+                </tr>
+
+            </tfoot>
+
+        </table>
+
+    </div>
+
+</div>

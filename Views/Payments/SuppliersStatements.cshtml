@@ -1,0 +1,68 @@
+﻿@model IEnumerable<Supplier>
+
+@{
+    ViewData["Title"] = "كشف حسابات الموردين";
+}
+
+<div class="card shadow">
+
+    <div class="card-header bg-success text-white">
+        <h4>كشف حسابات الموردين</h4>
+    </div>
+
+    <div class="card-body">
+
+        <table class="table table-hover table-bordered">
+
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>اسم المورد</th>
+                    <th>الهاتف</th>
+                    <th>العنوان</th>
+                    <th width="150">الإجراء</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @{
+                    int i = 1;
+                }
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+
+                        <td>@i</td>
+
+                        <td>@item.Name</td>
+
+                        <td>@item.Phone</td>
+
+                        <td>@item.Address</td>
+
+                        <td>
+
+                            <a asp-action="SupplierStatement"
+                           asp-route-supplierId="@item.SupplierID"
+                           class="btn btn-primary btn-sm">
+
+                                كشف الحساب
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    i++;
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

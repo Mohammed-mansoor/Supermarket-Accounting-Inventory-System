@@ -1,0 +1,1080 @@
+﻿@model Capital
+
+@{
+    ViewData["Title"] = "إضافة رأس مال / سحب شخصي";
+}
+
+<style>
+
+    .capital-page {
+        max-width: 1100px;
+        margin: 30px auto;
+        padding: 0 15px 40px;
+    }
+
+    .capital-header {
+        background: linear-gradient(135deg, #0d6efd, #173a7a);
+        color: #fff;
+        border-radius: 22px;
+        padding: 28px;
+        margin-bottom: 22px;
+        box-shadow: 0 12px 30px rgba(0,0,0,.08);
+    }
+
+    .capital-header h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 800;
+    }
+
+    .capital-header p {
+        margin: 8px 0 0;
+        opacity: .85;
+    }
+
+    .capital-card {
+        background: #fff;
+        border: 1px solid #edf0f4;
+        border-radius: 20px;
+        box-shadow: 0 8px 25px rgba(0,0,0,.06);
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    .capital-card-header {
+        padding: 18px 22px;
+        border-bottom: 1px solid #edf0f4;
+        font-size: 16px;
+        font-weight: 800;
+        color: #1f2937;
+    }
+
+    .capital-card-body {
+        padding: 24px;
+    }
+
+    .form-label {
+        font-weight: 700;
+        color: #374151;
+        margin-bottom: 7px;
+    }
+
+    .form-control,
+    .form-select {
+        min-height: 46px;
+        border-radius: 11px;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        box-shadow: 0 0 0 .2rem rgba(13,110,253,.12);
+    }
+
+    .account-balance-box {
+        background: #f8fafc;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        padding: 15px;
+        margin-top: 10px;
+    }
+
+    .account-balance-label {
+        color: #6b7280;
+        font-size: 12px;
+        margin-bottom: 4px;
+    }
+
+    .account-balance-value {
+        font-size: 23px;
+        font-weight: 800;
+    }
+
+    .operation-box {
+        border-radius: 15px;
+        padding: 15px 18px;
+        background: #f8fafc;
+        border: 1px solid #e5e7eb;
+        margin-bottom: 20px;
+    }
+
+    .operation-title {
+        font-weight: 800;
+        margin-bottom: 4px;
+    }
+
+    .operation-description {
+        font-size: 12px;
+        color: #6b7280;
+    }
+
+    .info-box {
+        background: #eef6ff;
+        border: 1px solid #cfe2ff;
+        color: #084298;
+        border-radius: 14px;
+        padding: 15px 18px;
+        font-size: 13px;
+        margin-bottom: 20px;
+    }
+
+    .warning-box {
+        background: #fff8e6;
+        border: 1px solid #ffe69c;
+        color: #664d03;
+        border-radius: 14px;
+        padding: 15px 18px;
+        font-size: 13px;
+        margin-top: 15px;
+        display: none;
+    }
+
+    .danger-box {
+        background: #fff0f2;
+        border: 1px solid #f1aeb5;
+        color: #842029;
+        border-radius: 14px;
+        padding: 15px 18px;
+        font-size: 13px;
+        margin-top: 15px;
+        display: none;
+    }
+
+    .btn-main {
+        min-height: 46px;
+        border-radius: 11px;
+        padding: 0 22px;
+        font-weight: 700;
+    }
+
+    .required-star {
+        color: #dc3545;
+    }
+
+    @@media(max-width: 768px) {
+
+        .capital-header h1 {
+            font-size: 23px;
+        }
+
+        .capital-card-body {
+            padding: 18px;
+        }
+
+    }
+
+</style>
+
+<div class="capital-page">
+
+    <!-- ==========================================================
+         رأس الصفحة
+         ========================================================== -->
+
+    <div class="capital-header">
+
+        <h1>
+            💰 إدارة رأس المال
+        </h1>
+
+        <p>
+            تسجيل إضافات رأس المال والسحوبات الشخصية مع الترحيل المحاسبي
+        </p>
+
+    </div>
+
+    <!-- ==========================================================
+         رسائل النظام
+         ========================================================== -->
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger shadow-sm">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success shadow-sm">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger shadow-sm">
+
+            <strong>يوجد خطأ:</strong>
+
+            <ul class="mb-0 mt-2">
+
+                @foreach (var error in ViewData.ModelState.Values
+                    .SelectMany(v => v.Errors))
+                {
+                    <li>
+                        @error.ErrorMessage
+                    </li>
+                }
+
+            </ul>
+
+        </div>
+    }
+
+    <!-- ==========================================================
+         النموذج الرئيسي
+         ========================================================== -->
+
+    <form asp-action="Create"
+          asp-controller="Capital"
+          method="post"
+          id="capitalForm">
+
+        @Html.AntiForgeryToken()
+
+        <!-- ======================================================
+             نوع العملية
+             ====================================================== -->
+
+        <div class="capital-card">
+
+            <div class="capital-card-header">
+                ⚙️ نوع العملية
+            </div>
+
+            <div class="capital-card-body">
+
+                <div class="operation-box">
+
+                    <div id="operationTitle"
+                         class="operation-title">
+
+                        اختر نوع العملية
+
+                    </div>
+
+                    <div id="operationDescription"
+                         class="operation-description">
+
+                        سيتم تحديد القيد المحاسبي تلقائياً بناءً على الاختيار.
+
+                    </div>
+
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+
+                        <label asp-for="Type"
+                               class="form-label">
+
+                            نوع العملية
+                            <span class="required-star">*</span>
+
+                        </label>
+
+                        <select asp-for="Type"
+                                id="operationType"
+                                class="form-select">
+
+                            <option value="">
+                                اختر نوع العملية
+                            </option>
+
+                            <option value="إيداع">
+                                💵 إضافة رأس مال
+                            </option>
+
+                            <option value="سحب">
+                                💸 سحب شخصي
+                            </option>
+
+                        </select>
+
+                        <span asp-validation-for="Type"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <!-- التاريخ تم حذفه من الفيو
+                         والـ Controller يضع DateTime.Now -->
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ==========================================================
+             الحساب والمبلغ
+             ========================================================== -->
+
+        <div class="capital-card">
+
+            <div class="capital-card-header">
+                🏦 الحساب والقيمة المالية
+            </div>
+
+            <div class="capital-card-body">
+
+                <div class="row g-4">
+
+                    <!-- الحساب -->
+
+                    <div class="col-md-6">
+
+                        <label asp-for="AccountID"
+                               class="form-label">
+
+                            الحساب
+                            <span class="required-star">*</span>
+
+                        </label>
+
+                        <select asp-for="AccountID"
+                                id="accountSelect"
+                                class="form-select"
+                                asp-items="ViewBag.Accounts">
+
+                            <option value="0">
+                                اختر الصندوق أو البنك
+                            </option>
+
+                        </select>
+
+                        <span asp-validation-for="AccountID"
+                              class="text-danger">
+                        </span>
+
+                        <div class="account-balance-box">
+
+                            <div class="account-balance-label">
+                                الرصيد المحاسبي الحالي
+                            </div>
+
+                            <div id="accountBalance"
+                                 class="account-balance-value text-secondary">
+
+                                0.00
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- المبلغ -->
+
+                    <div class="col-md-6">
+
+                        <label asp-for="Amount"
+                               class="form-label">
+
+                            المبلغ
+                            <span class="required-star">*</span>
+
+                        </label>
+
+                        <input asp-for="Amount"
+                               id="amount"
+                               class="form-control"
+                               type="number"
+                               min="0.01"
+                               step="0.01"
+                               placeholder="أدخل المبلغ" />
+
+                        <span asp-validation-for="Amount"
+                              class="text-danger">
+                        </span>
+
+                        <div id="insufficientBalance"
+                             class="danger-box">
+
+                            ⚠️ المبلغ أكبر من الرصيد المتاح للحساب.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- ==================================================
+                     تنبيه الصندوق
+                     ================================================== -->
+
+                <div id="cashInfo"
+                     class="info-box"
+                     style="display:none;">
+
+                    💵 عند اختيار <strong>الصندوق</strong> يجب أن تكون هناك
+                    جلسة صندوق مفتوحة، وسيتم تسجيل الحركة في الجلسة تلقائياً.
+
+                </div>
+
+                <!-- ==================================================
+                     تنبيه السحب
+                     ================================================== -->
+
+                <div id="withdrawInfo"
+                     class="warning-box">
+
+                    💸 السحب الشخصي سيُرحّل محاسبياً إلى حساب
+                    <strong>5300 - المسحوبات الشخصية</strong>.
+
+                </div>
+
+                <!-- ==================================================
+                     تنبيه الإيداع
+                     ================================================== -->
+
+                <div id="depositInfo"
+                     class="info-box"
+                     style="display:none;">
+
+                    💰 إضافة رأس المال ستُرحّل محاسبياً إلى حساب
+                    <strong>5100 - رأس المال</strong>.
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ==========================================================
+             بيانات المالك والملاحظات
+             ========================================================== -->
+
+        <div class="capital-card">
+
+            <div class="capital-card-header">
+                👤 بيانات المالك والملاحظات
+            </div>
+
+            <div class="capital-card-body">
+
+                <div class="row g-3">
+
+                    <!-- اسم المالك -->
+
+                    <div class="col-md-6">
+
+                        <label asp-for="OwnerName"
+                               class="form-label">
+
+                            اسم المالك
+                            <span class="required-star">*</span>
+
+                        </label>
+
+                        <input asp-for="OwnerName"
+                               class="form-control"
+                               placeholder="اسم صاحب المنشأة" />
+
+                        <span asp-validation-for="OwnerName"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <!-- الملاحظات -->
+
+                    <div class="col-md-6">
+
+                        <label asp-for="Notes"
+                               class="form-label">
+
+                            ملاحظات
+
+                        </label>
+
+                        <input asp-for="Notes"
+                               class="form-control"
+                               placeholder="ملاحظات اختيارية" />
+
+                        <span asp-validation-for="Notes"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ==========================================================
+             معاينة القيد
+             ========================================================== -->
+
+        <div class="capital-card">
+
+            <div class="capital-card-header">
+                📒 معاينة الترحيل المحاسبي
+            </div>
+
+            <div class="capital-card-body">
+
+                <div id="journalPreview"
+                     class="info-box">
+
+                    اختر نوع العملية والحساب وأدخل المبلغ لعرض القيد المتوقع.
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ==========================================================
+             الأزرار
+             ========================================================== -->
+
+        <div class="d-flex gap-2 justify-content-end">
+
+            <a asp-action="Index"
+               class="btn btn-secondary btn-main">
+
+                ↩️ إلغاء
+
+            </a>
+
+            <button type="submit"
+                    id="saveButton"
+                    class="btn btn-success btn-main">
+
+                ✅ حفظ العملية
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // ======================================================
+            // عناصر الصفحة
+            // ======================================================
+
+            const form =
+                document.getElementById("capitalForm");
+
+            const operationType =
+                document.getElementById("operationType");
+
+            const accountSelect =
+                document.getElementById("accountSelect");
+
+            const amountInput =
+                document.getElementById("amount");
+
+            const accountBalance =
+                document.getElementById("accountBalance");
+
+            const insufficientBalance =
+                document.getElementById("insufficientBalance");
+
+            const cashInfo =
+                document.getElementById("cashInfo");
+
+            const withdrawInfo =
+                document.getElementById("withdrawInfo");
+
+            const depositInfo =
+                document.getElementById("depositInfo");
+
+            const operationTitle =
+                document.getElementById("operationTitle");
+
+            const operationDescription =
+                document.getElementById("operationDescription");
+
+            const journalPreview =
+                document.getElementById("journalPreview");
+
+            const saveButton =
+                document.getElementById("saveButton");
+
+            // ======================================================
+            // الرصيد الحالي
+            // ======================================================
+
+            let currentBalance = 0;
+
+            // ======================================================
+            // تصفير الرصيد
+            // ======================================================
+
+            function resetBalance() {
+
+                currentBalance = 0;
+
+                accountBalance.textContent = "0.00";
+
+                accountBalance.className =
+                    "account-balance-value text-secondary";
+
+                insufficientBalance.style.display = "none";
+
+                validateAmount();
+
+                updatePreview();
+
+            }
+
+            // ======================================================
+            // تحميل الحسابات حسب نوع العملية
+            // ======================================================
+
+            async function loadAccounts(type) {
+
+                accountSelect.innerHTML =
+                    '<option value="0">جاري تحميل الحسابات...</option>';
+
+                try {
+
+                    const response =
+                        await fetch(
+                            `/Capital/GetAccountsByType?type=${encodeURIComponent(type)}`
+                        );
+
+                    if (!response.ok)
+                        throw new Error("فشل تحميل الحسابات");
+
+                    const accounts =
+                        await response.json();
+
+                    accountSelect.innerHTML =
+                        '<option value="0">اختر الصندوق أو البنك</option>';
+
+                    accounts.forEach(function (account) {
+
+                        const option =
+                            document.createElement("option");
+
+                        option.value =
+                            account.value;
+
+                        option.textContent =
+                            account.text;
+
+                        accountSelect.appendChild(option);
+
+                    });
+
+                    resetBalance();
+
+                }
+                catch (error) {
+
+                    accountSelect.innerHTML =
+                        '<option value="0">تعذر تحميل الحسابات</option>';
+
+                    resetBalance();
+
+                }
+
+            }
+
+            // ======================================================
+            // جلب رصيد الحساب
+            // ======================================================
+
+            async function loadBalance(accountId) {
+
+                if (!accountId ||
+                    accountId === "0") {
+
+                    resetBalance();
+
+                    return;
+                }
+
+                try {
+
+                    const response =
+                        await fetch(
+                            `/Capital/GetAccountBalanceJson?accountId=${accountId}`
+                        );
+
+                    if (!response.ok)
+                        throw new Error("فشل جلب الرصيد");
+
+                    const data =
+                        await response.json();
+
+                    currentBalance =
+                        Number(data.balance || 0);
+
+                    accountBalance.textContent =
+                        currentBalance.toLocaleString(
+                            "ar-SA",
+                            {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                            });
+
+                    accountBalance.className =
+                        "account-balance-value " +
+                        (
+                            currentBalance > 0
+                                ? "text-success"
+                                : "text-danger"
+                        );
+
+                    validateAmount();
+
+                    updatePreview();
+
+                }
+                catch {
+
+                    resetBalance();
+
+                }
+
+            }
+
+            // ======================================================
+            // التحقق من المبلغ
+            // ======================================================
+
+            function validateAmount() {
+
+                const amount =
+                    Number(amountInput.value || 0);
+
+                const type =
+                    operationType.value;
+
+                const insufficient =
+                    type === "سحب" &&
+                    amount > currentBalance &&
+                    amount > 0;
+
+                insufficientBalance.style.display =
+                    insufficient
+                        ? "block"
+                        : "none";
+
+                saveButton.disabled =
+                    insufficient;
+
+                return !insufficient;
+
+            }
+
+            // ======================================================
+            // تحديث واجهة العملية
+            // ======================================================
+
+            function updateOperationUI() {
+
+                const type =
+                    operationType.value;
+
+                cashInfo.style.display = "none";
+
+                withdrawInfo.style.display = "none";
+
+                depositInfo.style.display = "none";
+
+                if (type === "إيداع") {
+
+                    operationTitle.textContent =
+                        "💰 إضافة رأس مال";
+
+                    operationDescription.textContent =
+                        "سيتم زيادة الصندوق أو البنك وترحيل المبلغ إلى حساب رأس المال 5100.";
+
+                    depositInfo.style.display =
+                        "block";
+
+                }
+                else if (type === "سحب") {
+
+                    operationTitle.textContent =
+                        "💸 سحب شخصي";
+
+                    operationDescription.textContent =
+                        "سيتم تسجيل السحب على حساب المسحوبات الشخصية 5300 وخفض الصندوق أو البنك.";
+
+                    withdrawInfo.style.display =
+                        "block";
+
+                }
+                else {
+
+                    operationTitle.textContent =
+                        "اختر نوع العملية";
+
+                    operationDescription.textContent =
+                        "سيتم تحديد القيد المحاسبي تلقائياً.";
+
+                }
+
+                if (accountSelect.value === "1110") {
+
+                    cashInfo.style.display =
+                        "block";
+
+                }
+
+                updatePreview();
+
+            }
+
+            // ======================================================
+            // معاينة القيد
+            // ======================================================
+
+            function updatePreview() {
+
+                const type =
+                    operationType.value;
+
+                const accountId =
+                    accountSelect.value;
+
+                const amount =
+                    Number(amountInput.value || 0);
+
+                let accountName = "";
+
+                if (accountId === "1110") {
+
+                    accountName =
+                        "1110 - الصندوق";
+
+                }
+                else if (accountId === "1120") {
+
+                    accountName =
+                        "1120 - البنك";
+
+                }
+
+                if (!type ||
+                    accountId === "0" ||
+                    !amount ||
+                    !accountName) {
+
+                    journalPreview.innerHTML =
+                        "اختر نوع العملية والحساب وأدخل المبلغ لعرض القيد المتوقع.";
+
+                    return;
+
+                }
+
+                const formattedAmount =
+                    amount.toLocaleString(
+                        "ar-SA",
+                        {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        });
+
+                if (type === "إيداع") {
+
+                    journalPreview.innerHTML = `
+                        <strong>القيد المتوقع:</strong><br><br>
+                        من حـ/ ${accountName}
+                        <strong>${formattedAmount}</strong>
+                        <br>
+                        إلى حـ/ 5100 - رأس المال
+                        <strong>${formattedAmount}</strong>
+                    `;
+
+                }
+                else if (type === "سحب") {
+
+                    journalPreview.innerHTML = `
+                        <strong>القيد المتوقع:</strong><br><br>
+                        من حـ/ 5300 - المسحوبات الشخصية
+                        <strong>${formattedAmount}</strong>
+                        <br>
+                        إلى حـ/ ${accountName}
+                        <strong>${formattedAmount}</strong>
+                    `;
+
+                }
+
+            }
+
+            // ======================================================
+            // تغيير نوع العملية
+            // ======================================================
+
+            operationType.addEventListener(
+                "change",
+                async function () {
+
+                    const type =
+                        this.value;
+
+                    if (!type) {
+
+                        accountSelect.innerHTML =
+                            '<option value="0">اختر الصندوق أو البنك</option>';
+
+                        resetBalance();
+
+                        updateOperationUI();
+
+                        return;
+
+                    }
+
+                    await loadAccounts(type);
+
+                    updateOperationUI();
+
+                });
+
+            // ======================================================
+            // تغيير الحساب
+            // ======================================================
+
+            accountSelect.addEventListener(
+                "change",
+                function () {
+
+                    if (this.value === "1110") {
+
+                        cashInfo.style.display =
+                            "block";
+
+                    }
+                    else {
+
+                        cashInfo.style.display =
+                            "none";
+
+                    }
+
+                    loadBalance(this.value);
+
+                });
+
+            // ======================================================
+            // تغيير المبلغ
+            // ======================================================
+
+            amountInput.addEventListener(
+                "input",
+                function () {
+
+                    validateAmount();
+
+                    updatePreview();
+
+                });
+
+            // ======================================================
+            // إرسال الفورم مباشرة
+            // ======================================================
+
+            form.addEventListener(
+                "submit",
+                function (event) {
+
+                    // ----------------------------------------------
+                    // نوع العملية
+                    // ----------------------------------------------
+
+                    if (!operationType.value) {
+
+                        event.preventDefault();
+
+                        alert(
+                            "⚠️ اختر نوع العملية أولاً."
+                        );
+
+                        operationType.focus();
+
+                        return;
+
+                    }
+
+                    // ----------------------------------------------
+                    // الحساب
+                    // ----------------------------------------------
+
+                    if (!accountSelect.value ||
+                        accountSelect.value === "0") {
+
+                        event.preventDefault();
+
+                        alert(
+                            "⚠️ اختر الصندوق أو البنك."
+                        );
+
+                        accountSelect.focus();
+
+                        return;
+
+                    }
+
+                    // ----------------------------------------------
+                    // المبلغ
+                    // ----------------------------------------------
+
+                    const amount =
+                        Number(amountInput.value || 0);
+
+                    if (amount <= 0) {
+
+                        event.preventDefault();
+
+                        alert(
+                            "⚠️ يجب أن يكون المبلغ أكبر من صفر."
+                        );
+
+                        amountInput.focus();
+
+                        return;
+
+                    }
+
+                    // ----------------------------------------------
+                    // السحب لا يتجاوز الرصيد
+                    // ----------------------------------------------
+
+                    if (!validateAmount()) {
+
+                        event.preventDefault();
+
+                        alert(
+                            "⚠️ لا يمكن تنفيذ السحب لأن الرصيد غير كافٍ."
+                        );
+
+                        return;
+
+                    }
+
+                    // ------------------------------------------------
+                    // لا يوجد submit يدوي هنا
+                    //
+                    // المتصفح سيرسل الفورم مباشرة إلى:
+                    // POST /Capital/Create
+                    // ------------------------------------------------
+
+                    saveButton.disabled = true;
+
+                });
+
+        });
+
+    </script>
+}

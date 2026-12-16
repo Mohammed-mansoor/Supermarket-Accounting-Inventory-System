@@ -1,0 +1,177 @@
+﻿@model List<AccountDashboardViewModel>
+
+@{
+    ViewData["Title"] = "Dashboard الحسابات";
+}
+
+<div class="container mt-5">
+    <h2 class="text-center mb-2">📊 لوحة تحكم الحسابات</h2>
+    <p class="text-center text-muted">الفترة: <strong>@ViewBag.PeriodStart</strong> - <strong>@ViewBag.PeriodEnd</strong></p>
+
+    <!-- تصفية حسب نوع الحساب -->
+    <!-- تصفية حسب نوع الحساب -->
+    <div class="mb-4">
+        <form method="get" class="row g-2 justify-content-center align-items-center">
+            <div class="col-auto">
+                @*<select class="form-select" name="accountType">
+                    <option value="All" @(ViewBag.SelectedType == "All" ? "selected" : "")>كل الحسابات</option>
+                    <option value="Asset" @(ViewBag.SelectedType == "Asset" ? "selected" : "")>الأصول</option>
+                    <option value="Liability" @(ViewBag.SelectedType == "Liability" ? "selected" : "")>الخصوم</option>
+                    <option value="Equity" @(ViewBag.SelectedType == "Equity" ? "selected" : "")>حقوق الملكية</option>
+                    <option value="Revenue" @(ViewBag.SelectedType == "Revenue" ? "selected" : "")>الإيرادات</option>
+                    <option value="Expense" @(ViewBag.SelectedType == "Expense" ? "selected" : "")>المصروفات</option>
+                </select>*@
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary">تصفية</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- المخطط البياني -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <canvas id="accountsChart" height="150"></canvas>
+        </div>
+    </div>
+
+    <!-- عرض الحسابات -->
+    @foreach (var acc in Model)
+    {
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <div>
+                    <h5>@acc.AccountName (@acc.AccountType)</h5>
+                    <small>صافي ربح/خسارة: 
+                        <span class="fw-bold @(acc.NetProfitLoss >=0 ? "text-success" : "text-danger")">
+                            @acc.NetProfitLoss.ToString("N2")
+                        </span>
+                    </small>
+                </div>
+                <span class="badge bg-info fs-6">إجمالي قيود: @acc.JournalDetails.Count</span>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3 text-center">
+                    <div class="col-md-4 text-success fw-bold">إجمالي دائن: @acc.TotalCredit.ToString("N2")</div>
+                    <div class="col-md-4 text-danger fw-bold">إجمالي مدين: @acc.TotalDebit.ToString("N2")</div>
+                    <div class="col-md-4 fw-bold @(acc.NetProfitLoss >= 0 ? "text-success" : "text-danger")">
+                        صافي ربح/خسارة: @acc.NetProfitLoss.ToString("N2")
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>التاريخ</th>
+                                <th>الوصف</th>
+                                <th>مرجع</th>
+                                <th>مدين</th>
+                                <th>دائن</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var j in acc.JournalDetails)
+                            {
+                                <tr>
+                                    <td>@j.Date.ToString("yyyy/MM/dd")</td>
+                                    <td>@j.Description</td>
+                                    <td>@j.RefNo</td>
+                                    <td>@j.Debit.ToString("N2")</td>
+                                    <td>@j.Credit.ToString("N2")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+
+</div>
+@*
+<div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const ctx = document.getElementById('accountsChart').getContext('2d');
+
+        const labels = [
+            @foreach (var d in Model.SelectMany(a => a.JournalDetails)
+                                    .OrderBy(j => j.Date)
+                                    .Select(j => j.Date)
+                                    .Distinct())
+            {
+                "@d.ToString("yyyy/MM/dd")",
+            }
+        ];
+
+        const datasets = [
+            @foreach(var acc in Model)
+            {
+                {
+                    label: '@acc.AccountName',
+                    data: [
+                        @foreach (var d in Model.SelectMany(a => a.JournalDetails).OrderBy(j => j.Date).Select(j => j.Date).Distinct())
+                        {
+                            @(
+                                acc.JournalDetails
+                                    .Where(j => j.Date.Date == d.Date)
+                                    .Sum(j => j.Credit - j.Debit)
+                            ),
+                        }
+                    ],
+                    borderWidth: 2,
+                    fill: false,
+                    tension: 0.3,
+                    borderColor: 'hsl(@(new Random().Next(0,360)), 70%, 50%)',
+                    backgroundColor: 'transparent'
+                },
+            }
+        ];
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: datasets
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: '📈 حركة كل الحسابات خلال الفترة',
+                        font: { size: 18 }
+                    },
+                    legend: {
+                        position: 'bottom'
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false
+                    }
+                },
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'الرصيد (مدين / دائن)'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'التاريخ'
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</div>
+*@

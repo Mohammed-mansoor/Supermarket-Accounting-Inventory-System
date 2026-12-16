@@ -1,0 +1,514 @@
+﻿@model PaymentVoucherViewModel
+
+@{
+    ViewData["Title"] = "سند صرف";
+}
+
+<style>
+    .payment-page {
+        max-width: 1100px;
+        margin: 30px auto;
+    }
+
+    .payment-card {
+        border: 0;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px rgba(0, 0, 0, 0.08);
+        background: #fff;
+    }
+
+    .payment-header {
+        padding: 22px 28px;
+        background: linear-gradient(135deg, #dc3545, #b02a37);
+        color: #fff;
+    }
+
+        .payment-header h3 {
+            margin: 0;
+            font-weight: 800;
+        }
+
+        .payment-header p {
+            margin: 6px 0 0;
+            opacity: .9;
+        }
+
+    .payment-body {
+        padding: 30px;
+    }
+
+    .search-box {
+        background: #f8f9fa;
+        border-radius: 16px;
+        padding: 20px;
+        border: 1px solid #e9ecef;
+    }
+
+    .info-box {
+        border-radius: 16px;
+        padding: 18px;
+        height: 100%;
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+    }
+
+        .info-box .label {
+            display: block;
+            font-size: 13px;
+            color: #6c757d;
+            margin-bottom: 7px;
+        }
+
+        .info-box .value {
+            font-size: 19px;
+            font-weight: 800;
+            color: #212529;
+        }
+
+    .remaining-box {
+        background: #fff3cd;
+        border-color: #ffe69c;
+    }
+
+        .remaining-box .value {
+            color: #dc3545;
+        }
+
+    .paid-box {
+        background: #d1e7dd;
+        border-color: #a3cfbb;
+    }
+
+        .paid-box .value {
+            color: #198754;
+        }
+
+    .section-title {
+        font-size: 18px;
+        font-weight: 800;
+        margin-bottom: 18px;
+        color: #212529;
+    }
+
+    .form-label {
+        font-weight: 700;
+    }
+
+    .form-control,
+    .form-select {
+        border-radius: 12px;
+        padding: 12px 14px;
+    }
+
+        .form-control:focus,
+        .form-select:focus {
+            box-shadow: 0 0 0 .2rem rgba(220, 53, 69, .15);
+            border-color: #dc3545;
+        }
+
+    .main-action {
+        border-radius: 12px;
+        padding: 13px 28px;
+        font-weight: 800;
+        font-size: 16px;
+    }
+
+    .search-action {
+        border-radius: 12px;
+        padding: 12px 24px;
+        font-weight: 700;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 35px 15px 10px;
+        color: #6c757d;
+    }
+
+        .empty-state i {
+            font-size: 55px;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+    .validation-summary-errors {
+        border-radius: 12px;
+    }
+
+    @@media (max-width: 768px) {
+        .payment-page {
+            margin: 15px auto;
+        }
+
+        .payment-body {
+            padding: 18px;
+        }
+
+        .payment-header {
+            padding: 18px;
+        }
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="payment-page">
+
+        <div class="payment-card">
+
+            <!-- رأس الصفحة -->
+            <div class="payment-header">
+                <h3>
+                    <i class="bi bi-wallet2 me-2"></i>
+                    سند صرف
+                </h3>
+
+                <p>
+                    البحث عن فاتورة الشراء ثم تنفيذ عملية السداد للمورد
+                </p>
+            </div>
+
+            <div class="payment-body">
+
+                <!-- رسائل التحقق -->
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger validation-summary-errors mb-4">
+                </div>
+
+                <!-- ========================= -->
+                <!-- البحث عن الفاتورة -->
+                <!-- ========================= -->
+
+                <div class="search-box mb-4">
+
+                    <div class="section-title">
+                        <i class="bi bi-search me-1"></i>
+                        البحث عن فاتورة الشراء
+                    </div>
+
+                    <form asp-action="Payment"
+                          method="get">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-8">
+
+                                <label asp-for="PurchaseCode"
+                                       class="form-label">
+                                    رقم / كود فاتورة الشراء
+                                </label>
+
+                                <input asp-for="PurchaseCode"
+                                       class="form-control form-control-lg"
+                                       placeholder="مثال: PUR-12"
+                                       autocomplete="off" />
+
+                                <span asp-validation-for="PurchaseCode"
+                                      class="text-danger">
+                                </span>
+
+                            </div>
+
+                            <div class="col-md-4 d-flex align-items-end">
+
+                                <button type="submit"
+                                        class="btn btn-danger search-action w-100">
+
+                                    <i class="bi bi-search me-1"></i>
+                                    البحث عن الفاتورة
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+                @if (Model.PurchaseID > 0)
+                {
+                    <!-- ========================= -->
+                    <!-- بيانات الفاتورة -->
+                    <!-- ========================= -->
+
+                    <div class="alert alert-success d-flex align-items-center mb-4"
+                     role="alert">
+
+                        <i class="bi bi-check-circle-fill fs-5 me-2"></i>
+
+                        <div>
+                            تم العثور على فاتورة الشراء بنجاح.
+                        </div>
+
+                    </div>
+
+                    <div class="section-title">
+                        <i class="bi bi-receipt me-1"></i>
+                        بيانات فاتورة الشراء
+                    </div>
+
+                    <div class="row g-3 mb-4">
+
+                        <!-- رقم الفاتورة -->
+                        <div class="col-md-3">
+
+                            <div class="info-box">
+
+                                <span class="label">
+                                    رقم الفاتورة
+                                </span>
+
+                                <div class="value">
+                                    @Model.PurchaseCode
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- المورد -->
+                        <div class="col-md-3">
+
+                            <div class="info-box">
+
+                                <span class="label">
+                                    المورد
+                                </span>
+
+                                <div class="value">
+                                    @Model.SupplierName
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- إجمالي الفاتورة -->
+                        <div class="col-md-3">
+
+                            <div class="info-box">
+
+                                <span class="label">
+                                    إجمالي الفاتورة
+                                </span>
+
+                                <div class="value">
+                                    @Model.InvoiceTotal.ToString("N2")
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- المدفوع سابقاً -->
+                        <div class="col-md-3">
+
+                            <div class="info-box paid-box">
+
+                                <span class="label">
+                                    المدفوع سابقاً
+                                </span>
+
+                                <div class="value">
+                                    @Model.PaidAmount.ToString("N2")
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- المتبقي -->
+                    <div class="row mb-4">
+
+                        <div class="col-md-4 ms-auto">
+
+                            <div class="info-box remaining-box text-center">
+
+                                <span class="label">
+                                    المبلغ المتبقي على الفاتورة
+                                </span>
+
+                                <div class="value fs-3">
+                                    @Model.RemainingAmount.ToString("N2")
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- ========================= -->
+                    <!-- تنفيذ سند الصرف -->
+                    <!-- ========================= -->
+
+                    <div class="section-title mt-4">
+                        <i class="bi bi-cash-stack me-1"></i>
+                        تنفيذ عملية الصرف
+                    </div>
+
+                    <form asp-action="Payment"
+                      method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <!-- القيم النظامية -->
+                        <input type="hidden"
+                           asp-for="PurchaseID" />
+
+                        <input type="hidden"
+                           asp-for="PurchaseCode" />
+
+                        <div class="row g-4">
+
+                            <!-- المبلغ -->
+                            <div class="col-md-6">
+
+                                <label asp-for="Amount"
+                                   class="form-label">
+
+                                    مبلغ الصرف
+
+                                </label>
+
+                                <input asp-for="Amount"
+                                   type="number"
+                                   step="0.01"
+                                   min="0.01"
+                                   max="@Model.RemainingAmount"
+                                   class="form-control form-control-lg"
+                                   placeholder="أدخل مبلغ السداد" />
+
+                                <div class="form-text">
+                                    الحد الأقصى المسموح به:
+                                    <strong>
+                                        @Model.RemainingAmount.ToString("N2")
+                                    </strong>
+                                </div>
+
+                                <span asp-validation-for="Amount"
+                                  class="text-danger">
+                                </span>
+
+                            </div>
+
+                            <!-- طريقة الدفع -->
+                            <div class="col-md-6">
+
+                                <label asp-for="Method"
+                                   class="form-label">
+
+                                    طريقة الدفع
+
+                                </label>
+
+                                <select asp-for="Method"
+                                    class="form-select form-select-lg">
+
+                                    <option value="Cash">
+                                        نقداً
+                                    </option>
+
+                                </select>
+
+                                <div class="form-text">
+                                    سيتم تسجيل الحركة على الصندوق والجهاز المحاسبي.
+                                </div>
+
+                                <span asp-validation-for="Method"
+                                  class="text-danger">
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <!-- ========================= -->
+                        <!-- تحذير قبل التنفيذ -->
+                        <!-- ========================= -->
+
+                        <div class="alert alert-warning mt-4">
+
+                            <div class="d-flex">
+
+                                <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+
+                                <div>
+
+                                    <strong>
+                                        تنبيه:
+                                    </strong>
+
+                                    بعد تنفيذ سند الصرف سيتم تسجيل العملية
+                                    على حساب المورد وتخفيض رصيد الصندوق،
+                                    ولا يسمح بصرف مبلغ أكبر من المبلغ المتبقي.
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- الأزرار -->
+                        <div class="d-flex flex-wrap gap-2 mt-4">
+
+                            <button type="submit"
+                                class="btn btn-danger main-action">
+
+                                <i class="bi bi-check-circle-fill me-1"></i>
+                                تنفيذ سند الصرف
+
+                            </button>
+
+                            <a asp-controller="Payments"
+                           asp-action="Index"
+                           class="btn btn-outline-secondary main-action">
+
+                                <i class="bi bi-arrow-right me-1"></i>
+                                العودة إلى المدفوعات
+
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                }
+                else
+                {
+                    <!-- ========================= -->
+                    <!-- الحالة الفارغة -->
+                    <!-- ========================= -->
+
+                    <div class="empty-state">
+
+                        <i class="bi bi-wallet2"></i>
+
+                        <h5 class="fw-bold">
+                            ابدأ بإنشاء سند صرف
+                        </h5>
+
+                        <p class="mb-0">
+                            أدخل رقم أو كود فاتورة الشراء في الأعلى
+                            ثم اضغط على بحث لإظهار بيانات الفاتورة.
+                        </p>
+
+                    </div>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    }

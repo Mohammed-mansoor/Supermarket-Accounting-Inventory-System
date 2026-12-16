@@ -1,0 +1,305 @@
+﻿@model Suppermaket.Models.ViewModel.JournalDetailsDashboardViewModel
+
+@{
+    ViewData["Title"] = "تفاصيل القيود";
+}
+
+<div class="container-fluid py-4 accounting-page">
+
+    <div class="mb-4">
+
+        <div class="text-muted small">
+            المحاسبة / تفاصيل اليومية
+        </div>
+
+        <h2 class="fw-bold mb-1">
+            <i class="bi bi-journal-text me-2"></i>
+            تفاصيل القيود
+        </h2>
+
+        <div class="text-muted">
+            البحث والمراجعة على مستوى كل سطر محاسبي
+        </div>
+
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-lg-3 col-md-6">
+            <div class="summary-card">
+                <span>عدد السطور</span>
+                <strong>@Model.DetailsCount</strong>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="summary-card">
+                <span>عدد القيود</span>
+                <strong>@Model.EntryCount</strong>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="summary-card">
+                <span>إجمالي المدين</span>
+                <strong>
+                    @Model.TotalDebit.ToString("N2")
+                </strong>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+            <div class="summary-card">
+                <span>إجمالي الدائن</span>
+                <strong>
+                    @Model.TotalCredit.ToString("N2")
+                </strong>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <form method="get">
+
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-xl-3">
+
+                        <label class="form-label fw-semibold">
+                            بحث
+                        </label>
+
+                        <input name="search"
+                               value="@Model.Search"
+                               class="form-control"
+                               placeholder="الحساب أو المرجع أو البيان..." />
+
+                    </div>
+
+                    <div class="col-xl-3">
+
+                        <label class="form-label fw-semibold">
+                            الحساب
+                        </label>
+
+                        <select name="accountId"
+                                class="form-select">
+
+                            <option value="">
+                                كل الحسابات
+                            </option>
+
+                            @foreach (var account
+                            in (IEnumerable<SelectListItem>)
+                            ViewBag.Accounts)
+                            {
+                                <option value="@account.Value"
+                                    selected="@(account.Selected ? "selected" : null)">
+                                    @account.Text
+                                </option>
+                            }
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-xl-2">
+
+                        <label class="form-label fw-semibold">
+                            من
+                        </label>
+
+                        <input type="date"
+                               name="dateFrom"
+                               value="@(Model.DateFrom?.ToString("yyyy-MM-dd"))"
+                               class="form-control" />
+
+                    </div>
+
+                    <div class="col-xl-2">
+
+                        <label class="form-label fw-semibold">
+                            إلى
+                        </label>
+
+                        <input type="date"
+                               name="dateTo"
+                               value="@(Model.DateTo?.ToString("yyyy-MM-dd"))"
+                               class="form-control" />
+
+                    </div>
+
+                    <div class="col-xl-1">
+
+                        <label class="form-label fw-semibold">
+                            الطرف
+                        </label>
+
+                        <select name="nature"
+                                class="form-select">
+
+                            <option value="all"
+                                    selected="@(Model.Nature == "all" ? "selected" : null)">
+                                الكل
+                            </option>
+
+                            <option value="debit"
+                                    selected="@(Model.Nature == "debit" ? "selected" : null)">
+                                مدين
+                            </option>
+
+                            <option value="credit"
+                                    selected="@(Model.Nature == "credit" ? "selected" : null)">
+                                دائن
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-xl-1">
+
+                        <button class="btn btn-dark w-100"
+                                type="submit">
+
+                            <i class="bi bi-search"></i>
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead class="table-light">
+
+                    <tr>
+
+                        <th>التاريخ</th>
+                        <th>المرجع</th>
+                        <th>الحساب</th>
+                        <th>البيان</th>
+                        <th>الطرف</th>
+                        <th class="text-end">مدين</th>
+                        <th class="text-end">دائن</th>
+                        <th></th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @if (!Model.Details.Any())
+                    {
+                        <tr>
+                            <td colspan="8"
+                            class="text-center text-muted py-5">
+                                لا توجد بيانات.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var item in Model.Details)
+                        {
+                            <tr>
+
+                                <td>
+                                    @item.Date.ToString("yyyy/MM/dd HH:mm")
+                                </td>
+
+                                <td>
+                                    <span class="badge text-bg-light font-monospace">
+                                        @item.RefNo
+                                    </span>
+                                </td>
+
+                                <td>
+
+                                    <strong>
+                                        @item.AccountCode
+                                    </strong>
+
+                                    <div class="small text-muted">
+                                        @item.AccountName
+                                    </div>
+
+                                </td>
+
+                                <td>
+                                    @item.Description
+                                </td>
+
+                                <td>
+
+                                    @if (item.Nature == "مدين")
+                                    {
+                                        <span class="badge text-bg-success">
+                                            مدين
+                                        </span>
+                                    }
+                                    else if (item.Nature == "دائن")
+                                    {
+                                        <span class="badge text-bg-primary">
+                                            دائن
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">
+                                            —
+                                        </span>
+                                    }
+
+                                </td>
+
+                                <td class="text-end font-monospace">
+                                    @item.Debit.ToString("N2")
+                                </td>
+
+                                <td class="text-end font-monospace">
+                                    @item.Credit.ToString("N2")
+                                </td>
+
+                                <td class="text-end">
+
+                                    <a asp-controller="JournalEntries"
+                               asp-action="Details"
+                               asp-route-id="@item.EntryID"
+                               class="btn btn-sm btn-outline-primary">
+
+                                        <i class="bi bi-eye"></i>
+
+                                    </a>
+
+                                </td>
+
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>

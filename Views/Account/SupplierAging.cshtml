@@ -1,0 +1,151 @@
+﻿@model List<SupplierAgingVM>
+
+@{
+    ViewData["Title"] = "أعمار الموردين";
+
+    decimal totalCurrent = (decimal)ViewBag.TotalCurrent;
+    decimal total30 = (decimal)ViewBag.Total30;
+    decimal total60 = (decimal)ViewBag.Total60;
+    decimal total90 = (decimal)ViewBag.Total90;
+    decimal totalOver90 = (decimal)ViewBag.TotalOver90;
+    decimal grandTotal = (decimal)ViewBag.GrandTotal;
+
+    var activeSuppliers =
+        ViewBag.ActiveSuppliers
+        as List<SupplierAgingVM>
+        ?? new List<SupplierAgingVM>();
+}
+الموردون النشطون
+<div class="card shadow mb-4">
+
+    <div class="card-header bg-success text-white">
+
+        <h5 class="mb-0">
+            الموردون النشطون
+        </h5>
+
+    </div>
+
+    <div class="card-body">
+
+        @if (activeSuppliers.Any())
+        {
+            <div class="row">
+
+                @foreach (var item in activeSuppliers)
+                {
+                    <div class="col-md-3 mb-3">
+
+                        <div class="card border-success">
+
+                            <div class="card-body">
+
+                                <h5>
+                                    @item.SupplierName
+                                </h5>
+
+                                <hr />
+
+                                <p>
+                                    آخر دفعة:
+                                    @(item.LastPaymentDate?.ToString("yyyy/MM/dd"))
+                                </p>
+
+                                <p>
+                                    مبلغ آخر دفعة:
+                                    @item.RecentPayments.ToString("N2")
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-warning">
+                لا يوجد موردون تم السداد لهم خلال آخر 30 يوم.
+            </div>
+        }
+
+    </div>
+
+</div>
+الجدول الرئيسي
+<table class="table table-bordered table-hover">
+
+    <thead class="table-dark">
+
+        <tr>
+
+            <th>المورد</th>
+            <th>حالي</th>
+            <th>31-60</th>
+            <th>61-90</th>
+            <th>91-120</th>
+            <th>120+</th>
+            <th>الإجمالي</th>
+
+        </tr>
+
+    </thead>
+
+    <tbody>
+
+        @foreach (var item in Model)
+        {
+            <tr class="
+        @(item.Over90 > 0
+            ? "table-danger"
+            : item.Days90 > 0
+                ? "table-warning"
+                : "")">
+
+                <td>@item.SupplierName</td>
+
+                <td>@item.Current.ToString("N2")</td>
+
+                <td>@item.Days30.ToString("N2")</td>
+
+                <td>@item.Days60.ToString("N2")</td>
+
+                <td>@item.Days90.ToString("N2")</td>
+
+                <td>@item.Over90.ToString("N2")</td>
+
+                <td class="fw-bold text-danger">
+                    @item.Total.ToString("N2")
+                </td>
+
+            </tr>
+        }
+
+    </tbody>
+
+    <tfoot>
+
+        <tr class="table-success">
+
+            <th>الإجمالي</th>
+
+            <th>@totalCurrent.ToString("N2")</th>
+
+            <th>@total30.ToString("N2")</th>
+
+            <th>@total60.ToString("N2")</th>
+
+            <th>@total90.ToString("N2")</th>
+
+            <th>@totalOver90.ToString("N2")</th>
+
+            <th>@grandTotal.ToString("N2")</th>
+
+        </tr>
+
+    </tfoot>
+
+</table>

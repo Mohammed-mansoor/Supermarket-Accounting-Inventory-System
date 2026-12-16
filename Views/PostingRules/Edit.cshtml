@@ -1,0 +1,176 @@
+﻿@model Suppermaket.Models.ViewModel.PostingRuleEditorViewModel
+
+@{
+    ViewData["Title"] = "تعديل قاعدة الترحيل";
+    bool isSystemRule =
+        ViewBag.IsSystemRule == true;
+}
+
+<div class="container-fluid py-4 accounting-page">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <div class="text-muted small">
+                قواعد الترحيل / تعديل
+            </div>
+
+            <h2 class="fw-bold">
+                تعديل قاعدة الترحيل
+            </h2>
+
+        </div>
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            العودة
+
+        </a>
+
+    </div>
+
+    @if (isSystemRule)
+    {
+        <div class="alert alert-warning border-0 shadow-sm">
+
+            <i class="bi bi-lock-fill me-2"></i>
+
+            هذه قاعدة نظام.
+            لا يمكن تغيير رمز العملية،
+            ويمكن تعديل ربطها بالحسابات فقط.
+
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-body p-4">
+
+            <form asp-action="Edit"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input asp-for="RuleID"
+                       type="hidden" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger"></div>
+
+                <div class="mb-4">
+
+                    <label asp-for="Operation"
+                           class="form-label fw-semibold">
+                        العملية
+                    </label>
+
+                    @if (isSystemRule)
+                    {
+                        <select asp-for="Operation"
+                            asp-items="ViewBag.Operations"
+                            class="form-select"
+                            disabled>
+                        </select>
+
+                        <input asp-for="Operation"
+                           type="hidden" />
+                    }
+                    else
+                    {
+                        <select asp-for="Operation"
+                            asp-items="ViewBag.Operations"
+                            class="form-select">
+
+                            <option value="">
+                                اختر العملية
+                            </option>
+
+                        </select>
+                    }
+
+                </div>
+
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+
+                        <label asp-for="DebitAccountID"
+                               class="form-label fw-semibold">
+                            الحساب المدين
+                        </label>
+
+                        <select asp-for="DebitAccountID"
+                                asp-items="ViewBag.DebitAccounts"
+                                class="form-select">
+                        </select>
+
+                        <span asp-validation-for="DebitAccountID"
+                              class="text-danger small"></span>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label asp-for="CreditAccountID"
+                               class="form-label fw-semibold">
+                            الحساب الدائن
+                        </label>
+
+                        <select asp-for="CreditAccountID"
+                                asp-items="ViewBag.CreditAccounts"
+                                class="form-select">
+                        </select>
+
+                        <span asp-validation-for="CreditAccountID"
+                              class="text-danger small"></span>
+
+                    </div>
+
+                    <div class="col-12">
+
+                        <label asp-for="Description"
+                               class="form-label fw-semibold">
+                            الوصف
+                        </label>
+
+                        <textarea asp-for="Description"
+                                  rows="3"
+                                  class="form-control"></textarea>
+
+                    </div>
+
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4">
+
+                    <a asp-action="Details"
+                       asp-route-id="@Model.RuleID"
+                       class="btn btn-light">
+                        إلغاء
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        <i class="bi bi-save me-1"></i>
+                        حفظ التغييرات
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts
+    {
+    <partial name="_ValidationScriptsPartial" />
+}
+

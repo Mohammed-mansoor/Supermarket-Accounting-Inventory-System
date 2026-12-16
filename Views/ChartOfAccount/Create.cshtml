@@ -1,0 +1,207 @@
+﻿@model Suppermaket.Models.ViewModel.ChartOfAccountEditorViewModel
+
+@{
+    ViewData["Title"] = "إضافة حساب";
+}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <div class="text-muted small">
+                الدليل المحاسبي / إضافة
+            </div>
+
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-plus-circle me-2"></i>
+                إضافة حساب جديد
+            </h2>
+
+            <div class="text-muted">
+                إنشاء حساب داخل شجرة الحسابات
+            </div>
+        </div>
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-right me-1"></i>
+            العودة للدليل
+        </a>
+
+    </div>
+
+    <div class="row justify-content-center">
+
+        <div class="col-xl-9">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <form asp-action="Create"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="alert alert-danger"></div>
+
+                        <div class="row g-4">
+
+                            <div class="col-md-6">
+
+                                <label asp-for="Code"
+                                       class="form-label fw-semibold">
+                                    رقم الحساب
+                                </label>
+
+                                <input asp-for="Code"
+                                       class="form-control"
+                                       placeholder="مثال: 1115" />
+
+                                <div class="form-text">
+                                    استخدم رقماً واضحاً ومتوافقاً مع هيكل الدليل.
+                                </div>
+
+                                <span asp-validation-for="Code"
+                                      class="text-danger small"></span>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label asp-for="Name"
+                                       class="form-label fw-semibold">
+                                    اسم الحساب
+                                </label>
+
+                                <input asp-for="Name"
+                                       class="form-control"
+                                       placeholder="مثال: حساب بنك اليمن" />
+
+                                <span asp-validation-for="Name"
+                                      class="text-danger small"></span>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label asp-for="Type"
+                                       class="form-label fw-semibold">
+                                    نوع الحساب
+                                </label>
+
+                                <select asp-for="Type"
+                                        asp-items="ViewBag.AccountTypes"
+                                        class="form-select">
+                                </select>
+
+                                <span asp-validation-for="Type"
+                                      class="text-danger small"></span>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label asp-for="ParentID"
+                                       class="form-label fw-semibold">
+                                    الحساب الأب
+                                </label>
+
+                                <select asp-for="ParentID"
+                                        asp-items="ViewBag.ParentAccounts"
+                                        class="form-select">
+                                </select>
+
+                                <div class="form-text">
+                                    الحساب الفرعي يجب أن يتبع نفس نوع الحساب الأب.
+                                </div>
+
+                                <span asp-validation-for="ParentID"
+                                      class="text-danger small"></span>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <div class="form-check form-switch">
+
+                                    <input asp-for="AllowPosting"
+                                           class="form-check-input"
+                                           role="switch" />
+
+                                    <label asp-for="AllowPosting"
+                                           class="form-check-label fw-semibold">
+
+                                        حساب قابل للترحيل
+
+                                    </label>
+
+                                </div>
+
+                                <div class="form-text">
+
+                                    الحسابات التجميعية لا يتم الترحيل إليها مباشرة.
+
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <div class="form-check form-switch">
+
+                                    <input asp-for="IsActive"
+                                           class="form-check-input"
+                                           role="switch" />
+
+                                    <label asp-for="IsActive"
+                                           class="form-check-label fw-semibold">
+
+                                        الحساب نشط
+
+                                    </label>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <div class="d-flex justify-content-end gap-2">
+
+                            <a asp-action="Index"
+                               class="btn btn-light px-4">
+                                إلغاء
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-primary px-4">
+
+                                <i class="bi bi-check2-circle me-1"></i>
+                                حفظ الحساب
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts
+    {
+    <partial name="_ValidationScriptsPartial" />
+}

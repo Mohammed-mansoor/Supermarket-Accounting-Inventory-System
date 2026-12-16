@@ -1,0 +1,323 @@
+﻿@model Suppermaket.Models.ViewModel.AccountingPeriodCloseViewModel
+
+@{
+    ViewData["Title"] = "مراجعة إقفال الفترة";
+}
+
+<div class="container-fluid py-4 close-page">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+        <div>
+
+            <div class="text-muted small mb-1">
+                المحاسبة / الفترات / الإقفال
+            </div>
+
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-lock-fill me-2"></i>
+                مراجعة إقفال الفترة
+            </h2>
+
+            <div class="text-muted">
+                @Model.StartDate.ToString("yyyy/MM/dd")
+                —
+                @Model.EndDate.ToString("yyyy/MM/dd")
+            </div>
+
+        </div>
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-right me-1"></i>
+            العودة
+
+        </a>
+
+    </div>
+
+    @if (Model.IsClosed)
+    {
+        <div class="alert alert-success border-0 shadow-sm">
+
+            <i class="bi bi-check-circle-fill me-2"></i>
+
+            هذه الفترة مغلقة بالفعل ولا يمكن تنفيذ إقفال جديد لها.
+
+        </div>
+    }
+    else if (Model.UnbalancedEntriesCount > 0)
+    {
+        <div class="alert alert-danger border-0 shadow-sm">
+
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+
+            لا يمكن الإقفال حالياً؛ يوجد
+            <strong>
+                @Model.UnbalancedEntriesCount
+            </strong>
+            قيد غير متزن.
+
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info border-0 shadow-sm">
+
+            <i class="bi bi-info-circle-fill me-2"></i>
+
+            الفترة جاهزة للإقفال محاسبياً.
+
+        </div>
+    }
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="close-stat">
+
+                <span>
+                    إجمالي الإيرادات
+                </span>
+
+                <strong class="text-success">
+                    @Model.TotalRevenue.ToString("N2")
+                </strong>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="close-stat">
+
+                <span>
+                    إجمالي المصروفات
+                </span>
+
+                <strong class="text-danger">
+                    @Model.TotalExpenses.ToString("N2")
+                </strong>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="close-stat">
+
+                <span>
+                    نتيجة الفترة
+                </span>
+
+                <strong class="@(Model.NetProfit >= 0
+                    ? "text-success"
+                    : "text-danger")">
+
+                    @Model.NetProfit.ToString("N2")
+
+                </strong>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="close-stat">
+
+                <span>
+                    عدد القيود
+                </span>
+
+                <strong>
+                    @Model.JournalEntriesCount
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white border-0 py-3">
+
+            <strong>
+                أثر الإقفال
+            </strong>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="closing-flow">
+
+                <div class="flow-box">
+                    الإيرادات
+                </div>
+
+                <i class="bi bi-arrow-left"></i>
+
+                <div class="flow-box">
+                    المصروفات
+                </div>
+
+                <i class="bi bi-arrow-left"></i>
+
+                <div class="flow-box highlight">
+                    5200 الأرباح المحتجزة
+                </div>
+
+            </div>
+
+            <div class="small text-muted mt-3">
+                سيتم تصفير أرصدة الإيرادات والمصروفات وتحويل صافي نتيجة الفترة
+                إلى حساب الأرباح المحتجزة 5200.
+            </div>
+
+        </div>
+
+    </div>
+
+    @if (Model.CanClose)
+    {
+        <div class="card border-0 shadow-sm danger-zone">
+
+            <div class="card-body p-4">
+
+                <div class="d-flex align-items-start gap-3">
+
+                    <div class="danger-icon">
+                        <i class="bi bi-lock-fill"></i>
+                    </div>
+
+                    <div class="flex-grow-1">
+
+                        <h5 class="fw-bold">
+                            إقفال الفترة
+                        </h5>
+
+                        <p class="text-muted mb-3">
+
+                            بعد التنفيذ ستصبح الفترة مغلقة،
+                            ولن يسمح بإضافة عمليات محاسبية داخلها.
+
+                        </p>
+
+                        <form asp-action="ClosePeriodConfirmed"
+                          method="post"
+                          onsubmit="return confirmClose();">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden"
+                               name="PeriodId"
+                               value="@Model.PeriodID" />
+
+                            <button type="submit"
+                                class="btn btn-danger">
+
+                                <i class="bi bi-lock-fill me-1"></i>
+                                تنفيذ الإقفال
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+</div>
+
+<style>
+
+    .close-page {
+        direction: rtl;
+    }
+
+    .close-stat {
+        background: #fff;
+        border: 1px solid #edf0f3;
+        border-radius: 16px;
+        padding: 19px;
+        box-shadow: 0 .125rem .5rem rgba(0,0,0,.04);
+    }
+
+        .close-stat span {
+            display: block;
+            color: #6c757d;
+            font-size: .78rem;
+        }
+
+        .close-stat strong {
+            display: block;
+            margin-top: 7px;
+            font-size: 1.35rem;
+            font-family: Consolas, monospace;
+            direction: ltr;
+        }
+
+    .closing-flow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    .flow-box {
+        padding: 14px 20px;
+        border: 1px solid #e8ebef;
+        border-radius: 12px;
+        background: #f8fafc;
+        font-weight: 700;
+    }
+
+        .flow-box.highlight {
+            background: #eef7ff;
+            border-color: #d7eafe;
+            color: #0a58ca;
+        }
+
+    .danger-zone {
+        border: 1px solid #f2c6cc;
+    }
+
+    .danger-icon {
+        width: 46px;
+        height: 46px;
+        min-width: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: #fff0f2;
+        color: #dc3545;
+    }
+
+</style>
+
+<script>
+
+    function confirmClose() {
+
+        return confirm(
+            "هل أنت متأكد من إقفال هذه الفترة؟\n\n" +
+            "بعد الإقفال لن يسمح بإضافة عمليات داخل الفترة."
+        );
+
+    }
+
+</script>

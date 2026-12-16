@@ -1,0 +1,185 @@
+﻿@model Suppermaket.Models.ViewModel.PostingRuleReviewViewModel
+
+@{
+    ViewData["Title"] = "تفاصيل قاعدة الترحيل";
+    var rule = Model.Rule;
+}
+
+<div class="container-fluid py-4 accounting-page">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <div class="text-muted small">
+                قواعد الترحيل / تفاصيل
+            </div>
+
+            <h2 class="fw-bold mb-1">
+                @Model.OperationName
+            </h2>
+
+            <div class="text-muted font-monospace">
+                @rule.Operation
+            </div>
+
+        </div>
+
+        <div class="d-flex gap-2">
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+                العودة
+            </a>
+
+            <a asp-action="Edit"
+               asp-route-id="@rule.RuleID"
+               class="btn btn-primary">
+                <i class="bi bi-pencil me-1"></i>
+                تعديل
+            </a>
+
+        </div>
+
+    </div>
+
+    @if (Model.IsSystemRule)
+    {
+        <div class="alert alert-dark border-0 shadow-sm">
+
+            <i class="bi bi-lock-fill me-2"></i>
+
+            قاعدة ترحيل نظامية
+
+        </div>
+    }
+
+    <div class="row g-4">
+
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <div class="row g-4">
+
+                        <div class="col-md-6">
+
+                            <div class="rule-side debit-side">
+
+                                <div class="small text-muted mb-2">
+                                    الحساب المدين
+                                </div>
+
+                                <div class="fs-5 fw-bold">
+                                    @rule.DebitAccount.Code
+                                </div>
+
+                                <div>
+                                    @rule.DebitAccount.Name
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <div class="rule-side credit-side">
+
+                                <div class="small text-muted mb-2">
+                                    الحساب الدائن
+                                </div>
+
+                                <div class="fs-5 fw-bold">
+                                    @rule.CreditAccount.Code
+                                </div>
+
+                                <div>
+                                    @rule.CreditAccount.Name
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <div>
+
+                        <div class="small text-muted">
+                            شرح العملية
+                        </div>
+
+                        <div class="fw-semibold mt-1">
+                            @Model.HelpText
+                        </div>
+
+                    </div>
+
+                    <div class="mt-4">
+
+                        <div class="small text-muted">
+                            الوصف
+                        </div>
+
+                        <div class="mt-1">
+                            @(rule.Description ?? "لا يوجد وصف إضافي.")
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-4">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body">
+
+                    <div class="small text-muted">
+                        المجموعة
+                    </div>
+
+                    <div class="fs-5 fw-bold mt-1">
+                        @Model.Group
+                    </div>
+
+                    <hr />
+
+                    <div class="small text-muted">
+                        رقم القاعدة
+                    </div>
+
+                    <div class="font-monospace mt-1">
+                        #@rule.RuleID
+                    </div>
+
+                    <hr />
+
+                    <div class="small text-muted">
+                        نوع القاعدة
+                    </div>
+
+                    <div class="mt-1">
+                        @(Model.IsSystemRule
+                            ? "قاعدة نظام"
+                            : "قاعدة مخصصة")
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

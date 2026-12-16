@@ -1,0 +1,360 @@
+﻿@model Suppermaket.Models.ViewModel.PurchaseDetailsViewModel
+
+@{
+    ViewData["Title"] = "تفاصيل فاتورة الشراء";
+}
+
+<style>
+    .purchase-details-page {
+        max-width: 1250px;
+        margin: 25px auto;
+    }
+
+    .details-card {
+        border: 0;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px rgba(0,0,0,.08);
+    }
+
+    .details-header {
+        background: linear-gradient(135deg,#198754,#0f5132);
+        color: #fff;
+        padding: 25px 30px;
+    }
+
+        .details-header h3 {
+            margin: 0;
+            font-weight: 900;
+        }
+
+    .details-body {
+        padding: 28px;
+    }
+
+    .info-box {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 17px;
+        padding: 18px;
+        height: 100%;
+    }
+
+    .info-label {
+        display: block;
+        color: #6c757d;
+        font-size: 13px;
+        margin-bottom: 7px;
+    }
+
+    .info-value {
+        font-size: 18px;
+        font-weight: 900;
+    }
+
+    .total-box {
+        background: #e7f1ff;
+        border: 1px solid #b6d4fe;
+        border-radius: 18px;
+        padding: 20px;
+    }
+
+    .total-value {
+        font-size: 30px;
+        font-weight: 900;
+        color: #0d6efd;
+    }
+
+    .remaining-box {
+        background: #fff3cd;
+        border: 1px solid #ffe69c;
+        border-radius: 18px;
+        padding: 20px;
+    }
+
+    .remaining-value {
+        font-size: 30px;
+        font-weight: 900;
+        color: #dc3545;
+    }
+
+    .table-wrap {
+        border: 1px solid #e9ecef;
+        border-radius: 17px;
+        overflow: hidden;
+    }
+
+    .table {
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+
+        .table thead th {
+            background: #f8f9fa;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+</style>
+
+<div class="container-fluid">
+
+    <div class="purchase-details-page">
+
+        <div class="details-card">
+
+            <div class="details-header">
+
+                <h3>
+                    <i class="bi bi-receipt-cutoff me-2"></i>
+                    تفاصيل فاتورة الشراء
+                </h3>
+
+                <p class="mb-0 mt-1 opacity-75">
+                    عرض بيانات الفاتورة والأصناف وحالة السداد.
+                </p>
+
+            </div>
+
+            <div class="details-body">
+
+                <div class="row g-3 mb-4">
+
+                    <div class="col-lg-3">
+
+                        <div class="info-box">
+
+                            <span class="info-label">
+                                رقم الفاتورة
+                            </span>
+
+                            <div class="info-value text-success">
+                                @Model.Purchase.Purchasecode
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-lg-3">
+
+                        <div class="info-box">
+
+                            <span class="info-label">
+                                التاريخ
+                            </span>
+
+                            <div class="info-value">
+                                @Model.Purchase.Date.ToString("yyyy/MM/dd HH:mm")
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-lg-3">
+
+                        <div class="info-box">
+
+                            <span class="info-label">
+                                المورد
+                            </span>
+
+                            <div class="info-value">
+
+                                @(Model.Purchase.Supplier?.Name ??
+                                    "مورد غير متوفر")
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-lg-3">
+
+                        <div class="info-box">
+
+                            <span class="info-label">
+                                نوع العملية
+                            </span>
+
+                            <div class="info-value">
+
+                                @(Model.Purchase.Status == "Cash"
+                                    ? "شراء نقدي"
+                                    : "شراء آجل")
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- الأصناف -->
+
+                <div class="mb-4">
+
+                    <h5 class="fw-bold mb-3">
+
+                        <i class="bi bi-box-seam me-1"></i>
+
+                        أصناف الفاتورة
+
+                    </h5>
+
+                    <div class="table-wrap">
+
+                        <div class="table-responsive">
+
+                            <table class="table table-hover">
+
+                                <thead>
+
+                                    <tr>
+
+                                        <th>الصنف</th>
+                                        <th>الباركود</th>
+                                        <th>الكمية</th>
+                                        <th>سعر الشراء</th>
+                                        <th>الضريبة</th>
+                                        <th>الإجمالي</th>
+
+                                    </tr>
+
+                                </thead>
+
+                                <tbody>
+
+                                    @foreach (var item in Model.Purchase.PurchaseDetails)
+                                    {
+                                        <tr>
+
+                                            <td class="fw-bold">
+                                                @(item.Product?.Name ??
+                                                    "صنف غير متوفر")
+                                            </td>
+
+                                            <td>
+                                                @(item.Product?.Barcode ??
+                                                    "غير متوفر")
+                                            </td>
+
+                                            <td>
+                                                @item.Quantity.ToString("N2")
+                                            </td>
+
+                                            <td>
+                                                @item.UnitPrice.ToString("N2")
+                                            </td>
+
+                                            <td>
+                                                @item.TaxRate.ToString("N2")%
+                                            </td>
+
+                                            <td class="fw-bold text-success">
+                                                @item.LineTotal.ToString("N2")
+                                            </td>
+
+                                        </tr>
+                                    }
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- المبالغ -->
+
+                <div class="row g-3">
+
+                    <div class="col-lg-4">
+
+                        <div class="total-box text-center">
+
+                            <div class="text-muted">
+                                إجمالي الفاتورة
+                            </div>
+
+                            <div class="total-value">
+                                @Model.Purchase.TotalAmount.ToString("N2")
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-lg-4">
+
+                        <div class="info-box text-center">
+
+                            <div class="info-label">
+                                المدفوع
+                            </div>
+
+                            <div class="info-value text-success fs-3">
+                                @Model.PaidAmount.ToString("N2")
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-lg-4">
+
+                        <div class="remaining-box text-center">
+
+                            <div class="text-muted">
+                                المتبقي للمورد
+                            </div>
+
+                            <div class="remaining-value">
+                                @Model.RemainingAmount.ToString("N2")
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- الإجراءات -->
+
+                <div class="d-flex flex-wrap gap-2 mt-4">
+
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary px-4 py-2 fw-bold">
+
+                        <i class="bi bi-arrow-right me-1"></i>
+                        العودة للمشتريات
+
+                    </a>
+
+                    @if (Model.RemainingAmount > 0)
+                    {
+                        <a asp-controller="Payments"
+                       asp-action="Payment"
+                       asp-route-purchaseCode="@Model.Purchase.Purchasecode"
+                       class="btn btn-danger px-4 py-2 fw-bold">
+
+                            <i class="bi bi-wallet2 me-1"></i>
+                            تنفيذ سند صرف
+
+                        </a>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

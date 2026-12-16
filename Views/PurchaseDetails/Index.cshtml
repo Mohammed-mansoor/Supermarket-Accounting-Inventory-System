@@ -1,0 +1,262 @@
+﻿@model IEnumerable<PurchaseDetail>
+
+@{
+    ViewData["Title"] = "تفاصيل المشتريات";
+
+    var purchaseId =
+        ViewBag.PurchaseId as int?;
+
+    var search =
+        ViewBag.Search as string;
+}
+
+<style>
+    .purchase-details-list-page {
+        max-width: 1450px;
+        margin: 25px auto;
+    }
+
+    .main-card {
+        border: 0;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px rgba(0,0,0,.08);
+    }
+
+    .main-header {
+        background: linear-gradient(135deg,#6f42c1,#59359a);
+        color: #fff;
+        padding: 25px 30px;
+    }
+
+        .main-header h3 {
+            margin: 0;
+            font-weight: 900;
+        }
+
+    .main-body {
+        padding: 25px;
+    }
+
+    .filter-box {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 17px;
+        padding: 19px;
+        margin-bottom: 22px;
+    }
+
+    .form-control {
+        border-radius: 12px;
+    }
+
+    .table-wrap {
+        border: 1px solid #e9ecef;
+        border-radius: 17px;
+        overflow: hidden;
+    }
+
+    .table {
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+
+        .table thead th {
+            background: #f8f9fa;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+    .purchase-code {
+        color: #198754;
+        font-weight: 900;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #6c757d;
+    }
+
+        .empty-state i {
+            font-size: 60px;
+            display: block;
+            margin-bottom: 12px;
+        }
+</style>
+
+<div class="container-fluid">
+
+    <div class="purchase-details-list-page">
+
+        <div class="main-card">
+
+            <div class="main-header">
+
+                <h3>
+                    <i class="bi bi-list-check me-2"></i>
+                    تفاصيل فواتير المشتريات
+                </h3>
+
+            </div>
+
+            <div class="main-body">
+
+                <div class="filter-box">
+
+                    <form asp-action="Index"
+                          method="get">
+
+                        @if (purchaseId.HasValue)
+                        {
+                            <input type="hidden"
+                               name="purchaseId"
+                               value="@purchaseId.Value" />
+                        }
+
+                        <div class="row g-3">
+
+                            <div class="col-md-9">
+
+                                <label class="form-label fw-bold">
+                                    البحث
+                                </label>
+
+                                <input name="search"
+                                       value="@search"
+                                       class="form-control"
+                                       placeholder="رقم الفاتورة أو الصنف أو الباركود..." />
+
+                            </div>
+
+                            <div class="col-md-3 d-flex align-items-end">
+
+                                <button type="submit"
+                                        class="btn btn-primary w-100 fw-bold">
+
+                                    <i class="bi bi-search me-1"></i>
+                                    بحث
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+                @if (Model.Any())
+                {
+                    <div class="table-wrap">
+
+                        <div class="table-responsive">
+
+                            <table class="table table-hover">
+
+                                <thead>
+
+                                    <tr>
+
+                                        <th>فاتورة الشراء</th>
+                                        <th>الصنف</th>
+                                        <th>الباركود</th>
+                                        <th>الكمية</th>
+                                        <th>سعر الشراء</th>
+                                        <th>الضريبة</th>
+                                        <th>الإجمالي</th>
+                                        <th class="text-center">الفاتورة</th>
+
+                                    </tr>
+
+                                </thead>
+
+                                <tbody>
+
+                                    @foreach (var item in Model)
+                                    {
+                                        <tr>
+
+                                            <td class="purchase-code">
+                                                @(item.Purchase?.Purchasecode ??
+                                                    "غير متوفر")
+                                            </td>
+
+                                            <td class="fw-bold">
+                                                @(item.Product?.Name ??
+                                                    "صنف غير متوفر")
+                                            </td>
+
+                                            <td>
+                                                @(item.Product?.Barcode ??
+                                                    "غير متوفر")
+                                            </td>
+
+                                            <td>
+                                                @item.Quantity.ToString("N2")
+                                            </td>
+
+                                            <td>
+                                                @item.UnitPrice.ToString("N2")
+                                            </td>
+
+                                            <td>
+                                                @item.TaxRate.ToString("N2")%
+                                            </td>
+
+                                            <td class="fw-bold text-success">
+                                                @item.LineTotal.ToString("N2")
+                                            </td>
+
+                                            <td class="text-center">
+
+                                                @if (item.Purchase != null)
+                                                {
+                                                    <a asp-controller="Purchase"
+                                           asp-action="Details"
+                                           asp-route-id="@item.PurchaseID"
+                                           class="btn btn-outline-primary btn-sm">
+
+                                                        <i class="bi bi-eye"></i>
+
+                                                    </a>
+                                                }
+
+                                            </td>
+
+                                        </tr>
+                                    }
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+
+                        <i class="bi bi-box2"></i>
+
+                        <h5 class="fw-bold">
+                            لا توجد تفاصيل
+                        </h5>
+
+                        <p>
+                            لم يتم العثور على بيانات مطابقة.
+                        </p>
+
+                    </div>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

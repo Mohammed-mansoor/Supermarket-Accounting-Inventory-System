@@ -1,0 +1,267 @@
+﻿@model IEnumerable<Category>
+
+@{
+    ViewData["Title"] = "التصنيفات";
+    var search = ViewBag.Search as string;
+}
+
+<style>
+    .master-page {
+        max-width: 1250px;
+        margin: 25px auto;
+        padding: 0 15px 40px;
+    }
+
+    .master-header {
+        background: linear-gradient(135deg,#1f4e79,#173b5c);
+        color: #fff;
+        border-radius: 22px;
+        padding: 26px;
+        margin-bottom: 20px;
+        box-shadow: 0 10px 28px rgba(0,0,0,.08);
+    }
+
+    .master-card {
+        background: #fff;
+        border: 1px solid #e7ebef;
+        border-radius: 18px;
+        box-shadow: 0 8px 24px rgba(0,0,0,.05);
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    .master-card-header {
+        padding: 17px 21px;
+        border-bottom: 1px solid #e7ebef;
+        font-weight: 800;
+    }
+
+    .master-card-body {
+        padding: 20px;
+    }
+
+    .master-table th {
+        background: #1f4e79 !important;
+        color: #fff !important;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .master-table td {
+        vertical-align: middle;
+        text-align: center;
+    }
+
+    .master-table tbody tr:hover {
+        background: #f6f9fc;
+    }
+
+    @@media print {
+        .print-hide {
+            display: none !important;
+        }
+
+        .master-page {
+            max-width: 100%;
+            margin: 0;
+        }
+
+        .master-card,
+        .master-header {
+            box-shadow: none !important;
+        }
+    }
+</style>
+
+<div class="master-page">
+
+    <div class="master-header">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+            <div>
+                <h2 class="mb-1 fw-bold">
+                    🏷️ إدارة التصنيفات
+                </h2>
+
+                <p class="mb-0 opacity-75">
+                    إنشاء وتنظيم تصنيفات المنتجات
+                </p>
+            </div>
+
+            <a asp-action="Create"
+               class="btn btn-light fw-bold print-hide">
+
+                <i class="bi bi-plus-circle-fill"></i>
+                إضافة تصنيف
+
+            </a>
+
+        </div>
+
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <div class="master-card">
+
+        <div class="master-card-header">
+            🔎 البحث وإدارة البيانات
+        </div>
+
+        <div class="master-card-body">
+
+            <form asp-action="Index"
+                  method="get"
+                  class="row g-3">
+
+                <div class="col-md-8">
+
+                    <input type="text"
+                           name="search"
+                           value="@search"
+                           class="form-control"
+                           placeholder="ابحث باسم التصنيف..." />
+
+                </div>
+
+                <div class="col-md-2">
+
+                    <button class="btn btn-primary w-100">
+                        🔍 بحث
+                    </button>
+
+                </div>
+
+                <div class="col-md-2">
+
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary w-100">
+
+                        ↻ إعادة
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <div class="master-card">
+
+        <div class="master-card-header d-flex justify-content-between align-items-center">
+
+            <span>
+                📋 قائمة التصنيفات
+            </span>
+
+            <button onclick="window.print()"
+                    class="btn btn-sm btn-danger print-hide">
+
+                🖨️ طباعة
+
+            </button>
+
+        </div>
+
+        <div class="master-card-body">
+
+            <div class="mb-3 text-muted">
+                عدد النتائج:
+                <strong>@Model.Count()</strong>
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover master-table">
+
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>اسم التصنيف</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @{
+                            var number = 1;
+                        }
+
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+
+                                <td>
+                                    @number
+                                </td>
+
+                                <td class="fw-bold">
+                                    @item.Name
+                                </td>
+
+                                <td>
+
+                                    <div class="d-flex justify-content-center gap-1">
+
+                                        <a asp-action="Details"
+                                       asp-route-id="@item.CategoryID"
+                                       class="btn btn-sm btn-outline-primary">
+
+                                            👁️
+
+                                        </a>
+
+                                        <a asp-action="Edit"
+                                       asp-route-id="@item.CategoryID"
+                                       class="btn btn-sm btn-outline-warning">
+
+                                            ✏️
+
+                                        </a>
+
+                                        <a asp-action="Delete"
+                                       asp-route-id="@item.CategoryID"
+                                       class="btn btn-sm btn-outline-danger">
+
+                                            🗑️
+
+                                        </a>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                            number++;
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+

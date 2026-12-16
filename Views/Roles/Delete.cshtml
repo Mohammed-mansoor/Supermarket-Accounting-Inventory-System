@@ -1,0 +1,178 @@
+﻿@model Microsoft.AspNetCore.Identity.IdentityRole
+
+@{
+    ViewData["Title"] = "حذف الدور";
+
+    var arabicName = ViewBag.ArabicName as string ?? Model.Name;
+    var usersCount = ViewBag.UsersCount is int count ? count : 0;
+    var isSystemRole = ViewBag.IsSystemRole is bool systemRole && systemRole;
+}
+
+<style>
+    .delete-page {
+        max-width: 700px;
+        margin: 45px auto;
+    }
+
+    .delete-card {
+        border: 0;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px rgba(0,0,0,.08);
+    }
+
+    .delete-header {
+        background: linear-gradient(135deg, #dc3545, #b02a37);
+        color: white;
+        padding: 25px 30px;
+    }
+
+        .delete-header h3 {
+            margin: 0;
+            font-weight: 800;
+        }
+
+    .delete-body {
+        padding: 30px;
+    }
+
+    .role-box {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 16px;
+        padding: 20px;
+    }
+
+    .delete-btn {
+        border-radius: 12px;
+        padding: 12px 25px;
+        font-weight: 800;
+    }
+</style>
+
+<div class="container-fluid">
+
+    <div class="delete-page">
+
+        <div class="card delete-card">
+
+            <div class="delete-header">
+
+                <h3>
+                    <i class="bi bi-trash3-fill me-2"></i>
+                    حذف الدور
+                </h3>
+
+            </div>
+
+            <div class="delete-body">
+
+                @if (isSystemRole)
+                {
+                    <div class="alert alert-danger">
+
+                        <i class="bi bi-shield-fill-exclamation me-2"></i>
+
+                        هذا الدور من أدوار النظام الأساسية،
+                        ولا يمكن حذفه.
+
+                    </div>
+                }
+                else if (usersCount > 0)
+                {
+                    <div class="alert alert-warning">
+
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+
+                        لا يمكن حذف هذا الدور لأنه مستخدم من قبل
+                        <strong>@usersCount</strong> مستخدم.
+
+                        <div class="mt-2">
+                            قم بإزالة الدور من المستخدمين أولاً.
+                        </div>
+
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-danger">
+
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+
+                        هل أنت متأكد من حذف هذا الدور؟
+                        هذا الإجراء لا يمكن التراجع عنه.
+
+                    </div>
+                }
+
+                <div class="role-box mb-4">
+
+                    <div class="text-muted small">
+                        الدور
+                    </div>
+
+                    <div class="fw-bold fs-4">
+                        @Model.Name
+                    </div>
+
+                    <div class="text-muted mt-1">
+                        @arabicName
+                    </div>
+
+                    <div class="mt-3">
+
+                        <span class="badge bg-secondary px-3 py-2">
+
+                            <i class="bi bi-people-fill me-1"></i>
+
+                            @usersCount مستخدم
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="d-flex gap-2 flex-wrap">
+
+                    @if (!isSystemRole && usersCount == 0)
+                    {
+                        <form asp-action="DeleteConfirmed"
+                          method="post">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden"
+                               name="id"
+                               value="@Model.Id" />
+
+                            <button type="submit"
+                                class="btn btn-danger delete-btn">
+
+                                <i class="bi bi-trash3-fill me-1"></i>
+
+                                نعم، حذف الدور
+
+                            </button>
+
+                        </form>
+                    }
+
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary delete-btn">
+
+                        <i class="bi bi-arrow-right me-1"></i>
+
+                        العودة
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

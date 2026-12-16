@@ -1,0 +1,499 @@
+﻿@model Return
+
+@{
+    ViewData["Title"] = "إنشاء مرتجع";
+}
+
+<div class="container-fluid py-4 return-page">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+        <div>
+
+            <div class="text-muted small mb-1">
+                المبيعات والمشتريات / المرتجعات
+            </div>
+
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-arrow-counterclockwise me-2"></i>
+                إنشاء مرتجع
+            </h2>
+
+            <div class="text-muted">
+                تنفيذ مرتجع كامل للفاتورة مع تحديث المخزون والقيود والصندوق عند الحاجة.
+            </div>
+
+        </div>
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-right me-1"></i>
+            سجل المرتجعات
+
+        </a>
+
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger border-0 shadow-sm">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            @TempData["Error"]
+        </div>
+    }
+
+    <div asp-validation-summary="ModelOnly"
+         class="alert alert-danger border-0 shadow-sm">
+    </div>
+
+    <form asp-action="Create"
+          method="post"
+          id="returnForm">
+
+        @Html.AntiForgeryToken()
+
+        <input asp-for="RefID"
+               type="hidden"
+               id="refId" />
+
+        <div class="row g-4">
+
+            <div class="col-xl-8">
+
+                <div class="card border-0 shadow-sm">
+
+                    <div class="card-header bg-white border-0 py-3">
+
+                        <strong>
+                            بيانات المرتجع
+                        </strong>
+
+                    </div>
+
+                    <div class="card-body p-4">
+
+                        <div class="row g-4">
+
+                            <div class="col-md-6">
+
+                                <label asp-for="Type"
+                                       class="form-label fw-semibold">
+                                    نوع المرتجع
+                                </label>
+
+                                <select asp-for="Type"
+                                        class="form-select"
+                                        id="returnType">
+
+                                    <option value="">
+                                        اختر النوع
+                                    </option>
+
+                                    <option value="Sale">
+                                        مرتجع مبيعات
+                                    </option>
+
+                                    <option value="Purchase">
+                                        مرتجع مشتريات
+                                    </option>
+
+                                </select>
+
+                                <span asp-validation-for="Type"
+                                      class="text-danger small">
+                                </span>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label for="invoiceCode"
+                                       class="form-label fw-semibold">
+
+                                    رقم الفاتورة
+
+                                </label>
+
+                                <div class="input-group">
+
+                                    <input type="text"
+                                           id="invoiceCode"
+                                           class="form-control"
+                                           placeholder="مثال: SAL-12 أو PUR-15"
+                                           autocomplete="off" />
+
+                                    <button type="button"
+                                            class="btn btn-dark"
+                                            id="findInvoiceBtn">
+
+                                        <i class="bi bi-search"></i>
+                                        بحث
+
+                                    </button>
+
+                                </div>
+
+                                <div class="form-text">
+                                    أدخل رقم الفاتورة وسيتم جلب بياناتها تلقائياً.
+                                </div>
+
+                            </div>
+
+                            <div class="col-12">
+
+                                <div id="invoiceStatus"
+                                     class="invoice-status d-none">
+
+                                    <div class="status-icon">
+                                        <i class="bi bi-receipt"></i>
+                                    </div>
+
+                                    <div>
+
+                                        <div class="small text-muted">
+                                            الفاتورة المحددة
+                                        </div>
+
+                                        <div id="invoiceSummary"
+                                             class="fw-bold">
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label asp-for="Amount"
+                                       class="form-label fw-semibold">
+                                    قيمة المرتجع
+                                </label>
+
+                                <div class="input-group">
+
+                                    <input asp-for="Amount"
+                                           class="form-control"
+                                           id="returnAmount"
+                                           readonly />
+
+                                    <span class="input-group-text">
+                                        ريال
+                                    </span>
+
+                                </div>
+
+                                <div class="form-text">
+                                    المرتجع الحالي مرتجع كامل للفاتورة.
+                                </div>
+
+                                <span asp-validation-for="Amount"
+                                      class="text-danger small">
+                                </span>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label asp-for="Date"
+                                       class="form-label fw-semibold">
+                                    تاريخ المرتجع
+                                </label>
+
+                                <input asp-for="Date"
+                                       type="datetime-local"
+                                       class="form-control"
+                                       value="@Model.Date.ToString("yyyy-MM-ddTHH:mm")" />
+
+                                <span asp-validation-for="Date"
+                                      class="text-danger small">
+                                </span>
+
+                            </div>
+
+                            <div class="col-12">
+
+                                <label asp-for="Reason"
+                                       class="form-label fw-semibold">
+                                    سبب المرتجع
+                                </label>
+
+                                <textarea asp-for="Reason"
+                                          rows="4"
+                                          class="form-control"
+                                          placeholder="مثال: بضاعة تالفة / خطأ في التسليم / إرجاع من العميل"></textarea>
+
+                                <span asp-validation-for="Reason"
+                                      class="text-danger small">
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-xl-4">
+
+                <div class="card border-0 shadow-sm h-100">
+
+                    <div class="card-body p-4">
+
+                        <div class="side-title">
+                            <i class="bi bi-shield-check me-2"></i>
+                            ما الذي سيحدث؟
+                        </div>
+
+                        <div class="side-item">
+                            <i class="bi bi-box-seam"></i>
+                            تحديث المخزون
+                        </div>
+
+                        <div class="side-item">
+                            <i class="bi bi-journal-check"></i>
+                            إنشاء قيد محاسبي
+                        </div>
+
+                        <div class="side-item">
+                            <i class="bi bi-cash-stack"></i>
+                            تحديث الصندوق للمرتجع النقدي
+                        </div>
+
+                        <div class="side-item">
+                            <i class="bi bi-clock-history"></i>
+                            تسجيل حركة في السجل
+                        </div>
+
+                        <hr />
+
+                        <div class="small text-muted">
+                            لا يتم تنفيذ العملية إلا بعد نجاح جميع التحققات.
+                            وفي حالة حدوث خطأ يتم التراجع عن العملية كاملة.
+                        </div>
+
+                        <div class="mt-4">
+
+                            <button type="submit"
+                                    class="btn btn-danger w-100"
+                                    id="saveReturnBtn"
+                                    disabled>
+
+                                <i class="bi bi-check2-circle me-1"></i>
+                                تنفيذ المرتجع
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+<style>
+
+    .return-page {
+        direction: rtl;
+    }
+
+    .invoice-status {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 14px;
+        border-radius: 14px;
+        background: #eef7ff;
+        border: 1px solid #d8ebff;
+    }
+
+    .status-icon {
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 11px;
+        background: #fff;
+        color: #0d6efd;
+    }
+
+    .side-title {
+        font-weight: 800;
+        margin-bottom: 18px;
+    }
+
+    .side-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 0;
+        border-bottom: 1px solid #f0f2f5;
+        font-size: .84rem;
+    }
+
+        .side-item i {
+            width: 23px;
+            text-align: center;
+            color: #0d6efd;
+        }
+
+</style>
+
+@section Scripts
+    {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            function () {
+
+                const type =
+                    document.getElementById(
+                        "returnType");
+
+                const code =
+                    document.getElementById(
+                        "invoiceCode");
+
+                const refId =
+                    document.getElementById(
+                        "refId");
+
+                const amount =
+                    document.getElementById(
+                        "returnAmount");
+
+                const findButton =
+                    document.getElementById(
+                        "findInvoiceBtn");
+
+                const status =
+                    document.getElementById(
+                        "invoiceStatus");
+
+                const summary =
+                    document.getElementById(
+                        "invoiceSummary");
+
+                const saveButton =
+                    document.getElementById(
+                        "saveReturnBtn");
+
+                async function findInvoice() {
+
+                    if (!type.value) {
+
+                        alert(
+                            "اختر نوع المرتجع أولاً.");
+
+                        return;
+
+                    }
+
+                    const invoiceCode =
+                        code.value.trim();
+
+                    if (!invoiceCode) {
+
+                        alert(
+                            "أدخل رقم الفاتورة.");
+
+                        return;
+
+                    }
+
+                    findButton.disabled = true;
+
+                    try {
+
+                        const url =
+                            `/Return/GetInvoiceInfo?type=${encodeURIComponent(type.value)}&code=${encodeURIComponent(invoiceCode)}`;
+
+                        const response =
+                            await fetch(url);
+
+                        const data =
+                            await response.json();
+
+                        if (!response.ok) {
+
+                            throw new Error(
+                                data.message ||
+                                "تعذر العثور على الفاتورة.");
+
+                        }
+
+                        refId.value =
+                            data.id;
+
+                        amount.value =
+                            Number(data.total)
+                                .toFixed(2);
+
+                        summary.textContent =
+                            `${data.code} — ${data.customer || data.supplier || ""} — ${Number(data.total).toLocaleString("ar-SA", { minimumFractionDigits: 2 })}`;
+
+                        status.classList.remove(
+                            "d-none");
+
+                        saveButton.disabled =
+                            false;
+
+                    }
+                    catch (error) {
+
+                        refId.value = "";
+                        amount.value = "";
+                        status.classList.add(
+                            "d-none");
+                        saveButton.disabled = true;
+
+                        alert(error.message);
+
+                    }
+                    finally {
+
+                        findButton.disabled =
+                            false;
+
+                    }
+
+                }
+
+                findButton.addEventListener(
+                    "click",
+                    findInvoice);
+
+                code.addEventListener(
+                    "keydown",
+                    function (event) {
+
+                        if (event.key === "Enter") {
+
+                            event.preventDefault();
+
+                            findInvoice();
+
+                        }
+
+                    });
+
+            });
+
+    </script>
+}

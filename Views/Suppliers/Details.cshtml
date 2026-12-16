@@ -1,0 +1,370 @@
+﻿@model Suppermaket.Models.ViewModel.SupplierDetailsViewModel
+
+@{
+    ViewData["Title"] = "تفاصيل المورد";
+}
+
+<style>
+    .supplier-details-page {
+        max-width: 1100px;
+        margin: 35px auto;
+    }
+
+    .main-card {
+        border: 0;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px rgba(0,0,0,.08);
+    }
+
+    .details-header {
+        background: linear-gradient(135deg,#6f42c1,#59359a);
+        color: #fff;
+        padding: 25px 30px;
+    }
+
+        .details-header h3 {
+            margin: 0;
+            font-weight: 900;
+        }
+
+    .details-body {
+        padding: 28px;
+    }
+
+    .info-box,
+    .stat-box {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 17px;
+        padding: 18px;
+        height: 100%;
+    }
+
+    .label {
+        display: block;
+        color: #6c757d;
+        font-size: 13px;
+        margin-bottom: 7px;
+    }
+
+    .value {
+        font-size: 19px;
+        font-weight: 900;
+    }
+
+    .stat-value {
+        font-size: 27px;
+        font-weight: 900;
+    }
+
+    .table-wrap {
+        border: 1px solid #e9ecef;
+        border-radius: 17px;
+        overflow: hidden;
+    }
+
+    .table {
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+
+        .table thead th {
+            background: #f8f9fa;
+            font-weight: 800;
+        }
+
+    .purchase-code {
+        color: #198754;
+        font-weight: 900;
+    }
+
+    .action-btn {
+        border-radius: 12px;
+        padding: 12px 24px;
+        font-weight: 800;
+    }
+</style>
+
+<div class="container-fluid">
+
+    <div class="supplier-details-page">
+
+        <div class="main-card">
+
+            <div class="details-header">
+
+                <h3>
+                    <i class="bi bi-person-vcard-fill me-2"></i>
+                    تفاصيل المورد
+                </h3>
+
+            </div>
+
+            <div class="details-body">
+
+                <!-- بيانات المورد -->
+
+                <div class="row g-3 mb-4">
+
+                    <div class="col-md-4">
+
+                        <div class="info-box">
+
+                            <span class="label">
+                                اسم المورد
+                            </span>
+
+                            <div class="value">
+                                @Model.Supplier.Name
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <div class="info-box">
+
+                            <span class="label">
+                                الهاتف
+                            </span>
+
+                            <div class="value">
+                                @(Model.Supplier.Phone ?? "غير مسجل")
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <div class="info-box">
+
+                            <span class="label">
+                                العنوان
+                            </span>
+
+                            <div class="value">
+                                @(Model.Supplier.Address ?? "غير محدد")
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- الإحصائيات -->
+
+                <div class="row g-3 mb-4">
+
+                    <div class="col-md-3">
+
+                        <div class="stat-box">
+
+                            <div class="label">
+                                عدد الفواتير
+                            </div>
+
+                            <div class="stat-value text-primary">
+                                @Model.PurchaseCount
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <div class="stat-box">
+
+                            <div class="label">
+                                إجمالي المشتريات
+                            </div>
+
+                            <div class="stat-value text-success">
+                                @Model.PurchasesTotal.ToString("N2")
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <div class="stat-box">
+
+                            <div class="label">
+                                المدفوع
+                            </div>
+
+                            <div class="stat-value text-success">
+                                @Model.PaidAmount.ToString("N2")
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <div class="stat-box">
+
+                            <div class="label">
+                                المتبقي
+                            </div>
+
+                            <div class="stat-value text-danger">
+                                @Model.RemainingAmount.ToString("N2")
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- فواتير المورد -->
+
+                <div class="mb-4">
+
+                    <h5 class="fw-bold mb-3">
+
+                        <i class="bi bi-bag-check me-1"></i>
+
+                        فواتير المشتريات
+
+                    </h5>
+
+                    @if (Model.Purchases.Any())
+                    {
+                        <div class="table-wrap">
+
+                            <div class="table-responsive">
+
+                                <table class="table table-hover">
+
+                                    <thead>
+
+                                        <tr>
+
+                                            <th>الفاتورة</th>
+                                            <th>التاريخ</th>
+                                            <th>الإجمالي</th>
+                                            <th>الحالة</th>
+                                            <th></th>
+
+                                        </tr>
+
+                                    </thead>
+
+                                    <tbody>
+
+                                        @foreach (var purchase in Model.Purchases)
+                                        {
+                                            <tr>
+
+                                                <td class="purchase-code">
+                                                    @purchase.Purchasecode
+                                                </td>
+
+                                                <td>
+                                                    @purchase.Date.ToString("yyyy/MM/dd")
+                                                </td>
+
+                                                <td class="fw-bold">
+                                                    @purchase.TotalAmount.ToString("N2")
+                                                </td>
+
+                                                <td>
+
+                                                    @if (purchase.Status == "Paid")
+                                                    {
+                                                        <span class="badge bg-success">
+                                                            مسدد
+                                                        </span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-warning text-dark">
+                                                            غير مسدد
+                                                        </span>
+                                                    }
+
+                                                </td>
+
+                                                <td class="text-center">
+
+                                                    <a asp-controller="Purchase"
+                                               asp-action="Details"
+                                               asp-route-id="@purchase.PurchaseID"
+                                               class="btn btn-outline-primary btn-sm">
+
+                                                        <i class="bi bi-eye"></i>
+                                                        التفاصيل
+
+                                                    </a>
+
+                                                </td>
+
+                                            </tr>
+                                        }
+
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-light border">
+                            لا توجد فواتير مرتبطة بهذا المورد.
+                        </div>
+                    }
+
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+
+                    <a asp-action="Edit"
+                       asp-route-id="@Model.Supplier.SupplierID"
+                       class="btn btn-warning action-btn">
+
+                        <i class="bi bi-pencil-square me-1"></i>
+                        تعديل المورد
+
+                    </a>
+
+                    <a asp-controller="Payments"
+                       asp-action="SupplierStatement"
+                       asp-route-supplierId="@Model.Supplier.SupplierID"
+                       class="btn btn-outline-primary action-btn">
+
+                        <i class="bi bi-person-vcard-fill me-1"></i>
+                        كشف حساب المورد
+
+                    </a>
+
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary action-btn">
+
+                        <i class="bi bi-arrow-right me-1"></i>
+                        العودة
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

@@ -1,0 +1,254 @@
+﻿@model IEnumerable<Unit>
+
+@{
+    ViewData["Title"] = "الوحدات";
+    var search = ViewBag.Search as string;
+}
+
+<style>
+    .master-page {
+        max-width: 1250px;
+        margin: 25px auto;
+        padding: 0 15px 40px;
+    }
+
+    .master-header {
+        background: linear-gradient(135deg,#1f4e79,#173b5c);
+        color: white;
+        border-radius: 22px;
+        padding: 26px;
+        margin-bottom: 20px;
+    }
+
+    .master-card {
+        background: #fff;
+        border: 1px solid #e7ebef;
+        border-radius: 18px;
+        box-shadow: 0 8px 24px rgba(0,0,0,.05);
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    .master-card-header {
+        padding: 17px 21px;
+        border-bottom: 1px solid #e7ebef;
+        font-weight: 800;
+    }
+
+    .master-card-body {
+        padding: 20px;
+    }
+
+    .master-table th {
+        background: #1f4e79 !important;
+        color: white !important;
+        text-align: center;
+    }
+
+    .master-table td {
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    .master-table tbody tr:hover {
+        background: #f6f9fc;
+    }
+
+    .code-badge {
+        background: #eef3f8;
+        color: #1f4e79;
+        padding: 6px 10px;
+        border-radius: 10px;
+        font-weight: 800;
+    }
+</style>
+
+<div class="master-page">
+
+    <div class="master-header">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+            <div>
+
+                <h2 class="mb-1 fw-bold">
+                    📏 إدارة الوحدات
+                </h2>
+
+                <p class="mb-0 opacity-75">
+                    تعريف وحدات القياس المستخدمة في المنتجات
+                </p>
+
+            </div>
+
+            <a asp-action="Create"
+               class="btn btn-light fw-bold">
+
+                ➕ إضافة وحدة
+
+            </a>
+
+        </div>
+
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <div class="master-card">
+
+        <div class="master-card-body">
+
+            <form asp-action="Index"
+                  method="get"
+                  class="row g-3">
+
+                <div class="col-md-8">
+
+                    <input type="text"
+                           name="search"
+                           value="@search"
+                           class="form-control"
+                           placeholder="ابحث بالكود أو اسم الوحدة..." />
+
+                </div>
+
+                <div class="col-md-2">
+
+                    <button class="btn btn-primary w-100">
+                        🔍 بحث
+                    </button>
+
+                </div>
+
+                <div class="col-md-2">
+
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary w-100">
+
+                        ↻ إعادة
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <div class="master-card">
+
+        <div class="master-card-header d-flex justify-content-between">
+
+            <span>
+                📋 قائمة الوحدات
+            </span>
+
+            <button onclick="window.print()"
+                    class="btn btn-sm btn-danger">
+
+                🖨️ طباعة
+
+            </button>
+
+        </div>
+
+        <div class="master-card-body">
+
+            <div class="mb-3 text-muted">
+                عدد الوحدات:
+                <strong>@Model.Count()</strong>
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover master-table">
+
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>الكود</th>
+                            <th>اسم الوحدة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @{
+                            var number = 1;
+                        }
+
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+
+                                <td>
+                                    @number
+                                </td>
+
+                                <td>
+                                    <span class="code-badge">
+                                        @item.Code
+                                    </span>
+                                </td>
+
+                                <td class="fw-bold">
+                                    @item.Name
+                                </td>
+
+                                <td>
+
+                                    <div class="d-flex justify-content-center gap-1">
+
+                                        <a asp-action="Details"
+                                       asp-route-id="@item.UnitID"
+                                       class="btn btn-sm btn-outline-primary">
+                                            👁️
+                                        </a>
+
+                                        <a asp-action="Edit"
+                                       asp-route-id="@item.UnitID"
+                                       class="btn btn-sm btn-outline-warning">
+                                            ✏️
+                                        </a>
+
+                                        <a asp-action="Delete"
+                                       asp-route-id="@item.UnitID"
+                                       class="btn btn-sm btn-outline-danger">
+                                            🗑️
+                                        </a>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                            number++;
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

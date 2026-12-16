@@ -1,0 +1,61 @@
+﻿@model IEnumerable<Product>
+
+<div class="card shadow">
+
+    <div class="card-header bg-primary text-white">
+        <h4>كروت الأصناف</h4>
+    </div>
+
+    <div class="card-body">
+
+        <table class="table table-bordered table-hover">
+
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>الصنف</th>
+                    <th>السعر</th>
+                    <th>الإجراء</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @{
+                    int i = 1;
+                }
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+
+                        <td>@i</td>
+
+                        <td>@item.Name</td>
+
+                        <td>@item.Price</td>
+
+                        <td>
+
+                            <a asp-action="StockCard"
+                           asp-route-productId="@item.ProductID"
+                           class="btn btn-success">
+
+                                عرض كرت الصنف
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    i++;
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

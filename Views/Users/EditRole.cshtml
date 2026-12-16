@@ -1,0 +1,116 @@
+﻿@model UserEditRoleVM
+
+@{
+    ViewData["Title"] = "تعديل صلاحية المستخدم";
+}
+
+<div class="container py-4">
+
+    <div class="card border-0 shadow-sm rounded-4">
+
+        <div class="card-header bg-primary text-white p-4">
+
+            <h4 class="mb-1 fw-bold">
+                🔐 تعديل صلاحية المستخدم
+            </h4>
+
+            <small>
+                @Model.FullName
+            </small>
+
+        </div>
+
+        <div class="card-body p-4">
+
+            <form asp-action="EditRole"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input asp-for="UserId" type="hidden" />
+
+                <div asp-validation-summary="All"
+                     class="alert alert-danger"></div>
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        اسم المستخدم
+                    </label>
+
+                    <input class="form-control"
+                           value="@Model.UserName"
+                           readonly />
+
+                </div>
+
+                <div class="mb-4">
+
+                    <label asp-for="Role"
+                           class="form-label fw-bold">
+
+                        الصلاحية الجديدة
+
+                    </label>
+
+                    <select asp-for="Role"
+                            class="form-select">
+
+                        <option value="Admin">
+                            مدير النظام الكامل
+                        </option>
+
+                        <option value="SystemManager">
+                            مدير النظام
+                        </option>
+
+                        <option value="Accountant">
+                            محاسب
+                        </option>
+
+                        <option value="WarehouseManager">
+                            مدير مخازن
+                        </option>
+
+                        <option value="Cashier">
+                            كاشير
+                        </option>
+
+                    </select>
+
+                    <span asp-validation-for="Role"
+                          class="text-danger"></span>
+
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+
+                    <a asp-action="Index"
+                       class="btn btn-secondary">
+
+                        إلغاء
+
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        ✅ حفظ الصلاحية
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+}

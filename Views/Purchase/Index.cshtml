@@ -1,0 +1,483 @@
+﻿@using Suppermaket.Controllers
+@model Suppermaket.Models.ViewModel.PurchaseIndexViewModel
+
+@{
+    ViewData["Title"] = "المشتريات";
+}
+
+<style>
+    .purchase-page {
+        max-width: 1450px;
+        margin: 25px auto;
+    }
+
+    .purchase-card {
+        border: 0;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px rgba(0,0,0,.08);
+        background: #fff;
+    }
+
+    .purchase-header {
+        padding: 25px 30px;
+        background: linear-gradient(135deg,#198754,#0f5132);
+        color: #fff;
+    }
+
+        .purchase-header h3 {
+            margin: 0;
+            font-weight: 900;
+        }
+
+        .purchase-header p {
+            margin: 6px 0 0;
+            opacity: .9;
+        }
+
+    .purchase-body {
+        padding: 28px;
+    }
+
+    .stat-card {
+        border: 1px solid #e9ecef;
+        border-radius: 18px;
+        padding: 20px;
+        background: #f8f9fa;
+        height: 100%;
+    }
+
+    .stat-label {
+        color: #6c757d;
+        font-size: 13px;
+    }
+
+    .stat-value {
+        font-size: 27px;
+        font-weight: 900;
+        margin-top: 5px;
+    }
+
+    .filter-box {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 18px;
+        padding: 20px;
+        margin-top: 25px;
+    }
+
+    .form-control,
+    .form-select {
+        border-radius: 12px;
+        padding: 11px 14px;
+    }
+
+    .table-wrap {
+        margin-top: 22px;
+        border: 1px solid #e9ecef;
+        border-radius: 18px;
+        overflow: hidden;
+    }
+
+    .table {
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+
+        .table thead th {
+            background: #f8f9fa;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+    .purchase-code {
+        color: #198754;
+        font-weight: 900;
+    }
+
+    .action-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 65px 20px;
+        color: #6c757d;
+    }
+
+        .empty-state i {
+            font-size: 60px;
+            display: block;
+            margin-bottom: 15px;
+        }
+</style>
+
+<div class="container-fluid">
+
+    <div class="purchase-page">
+
+        <div class="purchase-card">
+
+            <div class="purchase-header">
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                    <div>
+
+                        <h3>
+                            <i class="bi bi-bag-check-fill me-2"></i>
+                            فواتير المشتريات
+                        </h3>
+
+                        <p>
+                            إدارة المشتريات والموردين والمخزون والمدفوعات.
+                        </p>
+
+                    </div>
+
+                    <a asp-action="Create"
+                       class="btn btn-light fw-bold px-4">
+
+                        <i class="bi bi-plus-circle-fill me-1"></i>
+                        فاتورة شراء جديدة
+
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="purchase-body">
+
+                <!-- الإحصائيات -->
+
+                <div class="row g-3">
+
+                    <div class="col-lg-3 col-md-6">
+
+                        <div class="stat-card">
+
+                            <div class="stat-label">
+                                عدد الفواتير
+                            </div>
+
+                            <div class="stat-value text-primary">
+                                @Model.TotalInvoices.ToString("N0")
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-lg-3 col-md-6">
+
+                        <div class="stat-card">
+
+                            <div class="stat-label">
+                                إجمالي المشتريات
+                            </div>
+
+                            <div class="stat-value text-success">
+                                @Model.TotalAmount.ToString("N2")
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-lg-3 col-md-6">
+
+                        <div class="stat-card">
+
+                            <div class="stat-label">
+                                المشتريات النقدية
+                            </div>
+
+                            <div class="stat-value text-info">
+                                @Model.CashPurchasesAmount.ToString("N2")
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-lg-3 col-md-6">
+
+                        <div class="stat-card">
+
+                            <div class="stat-label">
+                                المبلغ المتبقي للموردين
+                            </div>
+
+                            <div class="stat-value text-danger">
+                                @Model.OutstandingAmount.ToString("N2")
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- البحث والتصفية -->
+
+                <div class="filter-box">
+
+                    <form asp-action="Index"
+                          method="get">
+
+                        <div class="row g-3">
+
+                            <div class="col-lg-6">
+
+                                <label class="form-label fw-bold">
+                                    البحث
+                                </label>
+
+                                <input name="search"
+                                       value="@Model.Search"
+                                       class="form-control"
+                                       placeholder="رقم الفاتورة أو اسم المورد..." />
+
+                            </div>
+
+                            <div class="col-lg-3">
+
+                                <label class="form-label fw-bold">
+                                    طريقة الدفع
+                                </label>
+
+                                <select name="paymentType"
+                                        class="form-select">
+
+                                    <option value="">
+                                        الكل
+                                    </option>
+
+                                    <option value="Cash"
+                                            selected="@(Model.PaymentType == "Cash")">
+                                        نقدي
+                                    </option>
+
+                                    <option value="Credit"
+                                            selected="@(Model.PaymentType == "Credit")">
+                                        آجل
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="col-lg-3">
+
+                                <label class="form-label fw-bold">
+                                    الحالة
+                                </label>
+
+                                <select name="status"
+                                        class="form-select">
+
+                                    <option value="">
+                                        الكل
+                                    </option>
+
+                                    <option value="Paid"
+                                            selected="@(Model.Status == "Paid")">
+                                        مسدد
+                                    </option>
+
+                                    <option value="Pending"
+                                            selected="@(Model.Status == "Pending")">
+                                        غير مسدد
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="col-12">
+
+                                <button type="submit"
+                                        class="btn btn-success px-4 fw-bold">
+
+                                    <i class="bi bi-search me-1"></i>
+                                    بحث وتصفية
+
+                                </button>
+
+                                <a asp-action="Index"
+                                   class="btn btn-outline-secondary px-4">
+
+                                    <i class="bi bi-arrow-counterclockwise me-1"></i>
+                                    إعادة ضبط
+
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+                @if (Model.Purchases.Any())
+                {
+                    <div class="table-wrap">
+
+                        <div class="table-responsive">
+
+                            <table class="table table-hover">
+
+                                <thead>
+
+                                    <tr>
+
+                                        <th>رقم الفاتورة</th>
+                                        <th>التاريخ</th>
+                                        <th>المورد</th>
+                                        <th>الإجمالي</th>
+                                        <th>نوع العملية</th>
+                                        <th>الحالة</th>
+                                        <th class="text-center">الإجراءات</th>
+
+                                    </tr>
+
+                                </thead>
+
+                                <tbody>
+
+                                    @foreach (var item in Model.Purchases)
+                                    {
+                                        <tr>
+
+                                            <td class="purchase-code">
+                                                @item.Purchasecode
+                                            </td>
+
+                                            <td>
+                                                @item.Date.ToString("yyyy/MM/dd HH:mm")
+                                            </td>
+
+                                            <td>
+
+                                                @(item.Supplier?.Name ??
+                                                    "مورد غير متوفر")
+
+                                            </td>
+
+                                            <td class="fw-bold">
+                                                @item.TotalAmount.ToString("N2")
+                                            </td>
+
+                                            <td>
+
+                                                @if (item.PaymentTypeSafe() == "Cash")
+                                                {
+                                                    <span class="badge bg-success-subtle text-success border px-3 py-2">
+                                                        نقدي
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-warning-subtle text-dark border px-3 py-2">
+                                                        آجل
+                                                    </span>
+                                                }
+
+                                            </td>
+
+                                            <td>
+
+                                                @if (item.Status == "Paid")
+                                                {
+                                                    <span class="badge bg-success px-3 py-2">
+                                                        <i class="bi bi-check-circle me-1"></i>
+                                                        مسدد
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-warning text-dark px-3 py-2">
+                                                        <i class="bi bi-clock-history me-1"></i>
+                                                        غير مسدد
+                                                    </span>
+                                                }
+
+                                            </td>
+
+                                            <td class="text-center">
+
+                                                <a asp-action="Details"
+                                           asp-route-id="@item.PurchaseID"
+                                           class="btn btn-outline-primary action-btn"
+                                           title="التفاصيل">
+
+                                                    <i class="bi bi-eye"></i>
+
+                                                </a>
+
+                                                @if (item.Status != "Paid")
+                                                {
+                                                    <a asp-controller="Payments"
+                                           asp-action="Payment"
+                                           asp-route-purchaseCode="@item.Purchasecode"
+                                           class="btn btn-outline-danger action-btn"
+                                           title="سند صرف">
+
+                                                        <i class="bi bi-wallet2"></i>
+
+                                                    </a>
+                                                }
+
+                                            </td>
+
+                                        </tr>
+                                    }
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+
+                        <i class="bi bi-bag-x"></i>
+
+                        <h5 class="fw-bold">
+                            لا توجد فواتير مشتريات
+                        </h5>
+
+                        <p>
+                            لا توجد نتائج مطابقة للبحث الحالي.
+                        </p>
+
+                        <a asp-action="Create"
+                       class="btn btn-success">
+
+                            <i class="bi bi-plus-circle me-1"></i>
+                            إنشاء فاتورة شراء
+
+                        </a>
+
+                    </div>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+

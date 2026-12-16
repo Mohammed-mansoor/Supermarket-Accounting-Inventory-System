@@ -1,0 +1,311 @@
+﻿@model List<CustomerAgingVM>
+
+@{
+    ViewData["Title"] = "تقرير أعمار العملاء";
+
+    decimal totalCurrent = (decimal)ViewBag.TotalCurrent;
+    decimal total30 = (decimal)ViewBag.Total30;
+    decimal total60 = (decimal)ViewBag.Total60;
+    decimal total90 = (decimal)ViewBag.Total90;
+    decimal totalOver90 = (decimal)ViewBag.TotalOver90;
+    decimal grandTotal = (decimal)ViewBag.GrandTotal;
+
+    var activeCustomers =
+        ViewBag.ActiveCustomers
+        as List<CustomerAgingVM>
+        ?? new List<CustomerAgingVM>();
+}
+
+<div class="container-fluid">
+
+    <!-- Header -->
+
+    <div class="card shadow border-0 mb-4">
+        <div class="card-body text-center py-4">
+
+            <h2 class="fw-bold text-primary mb-2">
+                تقرير أعمار العملاء
+            </h2>
+
+            <p class="text-muted mb-0">
+                متابعة الذمم المدينة وتحليل العملاء حسب عمر الدين
+            </p>
+
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="card border-primary shadow-sm h-100">
+                <div class="card-body text-center">
+                    <small class="text-muted">حالي</small>
+                    <h4 class="fw-bold text-primary mt-2">
+                        @totalCurrent.ToString("N2")
+                    </h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="card border-info shadow-sm h-100">
+                <div class="card-body text-center">
+                    <small class="text-muted">31 - 60</small>
+                    <h4 class="fw-bold text-info mt-2">
+                        @total30.ToString("N2")
+                    </h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="card border-warning shadow-sm h-100">
+                <div class="card-body text-center">
+                    <small class="text-muted">61 - 90</small>
+                    <h4 class="fw-bold text-warning mt-2">
+                        @total60.ToString("N2")
+                    </h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="card border-danger shadow-sm h-100">
+                <div class="card-body text-center">
+                    <small class="text-muted">91 - 120</small>
+                    <h4 class="fw-bold text-danger mt-2">
+                        @total90.ToString("N2")
+                    </h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="card border-dark shadow-sm h-100">
+                <div class="card-body text-center">
+                    <small class="text-muted">120+</small>
+                    <h4 class="fw-bold mt-2">
+                        @totalOver90.ToString("N2")
+                    </h4>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-2 col-md-4 col-6">
+            <div class="card border-success shadow-sm h-100">
+                <div class="card-body text-center">
+                    <small class="text-muted">الإجمالي</small>
+                    <h4 class="fw-bold text-success mt-2">
+                        @grandTotal.ToString("N2")
+                    </h4>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Active Customers -->
+    @if (activeCustomers.Any())
+    {
+        <div class="card shadow border-0 mb-4">
+
+            <div class="card-header bg-success text-white">
+
+                <h5 class="mb-0">
+                    العملاء النشطون بالسداد
+                </h5>
+
+            </div>
+
+            <div class="card-body">
+
+                <div class="row g-3">
+
+                    @foreach (var item in activeCustomers)
+                    {
+                        <div class="col-xl-3 col-lg-4 col-md-6">
+
+                            <div class="card border-success shadow-sm h-100">
+
+                                <div class="card-body">
+
+                                    <h5 class="fw-bold text-success">
+                                        @item.CustomerName
+                                    </h5>
+
+                                    <hr />
+
+                                    <div class="mb-2">
+                                        <small class="text-muted">
+                                            آخر سداد
+                                        </small>
+                                        <div class="fw-bold">
+                                            @(item.LastPaymentDate.HasValue
+                                                ? item.LastPaymentDate.Value.ToString("yyyy/MM/dd")
+                                                : "-")
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-2">
+                                        <small class="text-muted">
+                                            آخر مبلغ
+                                        </small>
+                                        <div class="fw-bold text-primary">
+                                            @item.RecentPayments.ToString("N2")
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <small class="text-muted">
+                                            الرصيد المتبقي
+                                        </small>
+                                        <div class="fw-bold text-danger">
+                                            @item.Total.ToString("N2")
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+    <!-- Customers Count -->
+
+    <div class="alert alert-info shadow-sm">
+
+        عدد العملاء المدينين :
+
+        <strong>
+            @Model.Count
+        </strong>
+
+        عميل
+
+    </div>
+
+    <!-- Main Table -->
+
+    <div class="card shadow border-0">
+
+        <div class="card-header bg-primary text-white">
+
+            <h5 class="mb-0">
+                تفاصيل أعمار العملاء
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-hover table-striped align-middle text-center">
+
+                    <thead class="table-dark">
+
+                        <tr>
+
+                            <th>العميل</th>
+
+                            <th>حالي</th>
+
+                            <th>31 - 60</th>
+
+                            <th>61 - 90</th>
+
+                            <th>91 - 120</th>
+
+                            <th>120+</th>
+
+                            <th>الإجمالي</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var item in Model)
+                        {
+                            <tr class="
+                            @(item.Over90 > 0
+                                ? "table-danger"
+                                : item.Days90 > 0
+                                    ? "table-warning"
+                                    : "")">
+
+                                <td class="fw-bold">
+                                    @item.CustomerName
+                                </td>
+
+                                <td>
+                                    @item.Current.ToString("N2")
+                                </td>
+
+                                <td>
+                                    @item.Days30.ToString("N2")
+                                </td>
+
+                                <td>
+                                    @item.Days60.ToString("N2")
+                                </td>
+
+                                <td>
+                                    @item.Days90.ToString("N2")
+                                </td>
+
+                                <td>
+                                    @item.Over90.ToString("N2")
+                                </td>
+
+                                <td class="fw-bold fs-5 text-danger">
+                                    @item.Total.ToString("N2")
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                    <tfoot>
+
+                        <tr class="table-success fw-bold">
+
+                            <th>الإجمالي</th>
+
+                            <th>@totalCurrent.ToString("N2")</th>
+
+                            <th>@total30.ToString("N2")</th>
+
+                            <th>@total60.ToString("N2")</th>
+
+                            <th>@total90.ToString("N2")</th>
+
+                            <th>@totalOver90.ToString("N2")</th>
+
+                            <th>@grandTotal.ToString("N2")</th>
+
+                        </tr>
+
+                    </tfoot>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

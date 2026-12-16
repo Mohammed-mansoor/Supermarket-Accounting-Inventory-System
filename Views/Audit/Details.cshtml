@@ -1,0 +1,297 @@
+﻿@model AuditLog
+
+@{
+    ViewData["Title"] = "تفاصيل سجل النشاط";
+}
+
+<style>
+
+    .audit-details-page {
+        max-width: 1200px;
+        margin: 30px auto;
+        padding: 0 15px 40px;
+    }
+
+    .details-header {
+        background: linear-gradient(135deg,#1f4e79,#173b5c);
+        color: #fff;
+        border-radius: 20px;
+        padding: 25px;
+        margin-bottom: 20px;
+    }
+
+    .details-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 17px;
+        box-shadow: 0 7px 22px rgba(0,0,0,.05);
+        margin-bottom: 20px;
+        overflow: hidden;
+    }
+
+    .details-card-header {
+        padding: 15px 20px;
+        background: #f8fafc;
+        border-bottom: 1px solid #e5e7eb;
+        font-weight: 800;
+    }
+
+    .details-card-body {
+        padding: 20px;
+    }
+
+    .detail-label {
+        color: #6b7280;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .detail-value {
+        font-weight: 700;
+        color: #1f2937;
+    }
+
+    .json-box {
+        background: #111827;
+        color: #e5e7eb;
+        border-radius: 12px;
+        padding: 18px;
+        overflow: auto;
+        white-space: pre-wrap;
+        direction: ltr;
+        text-align: left;
+        font-family: Consolas, monospace;
+        font-size: 12px;
+        line-height: 1.7;
+        max-height: 500px;
+    }
+
+</style>
+
+<div class="audit-details-page">
+
+    <div class="details-header">
+
+        <h2 class="mb-1">
+            🛡️ تفاصيل النشاط
+        </h2>
+
+        <small>
+            رقم السجل: @Model.AuditLogId
+        </small>
+
+    </div>
+
+    <div class="details-card">
+
+        <div class="details-card-header">
+            معلومات العملية
+        </div>
+
+        <div class="details-card-body">
+
+            <div class="row g-4">
+
+                <div class="col-md-3">
+                    <div class="detail-label">
+                        التاريخ
+                    </div>
+
+                    <div class="detail-value">
+                        @Model.Date.ToString("yyyy/MM/dd HH:mm:ss")
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="detail-label">
+                        العملية
+                    </div>
+
+                    <div class="detail-value">
+                        @Model.ActionType
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="detail-label">
+                        المستخدم
+                    </div>
+
+                    <div class="detail-value">
+                        @(Model.UserName ?? "-")
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="detail-label">
+                        User ID
+                    </div>
+
+                    <div class="detail-value">
+                        @(Model.UserId ?? "-")
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="detail-label">
+                        الكيان
+                    </div>
+
+                    <div class="detail-value">
+                        @(Model.EntityName ?? "-")
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="detail-label">
+                        الرقم
+                    </div>
+
+                    <div class="detail-value">
+                        @(Model.EntityId ?? "-")
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="detail-label">
+                        Controller
+                    </div>
+
+                    <div class="detail-value">
+                        @(Model.ControllerName ?? "-")
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="detail-label">
+                        Action
+                    </div>
+
+                    <div class="detail-value">
+                        @(Model.ActionName ?? "-")
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="detail-label">
+                        HTTP Method
+                    </div>
+
+                    <div class="detail-value">
+                        @(Model.HttpMethod ?? "-")
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="detail-label">
+                        IP
+                    </div>
+
+                    <div class="detail-value">
+                        @(Model.IpAddress ?? "-")
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-label">
+                        Request Path
+                    </div>
+
+                    <div class="detail-value">
+                        @(Model.RequestPath ?? "-")
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="detail-label">
+                        الوصف
+                    </div>
+
+                    <div class="detail-value">
+                        @(Model.Description ?? "-")
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.OldValues))
+    {
+        <div class="details-card">
+
+            <div class="details-card-header">
+                🕘 القيم السابقة
+            </div>
+
+            <div class="details-card-body">
+
+                <div class="json-box">
+                    @Model.OldValues
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.NewValues))
+    {
+        <div class="details-card">
+
+            <div class="details-card-header">
+                🆕 القيم الجديدة
+            </div>
+
+            <div class="details-card-body">
+
+                <div class="json-box">
+                    @Model.NewValues
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.ExtraData))
+    {
+        <div class="details-card">
+
+            <div class="details-card-header">
+                ℹ️ معلومات إضافية
+            </div>
+
+            <div class="details-card-body">
+
+                <div class="json-box">
+                    @Model.ExtraData
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+    <div class="d-flex gap-2">
+
+        <a asp-action="Index"
+           class="btn btn-secondary">
+
+            ↩️ رجوع
+
+        </a>
+
+        <button type="button"
+                onclick="window.print()"
+                class="btn btn-primary">
+
+            🖨️ طباعة
+
+        </button>
+
+    </div>
+
+</div>

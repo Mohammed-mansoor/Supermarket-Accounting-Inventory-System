@@ -1,0 +1,365 @@
+﻿
+@model Suppermaket.Models.ViewModel.ProductFormViewModel
+
+@{
+    ViewData["Title"] = "إضافة منتج";
+}
+
+<style>
+    .product-form-page {
+        max-width: 900px;
+        margin: 35px auto;
+    }
+
+    .form-card {
+        border: 0;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px rgba(0,0,0,.08);
+    }
+
+    .form-header {
+        background: linear-gradient(135deg,#0d6efd,#0a58ca);
+        color: #fff;
+        padding: 25px 30px;
+    }
+
+    .form-header h3 {
+        margin: 0;
+        font-weight: 900;
+    }
+
+    .form-body {
+        padding: 30px;
+    }
+
+    .form-label {
+        font-weight: 800;
+    }
+
+    .form-control,
+    .form-select {
+        border-radius: 12px;
+        padding: 12px 14px;
+    }
+
+    .code-hint {
+        font-size: 12px;
+        color: #6c757d;
+        margin-top: 5px;
+    }
+
+    .option-box {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 15px;
+        padding: 16px;
+    }
+
+    .action-btn {
+        border-radius: 12px;
+        padding: 12px 25px;
+        font-weight: 800;
+    }
+</style>
+
+<div class="container-fluid">
+
+    <div class="product-form-page">
+
+        <div class="form-card">
+
+            <div class="form-header">
+
+                <h3>
+                    <i class="bi bi-box-seam-fill me-2"></i>
+                    إضافة منتج جديد
+                </h3>
+
+                <p class="mb-0 mt-1 opacity-75">
+                    أضف المنتج وبيانات البيع والتكلفة والوحدة والتصنيف.
+                </p>
+
+            </div>
+
+            <div class="form-body">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger rounded-4">
+                </div>
+
+                <form asp-action="Create"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <div class="row g-3">
+
+                        <div class="col-12">
+
+                            <label asp-for="Name"
+                                   class="form-label">
+                                اسم المنتج
+                            </label>
+
+                            <input asp-for="Name"
+                                   class="form-control form-control-lg"
+                                   placeholder="مثال: كرتون ماء 24 حبة"
+                                   autofocus />
+
+                            <span asp-validation-for="Name"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label asp-for="Barcode"
+                                   class="form-label">
+                                الباركود
+                            </label>
+
+                            <input asp-for="Barcode"
+                                   class="form-control"
+                                   placeholder="يمكن تعديل الباركود المولد" />
+
+                            <div class="code-hint">
+                                تم توليد رقم افتراضي ويمكن استبداله بالباركود الحقيقي للمنتج.
+                            </div>
+
+                            <span asp-validation-for="Barcode"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label asp-for="SKU"
+                                   class="form-label">
+                                SKU
+                            </label>
+
+                            <input asp-for="SKU"
+                                   class="form-control"
+                                   placeholder="رمز المنتج الداخلي" />
+
+                            <div class="code-hint">
+                                يجب أن يكون SKU فريداً داخل النظام.
+                            </div>
+
+                            <span asp-validation-for="SKU"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label asp-for="CategoryID"
+                                   class="form-label">
+                                التصنيف
+                            </label>
+
+                            <select asp-for="CategoryID"
+                                    asp-items="ViewBag.Categories"
+                                    class="form-select">
+
+                                <option value="">
+                                    اختر التصنيف
+                                </option>
+
+                            </select>
+
+                            <span asp-validation-for="CategoryID"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label asp-for="UnitID"
+                                   class="form-label">
+                                الوحدة
+                            </label>
+
+                            <select asp-for="UnitID"
+                                    asp-items="ViewBag.Units"
+                                    class="form-select">
+
+                                <option value="">
+                                    اختر الوحدة
+                                </option>
+
+                            </select>
+
+                            <span asp-validation-for="UnitID"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label asp-for="Price"
+                                   class="form-label">
+                                سعر البيع
+                            </label>
+
+                            <input asp-for="Price"
+                                   type="number"
+                                   step="0.01"
+                                   min="0"
+                                   class="form-control"
+                                   placeholder="0.00" />
+
+                            <span asp-validation-for="Price"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <div class="col-md-6">
+
+                            <label asp-for="Cost"
+                                   class="form-label">
+                                تكلفة المنتج
+                            </label>
+
+                            <input asp-for="Cost"
+                                   type="number"
+                                   step="0.01"
+                                   min="0"
+                                   class="form-control"
+                                   placeholder="0.00" />
+
+                            <span asp-validation-for="Cost"
+                                  class="text-danger">
+                            </span>
+
+                            <div class="code-hint">
+                                تستخدم هذه القيمة في حساب تكلفة البضاعة المباعة.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="option-box mt-4">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+
+                                <div class="form-check">
+
+                                    <input asp-for="Taxable"
+                                           class="form-check-input" />
+
+                                    <label asp-for="Taxable"
+                                           class="form-check-label fw-bold">
+                                        المنتج خاضع للضريبة
+                                    </label>
+
+                                </div>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <div class="form-check">
+
+                                    <input asp-for="IsActive"
+                                           class="form-check-input" />
+
+                                    <label asp-for="IsActive"
+                                           class="form-check-label fw-bold">
+                                        المنتج نشط ومتاح للبيع والشراء
+                                    </label>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="alert alert-info rounded-4 mt-4">
+
+                        <i class="bi bi-info-circle-fill me-2"></i>
+
+                        سيتم إنشاء سجل مخزون للمنتج برصيد ابتدائي
+                        <strong>0</strong> تلقائياً.
+
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+
+                        <button type="submit"
+                                class="btn btn-primary action-btn">
+
+                            <i class="bi bi-check-circle-fill me-1"></i>
+                            حفظ المنتج
+
+                        </button>
+
+                        <a asp-action="Index"
+                           class="btn btn-outline-secondary action-btn">
+
+                            <i class="bi bi-arrow-right me-1"></i>
+                            العودة للمنتجات
+
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <text>
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'نجاح',
+                        html: '@Html.Raw(TempData["SuccessMessage"])' // استخدم html بدل text
+                    });
+            </text>
+        }
+        else if (TempData["ErrorMessage"] != null)
+        {
+            <text>
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'خطأ',
+                        html: '@Html.Raw(TempData["ErrorMessage"])' // هذا يظهر الرموز العربية والإيموجي كما هي
+                    });
+            </text>
+        }
+                });
+    </script>
+}
+

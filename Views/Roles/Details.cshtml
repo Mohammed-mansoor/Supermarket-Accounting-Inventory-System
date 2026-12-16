@@ -1,0 +1,196 @@
+﻿@model Microsoft.AspNetCore.Identity.IdentityRole
+
+@{
+    ViewData["Title"] = "تفاصيل الدور";
+    var arabicName = ViewBag.ArabicName as string ?? Model.Name;
+    var usersCount = ViewBag.UsersCount is int count ? count : 0;
+    var isSystemRole = ViewBag.IsSystemRole is bool systemRole && systemRole;
+}
+
+<style>
+    .details-page {
+        max-width: 850px;
+        margin: 35px auto;
+    }
+
+    .details-card {
+        border: 0;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px rgba(0,0,0,.08);
+    }
+
+    .details-header {
+        background: linear-gradient(135deg, #6f42c1, #59359a);
+        color: white;
+        padding: 25px 30px;
+    }
+
+        .details-header h3 {
+            margin: 0;
+            font-weight: 800;
+        }
+
+    .details-body {
+        padding: 30px;
+    }
+
+    .detail-box {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 15px;
+        padding: 18px;
+        height: 100%;
+    }
+
+    .detail-label {
+        font-size: 13px;
+        color: #6c757d;
+        display: block;
+        margin-bottom: 7px;
+    }
+
+    .detail-value {
+        font-size: 19px;
+        font-weight: 800;
+    }
+
+    .action-btn {
+        border-radius: 12px;
+        padding: 12px 24px;
+        font-weight: 800;
+    }
+</style>
+
+<div class="container-fluid">
+
+    <div class="details-page">
+
+        <div class="card details-card">
+
+            <div class="details-header">
+
+                <h3>
+                    <i class="bi bi-shield-lock-fill me-2"></i>
+                    تفاصيل الدور
+                </h3>
+
+            </div>
+
+            <div class="details-body">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+
+                        <div class="detail-box">
+
+                            <span class="detail-label">
+                                اسم الدور
+                            </span>
+
+                            <div class="detail-value">
+                                @Model.Name
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <div class="detail-box">
+
+                            <span class="detail-label">
+                                الاسم بالعربي
+                            </span>
+
+                            <div class="detail-value">
+                                @arabicName
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <div class="detail-box">
+
+                            <span class="detail-label">
+                                عدد المستخدمين
+                            </span>
+
+                            <div class="detail-value text-primary">
+                                <i class="bi bi-people-fill me-1"></i>
+                                @usersCount
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <div class="detail-box">
+
+                            <span class="detail-label">
+                                نوع الدور
+                            </span>
+
+                            <div class="detail-value">
+
+                                @if (isSystemRole)
+                                {
+                                    <span class="badge bg-primary px-3 py-2">
+                                        دور أساسي للنظام
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary px-3 py-2">
+                                        دور مخصص
+                                    </span>
+                                }
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="d-flex gap-2 flex-wrap mt-4">
+
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary action-btn">
+
+                        <i class="bi bi-arrow-right me-1"></i>
+
+                        العودة للأدوار
+
+                    </a>
+
+                    @if (!isSystemRole)
+                    {
+                        <a asp-action="Edit"
+                       asp-route-id="@Model.Id"
+                       class="btn btn-warning action-btn">
+
+                            <i class="bi bi-pencil-square me-1"></i>
+
+                            تعديل الدور
+
+                        </a>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

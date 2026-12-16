@@ -1,0 +1,211 @@
+﻿@model Suppermaket.Models.ViewModel.JournalEntryReviewViewModel
+
+@{
+    ViewData["Title"] = "تفاصيل القيد";
+    var entry = Model.Entry;
+}
+
+<div class="container-fluid py-4 accounting-page">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <div class="text-muted small">
+                القيود اليومية / تفاصيل
+            </div>
+
+            <h2 class="fw-bold mb-1">
+                تفاصيل القيد
+            </h2>
+
+            <div class="text-muted">
+                @entry.RefNo
+            </div>
+
+        </div>
+
+        <a asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-right me-1"></i>
+            العودة
+
+        </a>
+
+    </div>
+
+    @if (Model.IsBalanced)
+    {
+        <div class="alert alert-success border-0 shadow-sm">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            القيد متزن محاسبياً.
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-danger border-0 shadow-sm">
+
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+
+            القيد غير متزن.
+
+            الفرق:
+
+            <strong>
+                @Math.Abs(Model.Difference).ToString("N2")
+            </strong>
+
+        </div>
+    }
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="summary-card">
+                <span>التاريخ</span>
+                <strong>
+                    @entry.Date.ToString("yyyy/MM/dd HH:mm:ss")
+                </strong>
+            </div>
+
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="summary-card">
+                <span>المرجع</span>
+                <strong>
+                    @entry.RefNo
+                </strong>
+            </div>
+
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="summary-card">
+                <span>إجمالي المدين</span>
+                <strong>
+                    @Model.TotalDebit.ToString("N2")
+                </strong>
+            </div>
+
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="summary-card">
+                <span>إجمالي الدائن</span>
+                <strong>
+                    @Model.TotalCredit.ToString("N2")
+                </strong>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-body">
+
+            <div class="mb-4">
+
+                <div class="text-muted small">
+                    البيان
+                </div>
+
+                <div class="fw-bold">
+                    @entry.Description
+                </div>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th>#</th>
+                            <th>الحساب</th>
+                            <th class="text-end">مدين</th>
+                            <th class="text-end">دائن</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @{
+                            var counter = 1;
+                        }
+
+                        @foreach (var line in entry.JournalDetails)
+                        {
+                            <tr>
+
+                                <td>
+                                    @counter
+                                </td>
+
+                                <td>
+
+                                    <div class="fw-bold">
+                                        @(line.Account?.Code ?? "-")
+                                    </div>
+
+                                    <div class="small text-muted">
+                                        @(line.Account?.Name ?? "حساب غير معروف")
+                                    </div>
+
+                                </td>
+
+                                <td class="text-end font-monospace">
+                                    @line.Debit.ToString("N2")
+                                </td>
+
+                                <td class="text-end font-monospace">
+                                    @line.Credit.ToString("N2")
+                                </td>
+
+                            </tr>
+
+                            counter++;
+                        }
+
+                    </tbody>
+
+                    <tfoot class="table-light">
+
+                        <tr>
+
+                            <th colspan="2">
+                                الإجمالي
+                            </th>
+
+                            <th class="text-end font-monospace">
+                                @Model.TotalDebit.ToString("N2")
+                            </th>
+
+                            <th class="text-end font-monospace">
+                                @Model.TotalCredit.ToString("N2")
+                            </th>
+
+                        </tr>
+
+                    </tfoot>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+

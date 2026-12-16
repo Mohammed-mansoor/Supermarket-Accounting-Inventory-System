@@ -1,0 +1,964 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@model Suppermaket.Models.ViewModel.OpeningBalanceViewModel
+
+@{
+    ViewData["Title"] = "الرصيد الافتتاحي";
+
+    var accounts =
+        ViewBag.Accounts as IEnumerable<SelectListItem>
+        ?? Enumerable.Empty<SelectListItem>();
+}
+
+<div class="container-fluid py-4 opening-page">
+
+    <!-- ===================================================== -->
+    <!-- رأس الصفحة -->
+    <!-- ===================================================== -->
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+        <div>
+
+            <div class="text-muted small mb-1">
+                المحاسبة
+                <span class="mx-1">/</span>
+                التأسيس
+                <span class="mx-1">/</span>
+                الرصيد الافتتاحي
+            </div>
+
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-door-open-fill me-2"></i>
+                إضافة رصيد افتتاحي
+            </h2>
+
+            <div class="text-muted">
+                إدخال أرصدة بداية العمل وتحويلها إلى قيد افتتاحي متزن.
+            </div>
+
+        </div>
+
+        <a asp-controller="JournalEntries"
+           asp-action="Index"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-right me-1"></i>
+            العودة لليومية
+
+        </a>
+
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- التنبيهات -->
+    <!-- ===================================================== -->
+
+    <div asp-validation-summary="ModelOnly"
+         class="alert alert-danger border-0 shadow-sm">
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- ملاحظة محاسبية -->
+    <!-- ===================================================== -->
+
+    <div class="opening-info mb-4">
+
+        <div class="info-icon">
+            <i class="bi bi-info-circle-fill"></i>
+        </div>
+
+        <div>
+
+            <strong>
+                ملاحظة محاسبية
+            </strong>
+
+            <div class="small mt-1">
+
+                الرصيد الافتتاحي يجب أن يكون متزناً:
+                إجمالي المدين = إجمالي الدائن.
+                يسمح فقط بحسابات الأصول والخصوم وحقوق الملكية.
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <form asp-action="Create"
+          method="post"
+          id="openingBalanceForm">
+
+        @Html.AntiForgeryToken()
+
+        <!-- ================================================= -->
+        <!-- بيانات القيد -->
+        <!-- ================================================= -->
+
+        <div class="card border-0 shadow-sm mb-4">
+
+            <div class="card-header bg-white border-0 py-3">
+
+                <strong>
+                    بيانات الرصيد الافتتاحي
+                </strong>
+
+            </div>
+
+            <div class="card-body">
+
+                <div class="row g-4">
+
+                    <div class="col-lg-8">
+
+                        <label asp-for="Description"
+                               class="form-label fw-semibold">
+                            البيان
+                        </label>
+
+                        <textarea asp-for="Description"
+                                  class="form-control"
+                                  rows="3"
+                                  placeholder="مثال: إثبات أرصدة بداية النشاط عند بدء النظام"></textarea>
+
+                        <span asp-validation-for="Description"
+                              class="text-danger small">
+                        </span>
+
+                    </div>
+
+                    <div class="col-lg-4">
+
+                        <label asp-for="Date"
+                               class="form-label fw-semibold">
+                            تاريخ الرصيد
+                        </label>
+
+                        <input asp-for="Date"
+                               type="datetime-local"
+                               class="form-control"
+                               value="@Model.Date.ToString("yyyy-MM-ddTHH:mm")" />
+
+                        <span asp-validation-for="Date"
+                              class="text-danger small">
+                        </span>
+
+                        <div class="form-text">
+                            يجب أن يكون التاريخ داخل فترة محاسبية مفتوحة.
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ================================================= -->
+        <!-- ملخص التوازن -->
+        <!-- ================================================= -->
+
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-4">
+
+                <div class="total-card debit-total">
+
+                    <span>
+                        إجمالي المدين
+                    </span>
+
+                    <strong id="totalDebit">
+                        0.00
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="total-card credit-total">
+
+                    <span>
+                        إجمالي الدائن
+                    </span>
+
+                    <strong id="totalCredit">
+                        0.00
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="total-card balance-total"
+                     id="balanceCard">
+
+                    <span>
+                        فرق القيد
+                    </span>
+
+                    <strong id="difference">
+                        0.00
+                    </strong>
+
+                    <small id="balanceText">
+                        القيد متزن
+                    </small>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ================================================= -->
+        <!-- التفاصيل -->
+        <!-- ================================================= -->
+
+        <div class="card border-0 shadow-sm mb-4">
+
+            <div class="card-header bg-white border-0 py-3">
+
+                <div class="d-flex justify-content-between align-items-center">
+
+                    <div>
+
+                        <strong>
+                            أرصدة الحسابات
+                        </strong>
+
+                        <div class="small text-muted">
+                            اختر الحساب ثم حدد طبيعة رصيده ومبلغه.
+                        </div>
+
+                    </div>
+
+                    <button type="button"
+                            class="btn btn-primary"
+                            id="addLineBtn">
+
+                        <i class="bi bi-plus-lg me-1"></i>
+                        إضافة حساب
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table opening-table align-middle mb-0">
+
+                    <thead>
+
+                        <tr>
+
+                            <th style="width:45px">
+                                #
+                            </th>
+
+                            <th>
+                                الحساب
+                            </th>
+
+                            <th style="width:180px">
+                                طبيعة الرصيد
+                            </th>
+
+                            <th style="width:230px">
+                                المبلغ
+                            </th>
+
+                            <th style="width:60px">
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="openingLinesBody">
+
+                        @for (var i = 0;
+                             i < Model.Lines.Count;
+                             i++)
+                        {
+                            <tr class="opening-line">
+
+                                <td class="line-number">
+                                    @(i + 1)
+                                </td>
+
+                                <td>
+
+                                    <select name="Lines[@i].AccountID"
+                                        class="form-select account-select">
+
+                                        <option value="0">
+                                            اختر الحساب
+                                        </option>
+
+                                        @foreach (var account
+                                                in accounts)
+                                        {
+                                                <option value="@account.Value"
+                                                selected="@(account.Value ==
+                                                    Model.Lines[i].AccountID.ToString()
+                                                        ? "selected"
+                                                        : null)">
+
+                                                @account.Text
+
+                                                </option>
+                                        }
+
+                                    </select>
+
+                                </td>
+
+                                <td>
+
+                                    <select name="Lines[@i].Nature"
+                                        class="form-select nature-select">
+
+                                        <option value="Debit"
+                                            selected="@(Model.Lines[i].Nature == "Debit"
+                                                ? "selected"
+                                                : null)">
+                                            مدين
+                                        </option>
+
+                                        <option value="Credit"
+                                            selected="@(Model.Lines[i].Nature == "Credit"
+                                                ? "selected"
+                                                : null)">
+                                            دائن
+                                        </option>
+
+                                    </select>
+
+                                </td>
+
+                                <td>
+
+                                    <input type="number"
+                                       name="Lines[@i].Amount"
+                                       value="@(Model.Lines[i].Amount > 0
+                                           ? Model.Lines[i].Amount
+                                               .ToString(
+                                                   System.Globalization.CultureInfo.InvariantCulture)
+                                           : "")"
+                                       class="form-control amount-input"
+                                       min="0"
+                                       step="0.01"
+                                       inputmode="decimal"
+                                       placeholder="0.00" />
+
+                                </td>
+
+                                <td>
+
+                                    <button type="button"
+                                        class="btn btn-sm btn-outline-danger remove-line"
+                                        title="حذف">
+
+                                        <i class="bi bi-trash"></i>
+
+                                    </button>
+
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                    <tfoot>
+
+                        <tr>
+
+                            <th colspan="2">
+                            </th>
+
+                            <th class="text-end">
+                                الإجمالي
+                            </th>
+
+                            <th>
+
+                                <div class="opening-footer-total">
+
+                                    <span>
+                                        مدين:
+                                        <strong id="footerDebit">
+                                            0.00
+                                        </strong>
+                                    </span>
+
+                                    <span>
+                                        دائن:
+                                        <strong id="footerCredit">
+                                            0.00
+                                        </strong>
+                                    </span>
+
+                                </div>
+
+                            </th>
+
+                            <th>
+                            </th>
+
+                        </tr>
+
+                    </tfoot>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <!-- ================================================= -->
+        <!-- قالب الحسابات -->
+        <!-- ================================================= -->
+
+        <select id="accountTemplate"
+                class="d-none">
+
+            <option value="0">
+                اختر الحساب
+            </option>
+
+            @foreach (var account in accounts)
+            {
+                    <option value="@account.Value">
+                    @account.Text
+                    </option>
+            }
+
+        </select>
+
+        <!-- ================================================= -->
+        <!-- أزرار الحفظ -->
+        <!-- ================================================= -->
+
+        <div class="d-flex justify-content-end gap-2">
+
+            <a asp-controller="JournalEntries"
+               asp-action="Index"
+               class="btn btn-light px-4">
+
+                إلغاء
+
+            </a>
+
+            <button type="submit"
+                    class="btn btn-primary px-4"
+                    id="saveOpeningBtn">
+
+                <i class="bi bi-check2-circle me-1"></i>
+                حفظ الرصيد الافتتاحي
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+<style>
+
+    .opening-page {
+        direction: rtl;
+    }
+
+    .opening-info {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 17px 19px;
+        border-radius: 15px;
+        background: #eef7ff;
+        color: #0a58ca;
+        border: 1px solid #d8ebff;
+    }
+
+    .info-icon {
+        font-size: 1.25rem;
+    }
+
+    .total-card {
+        padding: 18px;
+        border-radius: 16px;
+        border: 1px solid #edf0f3;
+        background: #fff;
+        box-shadow: 0 .125rem .5rem rgba(0,0,0,.04);
+    }
+
+    .total-card span {
+        display: block;
+        color: #6b7280;
+        font-size: .78rem;
+    }
+
+    .total-card strong {
+        display: block;
+        margin-top: 5px;
+        font-family: Consolas, monospace;
+        font-size: 1.3rem;
+        direction: ltr;
+    }
+
+    .debit-total strong {
+        color: #198754;
+    }
+
+    .credit-total strong {
+        color: #0d6efd;
+    }
+
+    .balance-total {
+        transition: .2s ease;
+    }
+
+    .balance-total.is-unbalanced {
+        background: #fff0f2;
+        border-color: #f2c6cd;
+    }
+
+    .balance-total.is-unbalanced strong,
+    .balance-total.is-unbalanced small {
+        color: #dc3545;
+    }
+
+    .balance-total:not(.is-unbalanced) strong,
+    .balance-total:not(.is-unbalanced) small {
+        color: #198754;
+    }
+
+    .opening-table thead th {
+        background: #f8fafc;
+        color: #6b7280;
+        font-size: .76rem;
+        white-space: nowrap;
+    }
+
+    .opening-table td,
+    .opening-table th {
+        padding: 12px;
+    }
+
+    .opening-table tfoot th {
+        background: #f8fafc;
+        border-top: 2px solid #e5e7eb;
+    }
+
+    .account-select {
+        min-width: 300px;
+    }
+
+    .opening-footer-total {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        font-family: Consolas, monospace;
+    }
+
+    .opening-footer-total strong {
+        direction: ltr;
+    }
+
+    .line-number {
+        color: #9ca3af;
+        font-weight: 800;
+    }
+
+    @@media (max-width: 768px) {
+
+        .opening-info {
+            flex-direction: column;
+        }
+
+        .account-select {
+            min-width: 230px;
+        }
+
+        .total-card strong {
+            font-size: 1.1rem;
+        }
+
+    }
+
+</style>
+
+@section Scripts
+    {
+        <partial name="_ValidationScriptsPartial" />
+
+        <script>
+
+            document.addEventListener(
+                "DOMContentLoaded",
+                function () {
+
+                    const body =
+                        document.getElementById(
+                            "openingLinesBody");
+
+                    const addButton =
+                        document.getElementById(
+                            "addLineBtn");
+
+                    const accountTemplate =
+                        document.getElementById(
+                            "accountTemplate");
+
+                    const totalDebit =
+                        document.getElementById(
+                            "totalDebit");
+
+                    const totalCredit =
+                        document.getElementById(
+                            "totalCredit");
+
+                    const difference =
+                        document.getElementById(
+                            "difference");
+
+                    const balanceCard =
+                        document.getElementById(
+                            "balanceCard");
+
+                    const balanceText =
+                        document.getElementById(
+                            "balanceText");
+
+                    const footerDebit =
+                        document.getElementById(
+                            "footerDebit");
+
+                    const footerCredit =
+                        document.getElementById(
+                            "footerCredit");
+
+                    // =================================================
+                    // تحويل قيمة إلى رقم
+                    // =================================================
+
+                    function toNumber(value) {
+
+                        const result =
+                            parseFloat(value);
+
+                        return Number.isFinite(result)
+                            ? result
+                            : 0;
+
+                    }
+
+                    // =================================================
+                    // تنسيق المبلغ
+                    // =================================================
+
+                    function formatAmount(value) {
+
+                        return value.toLocaleString(
+                            "ar-SA",
+                            {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                            });
+
+                    }
+
+                    // =================================================
+                    // إنشاء Select للحساب
+                    // =================================================
+
+                    function createAccountSelect() {
+
+                        const select =
+                            document.createElement(
+                                "select");
+
+                        select.className =
+                            "form-select account-select";
+
+                        accountTemplate
+                            .querySelectorAll("option")
+                            .forEach(
+                                function (option) {
+
+                                    select.appendChild(
+                                        option.cloneNode(true));
+
+                                });
+
+                        return select;
+
+                    }
+
+                    // =================================================
+                    // إعادة بناء أسماء الحقول
+                    // =================================================
+
+                    function reindex() {
+
+                        const rows =
+                            body.querySelectorAll(
+                                ".opening-line");
+
+                        rows.forEach(
+                            function (row, index) {
+
+                                row.querySelector(
+                                    ".line-number")
+                                    .textContent =
+                                    index + 1;
+
+                                const account =
+                                    row.querySelector(
+                                        ".account-select");
+
+                                const nature =
+                                    row.querySelector(
+                                        ".nature-select");
+
+                                const amount =
+                                    row.querySelector(
+                                        ".amount-input");
+
+                                account.name =
+                                    `Lines[${index}].AccountID`;
+
+                                nature.name =
+                                    `Lines[${index}].Nature`;
+
+                                amount.name =
+                                    `Lines[${index}].Amount`;
+
+                            });
+
+                    }
+
+                    // =================================================
+                    // إضافة سطر
+                    // =================================================
+
+                    function addLine() {
+
+                        const row =
+                            document.createElement(
+                                "tr");
+
+                        row.className =
+                            "opening-line";
+
+                        row.innerHTML = `
+                            <td class="line-number"></td>
+
+                            <td></td>
+
+                            <td>
+                                <select class="form-select nature-select">
+                                    <option value="Debit">
+                                        مدين
+                                    </option>
+                                    <option value="Credit">
+                                        دائن
+                                    </option>
+                                </select>
+                            </td>
+
+                            <td>
+                                <input type="number"
+                                       class="form-control amount-input"
+                                       min="0"
+                                       step="0.01"
+                                       inputmode="decimal"
+                                       placeholder="0.00" />
+                            </td>
+
+                            <td>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger remove-line"
+                                        title="حذف">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        `;
+
+                        row.querySelector("td:nth-child(2)")
+                            .appendChild(
+                                createAccountSelect());
+
+                        body.appendChild(row);
+
+                        reindex();
+
+                        calculate();
+
+                    }
+
+                    // =================================================
+                    // حساب الإجماليات
+                    // =================================================
+
+                    function calculate() {
+
+                        let debit = 0;
+                        let credit = 0;
+
+                        body
+                            .querySelectorAll(
+                                ".opening-line")
+                            .forEach(
+                                function (row) {
+
+                                    const nature =
+                                        row.querySelector(
+                                            ".nature-select");
+
+                                    const amount =
+                                        row.querySelector(
+                                            ".amount-input");
+
+                                    const value =
+                                        toNumber(
+                                            amount.value);
+
+                                    if (nature.value === "Debit") {
+                                        debit += value;
+                                    }
+                                    else {
+                                        credit += value;
+                                    }
+
+                                });
+
+                        const diff =
+                            debit - credit;
+
+                        totalDebit.textContent =
+                            formatAmount(debit);
+
+                        totalCredit.textContent =
+                            formatAmount(credit);
+
+                        footerDebit.textContent =
+                            formatAmount(debit);
+
+                        footerCredit.textContent =
+                            formatAmount(credit);
+
+                        difference.textContent =
+                            formatAmount(
+                                Math.abs(diff));
+
+                        const balanced =
+                            Math.abs(diff) < 0.005 &&
+                            debit > 0 &&
+                            credit > 0;
+
+                        if (balanced) {
+
+                            balanceCard.classList.remove(
+                                "is-unbalanced");
+
+                            balanceText.textContent =
+                                "القيد متزن";
+
+                        }
+                        else {
+
+                            balanceCard.classList.add(
+                                "is-unbalanced");
+
+                            balanceText.textContent =
+                                debit === 0 &&
+                                credit === 0
+                                    ? "أدخل الأرصدة"
+                                    : "القيد غير متزن";
+
+                        }
+
+                    }
+
+                    // =================================================
+                    // إضافة
+                    // =================================================
+
+                    addButton.addEventListener(
+                        "click",
+                        addLine);
+
+                    // =================================================
+                    // الحساب عند التعديل
+                    // =================================================
+
+                    body.addEventListener(
+                        "input",
+                        calculate);
+
+                    body.addEventListener(
+                        "change",
+                        calculate);
+
+                    // =================================================
+                    // حذف
+                    // =================================================
+
+                    body.addEventListener(
+                        "click",
+                        function (event) {
+
+                            const button =
+                                event.target.closest(
+                                    ".remove-line");
+
+                            if (!button)
+                                return;
+
+                            const rows =
+                                body.querySelectorAll(
+                                    ".opening-line");
+
+                            if (rows.length <= 2) {
+
+                                alert(
+                                    "يجب أن يبقى حسابان على الأقل.");
+
+                                return;
+                            }
+
+                            button
+                                .closest(
+                                    ".opening-line")
+                                .remove();
+
+                            reindex();
+
+                            calculate();
+
+                        });
+
+                    // =================================================
+                    // تشغيل أولي
+                    // =================================================
+
+                    reindex();
+
+                    calculate();
+
+                });
+
+        </script>
+}
+

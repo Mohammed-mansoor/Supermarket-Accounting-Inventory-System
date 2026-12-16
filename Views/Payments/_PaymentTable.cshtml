@@ -1,0 +1,194 @@
+﻿@model IEnumerable<Suppermaket.Models.ViewModel.PaymentListItemViewModel>
+
+<div class="table-responsive">
+
+    @if (!Model.Any())
+    {
+        <div class="empty-box">
+
+            <div style="font-size:40px;">
+                📭
+            </div>
+
+            <div class="mt-2">
+                لا توجد بيانات في هذه القائمة.
+            </div>
+
+        </div>
+    }
+    else
+    {
+        <table class="table table-hover payments-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>#</th>
+
+                    <th>المرجع</th>
+
+                    <th>التاريخ</th>
+
+                    <th>نوع السند</th>
+
+                    <th>العميل / المورد</th>
+
+                    <th>الفاتورة</th>
+
+                    <th>المبلغ</th>
+
+                    <th>المخصص</th>
+
+                    <th>المتبقي</th>
+
+                    <th>الحالة</th>
+
+                    <th>طريقة الدفع</th>
+
+                    <th>المستخدم</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @{
+                    var number = 1;
+                }
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+
+                        <td>
+                            @number
+                        </td>
+
+                        <td>
+
+                            <span class="ref-badge">
+                                @item.RefNo
+                            </span>
+
+                        </td>
+
+                        <td>
+                            @item.Date.ToString("yyyy/MM/dd HH:mm")
+                        </td>
+
+                        <td>
+
+                            @if (item.Type == "Incoming")
+                            {
+                                <span class="type-badge type-receipt">
+                                    💰 سند قبض
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="type-badge type-payment">
+                                    💸 سند صرف
+                                </span>
+                            }
+
+                        </td>
+
+                        <td class="fw-bold">
+                            @item.PayerPayee
+                        </td>
+
+                        <td>
+
+                            @if (!string.IsNullOrWhiteSpace(
+                           item.InvoiceRefNo))
+                            {
+                                <span>
+                                    @item.InvoiceRefNo
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">
+                                    غير مرتبط
+                                </span>
+                            }
+
+                        </td>
+
+                        <td>
+
+                            @if (item.Type == "Incoming")
+                            {
+                                <span class="amount-in">
+                                    + @item.Amount.ToString("N2")
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="amount-out">
+                                    - @item.Amount.ToString("N2")
+                                </span>
+                            }
+
+                        </td>
+
+                        <td>
+                            @item.AllocatedAmount.ToString("N2")
+                        </td>
+
+                        <td>
+                            @item.RemainingAmount.ToString("N2")
+                        </td>
+
+                        <td>
+
+                            @if (item.Status == "مسدد")
+                            {
+                                <span class="status-badge status-paid">
+                                    ✅ مسدد
+                                </span>
+                            }
+                            else if (
+                            item.Status == "مسدد جزئياً")
+                            {
+                                <span class="status-badge status-partial">
+                                    🟡 مسدد جزئياً
+                                </span>
+                            }
+                            else if (
+                            item.Status == "غير مسدد")
+                            {
+                                <span class="status-badge status-unpaid">
+                                    🔴 غير مسدد
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="status-badge status-unlinked">
+                                    ⚪ غير مرتبط
+                                </span>
+                            }
+
+                        </td>
+
+                        <td>
+                            @item.Method
+                        </td>
+
+                        <td>
+                            @item.UserName
+                        </td>
+
+                    </tr>
+
+                    number++;
+                }
+
+            </tbody>
+
+        </table>
+    }
+
+</div>

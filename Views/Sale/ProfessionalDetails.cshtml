@@ -1,0 +1,52 @@
+﻿@model Sale
+
+@{
+    ViewData["Title"] = "تفاصيل الفاتورة";
+}
+
+<h2>تفاصيل الفاتورة - @Model.Salecode</h2>
+
+<div>
+    <p><strong>العميل:</strong> @Model.Customer?.Name ?? "نقدي/غير محدد"</p>
+    <p><strong>التاريخ:</strong> @Model.Date.ToString("dd/MM/yyyy HH:mm")</p>
+    <p><strong>نوع الدفع:</strong> @Model.PaymentType</p>
+    <p><strong>الحالة:</strong> @Model.Status</p>
+    <p><strong>إجمالي الفاتورة:</strong> @Model.TotalAmount.ToString("C")</p>
+</div>
+
+<hr />
+
+<h4>تفاصيل المنتجات:</h4>
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>المنتج</th>
+            <th>الكمية</th>
+            <th>سعر الوحدة</th>
+            <th>الخصم</th>
+            <th>الضريبة (%)</th>
+            <th>الإجمالي</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.SaleDetails)
+        {
+            <tr>
+                <td>@item.Product?.Name</td>
+                <td>@item.Quantity</td>
+                <td>@item.UnitPrice.ToString("C")</td>
+                <td>@item.Discount.ToString("C")</td>
+                <td>@item.TaxRate</td>
+                <td>@item.LineTotal.ToString("C")</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<hr />
+<div>
+    <strong>ملاحظات إضافية:</strong>
+    <p>يمكنك إضافة أي ملاحظات أو حالة الدفع هنا.</p>
+</div>
+
+<a asp-action="Index" class="btn btn-primary">العودة لقائمة المبيعات</a>

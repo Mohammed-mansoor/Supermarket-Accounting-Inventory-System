@@ -1,0 +1,466 @@
+﻿@model InventoryAdjustmentCreateVM
+
+@{
+    ViewData["Title"] = "تسوية جرد";
+}
+
+<style>
+
+    .adjust-create-page {
+        max-width: 1000px;
+        margin: 30px auto;
+        padding: 0 15px 40px;
+    }
+
+    .adjust-create-header {
+        background: linear-gradient(135deg,#1f4e79,#173b5c);
+        color: white;
+        border-radius: 22px;
+        padding: 27px;
+        margin-bottom: 22px;
+    }
+
+    .adjust-card {
+        background: #fff;
+        border: 1px solid #e7ebef;
+        border-radius: 18px;
+        box-shadow: 0 8px 24px rgba(0,0,0,.05);
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    .adjust-card-header {
+        padding: 17px 21px;
+        border-bottom: 1px solid #e7ebef;
+        font-weight: 800;
+    }
+
+    .adjust-card-body {
+        padding: 24px;
+    }
+
+    .stock-info {
+        background: #f8fafc;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        padding: 17px;
+        margin-top: 12px;
+    }
+
+    .stock-info-label {
+        font-size: 12px;
+        color: #6b7280;
+    }
+
+    .stock-info-value {
+        font-size: 25px;
+        font-weight: 800;
+        color: #1f4e79;
+    }
+
+    .difference-box {
+        display: none;
+        margin-top: 15px;
+        border-radius: 14px;
+        padding: 15px;
+        font-weight: 700;
+    }
+
+    .difference-in {
+        background: #e8f7ef;
+        color: #146c43;
+        border: 1px solid #b7dfc6;
+    }
+
+    .difference-out {
+        background: #fff0f2;
+        color: #842029;
+        border: 1px solid #f1aeb5;
+    }
+
+</style>
+
+<div class="adjust-create-page">
+
+    <div class="adjust-create-header">
+
+        <h2 class="mb-1 fw-bold">
+            📦 تسوية جرد جديدة
+        </h2>
+
+        <p class="mb-0 opacity-75">
+            أدخل الكمية الفعلية وسيقوم النظام بحساب الفرق والقيد المحاسبي تلقائياً.
+        </p>
+
+    </div>
+
+    <div class="adjust-card">
+
+        <div class="adjust-card-header">
+            🧮 بيانات الجرد
+        </div>
+
+        <div class="adjust-card-body">
+
+            <form asp-action="Create"
+                  method="post"
+                  id="adjustmentForm">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="All"
+                     class="alert alert-danger"></div>
+
+                <div class="mb-4">
+
+                    <label asp-for="ProductID"
+                           class="form-label fw-bold">
+
+                        الصنف
+
+                    </label>
+
+                    <select asp-for="ProductID"
+                            id="productSelect"
+                            class="form-select">
+
+                        <option value="0">
+                            اختر الصنف
+                        </option>
+
+                        @foreach (var product in Model.Products)
+                        {
+                            <option value="@product.ProductID"
+                                data-quantity="@product.CurrentQuantity"
+                                data-barcode="@product.Barcode">
+
+                                @product.ProductName
+                                —
+                                رصيد: @product.CurrentQuantity.ToString("N2")
+
+                            </option>
+                        }
+
+                    </select>
+
+                    <span asp-validation-for="ProductID"
+                          class="text-danger"></span>
+
+                </div>
+
+                <div class="stock-info">
+
+                    <div class="stock-info-label">
+                        الكمية الدفترية الحالية
+                    </div>
+
+                    <div id="bookQuantity"
+                         class="stock-info-value">
+
+                        0.00
+
+                    </div>
+
+                    <div class="text-muted small mt-1">
+
+                        الباركود:
+                        <span id="barcode">
+                            -
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="mt-4">
+
+                    <label asp-for="ActualQuantity"
+                           class="form-label fw-bold">
+
+                        الكمية الفعلية
+
+                    </label>
+
+                    <input asp-for="ActualQuantity"
+                           id="actualQuantity"
+                           class="form-control"
+                           type="number"
+                           min="0"
+                           step="0.01"
+                           placeholder="أدخل الكمية التي وجدتها فعلياً" />
+
+                    <span asp-validation-for="ActualQuantity"
+                          class="text-danger"></span>
+
+                </div>
+
+                <div id="differenceBox"
+                     class="difference-box">
+
+                    <span id="differenceText"></span>
+
+                </div>
+
+                <div class="mt-4">
+
+                    <label asp-for="Reason"
+                           class="form-label fw-bold">
+
+                        سبب التسوية
+
+                    </label>
+
+                    <textarea asp-for="Reason"
+                              class="form-control"
+                              rows="3"
+                              placeholder="مثال: جرد دوري، تلف، فقد، زيادة غير مسجلة..."></textarea>
+
+                    <span asp-validation-for="Reason"
+                          class="text-danger"></span>
+
+                </div>
+
+                <div class="mt-4">
+
+                    <label asp-for="Notes"
+                           class="form-label fw-bold">
+
+                        ملاحظات
+
+                    </label>
+
+                    <textarea asp-for="Notes"
+                              class="form-control"
+                              rows="3"
+                              placeholder="ملاحظات إضافية اختيارية"></textarea>
+
+                    <span asp-validation-for="Notes"
+                          class="text-danger"></span>
+
+                </div>
+
+                <div class="mt-4 p-3 rounded-3"
+                     style="background:#eef6ff; border:1px solid #cfe2ff;">
+
+                    <strong>
+                        القيد المحاسبي:
+                    </strong>
+
+                    <div id="journalPreview"
+                         class="mt-2 text-muted">
+
+                        اختر الصنف وأدخل الكمية الفعلية.
+
+                    </div>
+
+                </div>
+
+                <hr class="my-4" />
+
+                <div class="d-flex justify-content-end gap-2">
+
+                    <a asp-action="Index"
+                       class="btn btn-secondary">
+
+                        ↩️ إلغاء
+
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        ✅ تنفيذ التسوية
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            function () {
+
+                const productSelect =
+                    document.getElementById(
+                        "productSelect");
+
+                const actualQuantity =
+                    document.getElementById(
+                        "actualQuantity");
+
+                const bookQuantity =
+                    document.getElementById(
+                        "bookQuantity");
+
+                const barcode =
+                    document.getElementById(
+                        "barcode");
+
+                const differenceBox =
+                    document.getElementById(
+                        "differenceBox");
+
+                const differenceText =
+                    document.getElementById(
+                        "differenceText");
+
+                const journalPreview =
+                    document.getElementById(
+                        "journalPreview");
+
+                function updateAdjustment() {
+
+                    const option =
+                        productSelect.options[
+                        productSelect.selectedIndex
+                        ];
+
+                    if (!option ||
+                        option.value === "0") {
+
+                        bookQuantity.textContent =
+                            "0.00";
+
+                        barcode.textContent =
+                            "-";
+
+                        differenceBox.style.display =
+                            "none";
+
+                        journalPreview.innerHTML =
+                            "اختر الصنف وأدخل الكمية الفعلية.";
+
+                        return;
+
+                    }
+
+                    const book =
+                        Number(
+                            option.dataset.quantity ||
+                            0);
+
+                    const actual =
+                        Number(
+                            actualQuantity.value ||
+                            0);
+
+                    const difference =
+                        actual - book;
+
+                    bookQuantity.textContent =
+                        book.toLocaleString(
+                            "ar-SA",
+                            {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                            });
+
+                    barcode.textContent =
+                        option.dataset.barcode ||
+                        "-";
+
+                    if (!actualQuantity.value) {
+
+                        differenceBox.style.display =
+                            "none";
+
+                        journalPreview.innerHTML =
+                            "أدخل الكمية الفعلية.";
+
+                        return;
+
+                    }
+
+                    const formatted =
+                        Math.abs(difference)
+                            .toLocaleString(
+                                "ar-SA",
+                                {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                });
+
+                    if (difference > 0) {
+
+                        differenceBox.className =
+                            "difference-box difference-in";
+
+                        differenceBox.style.display =
+                            "block";
+
+                        differenceText.innerHTML =
+                            `↑ زيادة جرد بمقدار <strong>${formatted}</strong> وحدة`;
+
+                        journalPreview.innerHTML =
+                            `من حـ/ 1300 - المخزون
+                                     <br>
+                                     إلى حـ/ 6400 - أرباح فروقات الجرد`;
+
+                    }
+                    else if (difference < 0) {
+
+                        differenceBox.className =
+                            "difference-box difference-out";
+
+                        differenceBox.style.display =
+                            "block";
+
+                        differenceText.innerHTML =
+                            `↓ نقص جرد بمقدار <strong>${formatted}</strong> وحدة`;
+
+                        journalPreview.innerHTML =
+                            `من حـ/ 7230 - خسائر فروقات الجرد
+                                     <br>
+                                     إلى حـ/ 1300 - المخزون`;
+
+                    }
+                    else {
+
+                        differenceBox.style.display =
+                            "block";
+
+                        differenceBox.className =
+                            "difference-box";
+
+                        differenceBox.style.background =
+                            "#f8fafc";
+
+                        differenceBox.style.color =
+                            "#6b7280";
+
+                        differenceText.innerHTML =
+                            "لا يوجد فرق في الجرد.";
+
+                        journalPreview.innerHTML =
+                            "لا يوجد قيد محاسبي لأن الكمية لم تتغير.";
+                    }
+                }
+
+                productSelect.addEventListener(
+                    "change",
+                    updateAdjustment);
+
+                actualQuantity.addEventListener(
+                    "input",
+                    updateAdjustment);
+
+                updateAdjustment();
+
+            });
+
+    </script>
+
+}

@@ -1,0 +1,670 @@
+﻿@model AuditLogIndexVM
+
+@{
+    ViewData["Title"] = "سجل النشاطات";
+}
+
+<style>
+
+    .audit-page {
+        max-width: 1500px;
+        margin: 25px auto;
+        padding: 0 15px 40px;
+    }
+
+    .audit-header {
+        background: linear-gradient(135deg,#1f4e79,#173b5c);
+        color: #fff;
+        border-radius: 20px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 10px 25px rgba(0,0,0,.07);
+    }
+
+    .audit-header h1 {
+        margin: 0;
+        font-size: 27px;
+        font-weight: 800;
+    }
+
+    .audit-header p {
+        margin: 7px 0 0;
+        opacity: .85;
+        font-size: 13px;
+    }
+
+    .audit-card {
+        background: #fff;
+        border: 1px solid #e8edf2;
+        border-radius: 17px;
+        box-shadow: 0 6px 22px rgba(0,0,0,.05);
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    .audit-card-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid #e8edf2;
+        font-weight: 800;
+        color: #1f2937;
+    }
+
+    .audit-card-body {
+        padding: 20px;
+    }
+
+    .audit-filter .form-control,
+    .audit-filter .form-select {
+        min-height: 45px;
+        border-radius: 10px;
+    }
+
+    .audit-stat {
+        font-size: 24px;
+        font-weight: 800;
+        color: #1f4e79;
+    }
+
+    .audit-table-wrapper {
+        overflow-x: auto;
+    }
+
+    .audit-table {
+        width: 100%;
+        min-width: 1150px;
+        border-collapse: collapse;
+    }
+
+    .audit-table th {
+        background: #1f4e79;
+        color: #fff;
+        padding: 13px 10px;
+        text-align: center;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .audit-table td {
+        padding: 11px 9px;
+        text-align: center;
+        vertical-align: middle;
+        border-bottom: 1px solid #edf0f3;
+        font-size: 12px;
+        color: #374151;
+    }
+
+    .audit-table tbody tr:nth-child(even) {
+        background: #fbfcfd;
+    }
+
+    .audit-table tbody tr:hover {
+        background: #f4f8fc;
+    }
+
+    .audit-badge {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .audit-add {
+        background: #e9f7ef;
+        color: #198754;
+    }
+
+    .audit-edit {
+        background: #fff4d6;
+        color: #996c00;
+    }
+
+    .audit-delete {
+        background: #ffe8eb;
+        color: #dc3545;
+    }
+
+    .audit-return {
+        background: #e6f7fb;
+        color: #087990;
+    }
+
+    .audit-close {
+        background: #ecebff;
+        color: #5145cd;
+    }
+
+    .audit-backup {
+        background: #e8f1fa;
+        color: #1f4e79;
+    }
+
+    .audit-restore {
+        background: #fff0db;
+        color: #a05a00;
+    }
+
+    .audit-pagination .page-link {
+        color: #1f4e79;
+    }
+
+    .audit-pagination .active .page-link {
+        background: #1f4e79;
+        border-color: #1f4e79;
+        color: #fff;
+    }
+
+    @@media print {
+
+        .app-navbar,
+        .app-sidebar,
+        .app-sidebar-overlay,
+        .app-footer,
+        .audit-filter,
+        .audit-actions,
+        .audit-pagination {
+            display: none !important;
+        }
+
+        .app-main {
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .audit-page {
+            max-width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        .audit-card {
+            box-shadow: none !important;
+            border: 1px solid #ddd;
+        }
+    }
+
+    @@media(max-width:768px) {
+
+        .audit-header h1 {
+            font-size: 22px;
+        }
+
+        .audit-card-body {
+            padding: 15px;
+        }
+    }
+
+</style>
+
+<div class="audit-page">
+
+    <!-- ======================================================
+         العنوان
+         ====================================================== -->
+
+    <div class="audit-header">
+
+        <h1>
+            🛡️ سجل النشاطات
+        </h1>
+
+        <p>
+            تقرير تفصيلي لجميع عمليات الإضافة والتعديل والحذف والمرتجعات
+            وإقفال الفترات والعمليات الإدارية
+        </p>
+
+    </div>
+
+    <!-- ======================================================
+         الإحصاءات
+         ====================================================== -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+
+            <div class="audit-card mb-0">
+
+                <div class="audit-card-body text-center">
+
+                    <div class="text-muted">
+                        إجمالي السجلات
+                    </div>
+
+                    <div class="audit-stat">
+                        @Model.TotalCount
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="audit-card mb-0">
+
+                <div class="audit-card-body text-center">
+
+                    <div class="text-muted">
+                        الصفحة الحالية
+                    </div>
+
+                    <div class="audit-stat">
+                        @Model.Page
+                        /
+                        @Model.TotalPages
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="audit-card mb-0">
+
+                <div class="audit-card-body text-center">
+
+                    <div class="text-muted">
+                        السجلات المعروضة
+                    </div>
+
+                    <div class="audit-stat">
+                        @Model.Logs.Count
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ======================================================
+         البحث والفلاتر
+         ====================================================== -->
+
+    <div class="audit-card">
+
+        <div class="audit-card-header">
+            🔎 البحث والتصفية
+        </div>
+
+        <div class="audit-card-body audit-filter">
+
+            <form asp-action="Index"
+                  method="get">
+
+                <div class="row g-3">
+
+                    <div class="col-lg-4">
+
+                        <label class="form-label fw-bold">
+                            بحث شامل
+                        </label>
+
+                        <input type="text"
+                               name="search"
+                               value="@Model.Search"
+                               class="form-control"
+                               placeholder="المستخدم، العملية، الجدول، الرقم، الوصف، IP..." />
+
+                    </div>
+
+                    <div class="col-lg-2">
+
+                        <label class="form-label fw-bold">
+                            نوع العملية
+                        </label>
+
+                        <select name="actionType"
+                                class="form-select">
+
+                            <option value="">
+                                كل العمليات
+                            </option>
+
+                            @foreach (var type in Model.ActionTypes)
+                            {
+                                <option value="@type"
+                                        selected="@(Model.ActionType == type)">
+                                    @type
+                                </option>
+                            }
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-lg-2">
+
+                        <label class="form-label fw-bold">
+                            من
+                        </label>
+
+                        <input type="date"
+                               name="fromDate"
+                               value="@Model.FromDate?.ToString("yyyy-MM-dd")"
+                               class="form-control" />
+
+                    </div>
+
+                    <div class="col-lg-2">
+
+                        <label class="form-label fw-bold">
+                            إلى
+                        </label>
+
+                        <input type="date"
+                               name="toDate"
+                               value="@Model.ToDate?.ToString("yyyy-MM-dd")"
+                               class="form-control" />
+
+                    </div>
+
+                    <div class="col-lg-2 d-flex align-items-end gap-2">
+
+                        <button class="btn btn-primary w-100"
+                                type="submit">
+
+                            🔍 بحث
+
+                        </button>
+
+                        <a asp-action="Index"
+                           class="btn btn-outline-secondary">
+
+                            ↻
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- ======================================================
+         الجدول
+         ====================================================== -->
+
+    <div class="audit-card">
+
+        <div class="audit-card-header d-flex justify-content-between align-items-center">
+
+            <span>
+                📋 تفاصيل سجل النشاطات
+            </span>
+
+            <div class="audit-actions">
+
+                <button type="button"
+                        onclick="window.print()"
+                        class="btn btn-danger btn-sm">
+
+                    🖨️ طباعة
+
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="audit-card-body">
+
+            @if (Model.Logs.Any())
+            {
+                <div class="audit-table-wrapper">
+
+                    <table class="audit-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    التاريخ
+                                </th>
+
+                                <th>
+                                    المستخدم
+                                </th>
+
+                                <th>
+                                    العملية
+                                </th>
+
+                                <th>
+                                    الكيان
+                                </th>
+
+                                <th>
+                                    الرقم
+                                </th>
+
+                                <th>
+                                    الوصف
+                                </th>
+
+                                <th>
+                                    Controller
+                                </th>
+
+                                <th>
+                                    Action
+                                </th>
+
+                                <th>
+                                    IP
+                                </th>
+
+                                <th>
+                                    المسار
+                                </th>
+
+                                <th>
+                                    التفاصيل
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var item in Model.Logs)
+                            {
+                                var badgeClass =
+                                    item.ActionType switch
+                                    {
+                                        "إضافة" => "audit-add",
+                                        "إضافة مصروف" => "audit-add",
+                                        "بيع" => "audit-add",
+                                        "شراء" => "audit-add",
+                                        "رأس مال / سحب" => "audit-add",
+
+                                        "تعديل" => "audit-edit",
+
+                                        "حذف" => "audit-delete",
+
+                                        "مرتجع" => "audit-return",
+
+                                        "إقفال فترة" => "audit-close",
+
+                                        "نسخة احتياطية" => "audit-backup",
+
+                                        "استعادة نسخة" => "audit-restore",
+
+                                        _ => ""
+                                    };
+
+                                <tr>
+
+                                    <td>
+                                        @item.Date.ToString("yyyy/MM/dd HH:mm:ss")
+                                    </td>
+
+                                    <td>
+                                        @(item.UserName ?? "-")
+                                    </td>
+
+                                    <td>
+
+                                        <span class="audit-badge @badgeClass">
+                                            @item.ActionType
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+                                        @(item.EntityName ?? "-")
+                                    </td>
+
+                                    <td>
+                                        @(item.EntityId ?? "-")
+                                    </td>
+
+                                    <td>
+                                        @(item.Description ?? "-")
+                                    </td>
+
+                                    <td>
+                                        @(item.ControllerName ?? "-")
+                                    </td>
+
+                                    <td>
+                                        @(item.ActionName ?? "-")
+                                    </td>
+
+                                    <td>
+                                        @(item.IpAddress ?? "-")
+                                    </td>
+
+                                    <td>
+                                        @(item.RequestPath ?? "-")
+                                    </td>
+
+                                    <td>
+
+                                        <a asp-action="Details"
+                                           asp-route-id="@item.AuditLogId"
+                                           class="btn btn-sm btn-outline-primary">
+
+                                            👁 التفاصيل
+
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+            else
+            {
+                <div class="text-center text-muted py-5">
+
+                    <div style="font-size:45px;">
+                        🛡️
+                    </div>
+
+                    <div class="mt-2">
+                        لا توجد سجلات مطابقة للبحث.
+                    </div>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+    <!-- ======================================================
+         Pagination
+         ====================================================== -->
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="audit-pagination">
+
+            <ul class="pagination justify-content-center">
+
+                <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-search="@Model.Search"
+                       asp-route-actionType="@Model.ActionType"
+                       asp-route-fromDate="@Model.FromDate?.ToString("yyyy-MM-dd")"
+                       asp-route-toDate="@Model.ToDate?.ToString("yyyy-MM-dd")"
+                       asp-route-page="@(Model.Page - 1)">
+
+                        السابق
+
+                    </a>
+
+                </li>
+
+                @for (
+                    var i =
+                        Math.Max(1, Model.Page - 2);
+
+                    i <=
+                        Math.Min(Model.TotalPages, Model.Page + 2);
+
+                    i++)
+                {
+                    <li class="page-item @(i == Model.Page ? "active" : "")">
+
+                        <a class="page-link"
+                           asp-action="Index"
+                           asp-route-search="@Model.Search"
+                           asp-route-actionType="@Model.ActionType"
+                           asp-route-fromDate="@Model.FromDate?.ToString("yyyy-MM-dd")"
+                           asp-route-toDate="@Model.ToDate?.ToString("yyyy-MM-dd")"
+                           asp-route-page="@i">
+
+                            @i
+
+                        </a>
+
+                    </li>
+                }
+
+                <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-search="@Model.Search"
+                       asp-route-actionType="@Model.ActionType"
+                       asp-route-fromDate="@Model.FromDate?.ToString("yyyy-MM-dd")"
+                       asp-route-toDate="@Model.ToDate?.ToString("yyyy-MM-dd")"
+                       asp-route-page="@(Model.Page + 1)">
+
+                        التالي
+
+                    </a>
+
+                </li>
+
+            </ul>
+
+        </nav>
+    }
+
+</div>

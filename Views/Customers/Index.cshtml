@@ -1,0 +1,449 @@
+﻿@model IEnumerable<Customer>
+
+@{
+    ViewData["Title"] = "العملاء";
+
+    var search = ViewBag.Search as string;
+    var status = ViewBag.Status as string;
+
+    int totalCustomers =
+        ViewBag.TotalCustomers ?? 0;
+
+    int activeCustomers =
+        ViewBag.ActiveCustomers ?? 0;
+
+    int inactiveCustomers =
+        ViewBag.InactiveCustomers ?? 0;
+}
+
+<style>
+    .customers-page {
+        max-width: 1400px;
+        margin: 25px auto;
+    }
+
+    .customers-card {
+        border: 0;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px rgba(0,0,0,.08);
+    }
+
+    .customers-header {
+        background: linear-gradient(135deg, #0d6efd, #0a58ca);
+        color: #fff;
+        padding: 24px 28px;
+    }
+
+        .customers-header h3 {
+            margin: 0;
+            font-weight: 800;
+        }
+
+    .customers-body {
+        padding: 25px;
+    }
+
+    .summary-box {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 16px;
+        padding: 18px;
+    }
+
+    .summary-label {
+        color: #6c757d;
+        font-size: 13px;
+    }
+
+    .summary-value {
+        font-size: 25px;
+        font-weight: 900;
+    }
+
+    .filter-box {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 16px;
+        padding: 18px;
+        margin-top: 22px;
+    }
+
+    .form-control,
+    .form-select {
+        border-radius: 12px;
+    }
+
+    .table-wrap {
+        border: 1px solid #e9ecef;
+        border-radius: 16px;
+        overflow: hidden;
+        margin-top: 22px;
+    }
+
+    .table {
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+
+        .table thead th {
+            background: #f8f9fa;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+    .customer-name {
+        font-weight: 800;
+    }
+
+    .action-btn {
+        width: 38px;
+        height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+    }
+
+    .empty-state {
+        padding: 60px 20px;
+        text-align: center;
+        color: #6c757d;
+    }
+
+        .empty-state i {
+            font-size: 60px;
+            display: block;
+            margin-bottom: 12px;
+        }
+</style>
+
+<div class="container-fluid">
+
+    <div class="customers-page">
+
+        <div class="customers-card">
+
+            <div class="customers-header">
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                    <div>
+
+                        <h3>
+                            <i class="bi bi-people-fill me-2"></i>
+                            إدارة العملاء
+                        </h3>
+
+                        <p class="mb-0 mt-1 opacity-75">
+                            إدارة بيانات العملاء وحالتهم ومراجعة تعاملاتهم.
+                        </p>
+
+                    </div>
+
+                    <a asp-action="Create"
+                       class="btn btn-light fw-bold px-4">
+
+                        <i class="bi bi-person-plus-fill me-1"></i>
+                        إضافة عميل
+
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="customers-body">
+
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success rounded-4">
+
+                        <i class="bi bi-check-circle-fill me-1"></i>
+
+                        @TempData["SuccessMessage"]
+
+                    </div>
+                }
+
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger rounded-4">
+
+                        <i class="bi bi-exclamation-triangle-fill me-1"></i>
+
+                        @TempData["ErrorMessage"]
+
+                    </div>
+                }
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+
+                        <div class="summary-box">
+
+                            <div class="summary-label">
+                                إجمالي العملاء
+                            </div>
+
+                            <div class="summary-value text-primary">
+                                @totalCustomers
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <div class="summary-box">
+
+                            <div class="summary-label">
+                                العملاء النشطون
+                            </div>
+
+                            <div class="summary-value text-success">
+                                @activeCustomers
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <div class="summary-box">
+
+                            <div class="summary-label">
+                                العملاء غير النشطين
+                            </div>
+
+                            <div class="summary-value text-secondary">
+                                @inactiveCustomers
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="filter-box">
+
+                    <form asp-action="Index"
+                          method="get">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-7">
+
+                                <label class="form-label fw-bold">
+                                    بحث
+                                </label>
+
+                                <input name="search"
+                                       value="@search"
+                                       class="form-control"
+                                       placeholder="اسم العميل أو الهاتف أو العنوان..." />
+
+                            </div>
+
+                            <div class="col-md-3">
+
+                                <label class="form-label fw-bold">
+                                    الحالة
+                                </label>
+
+                                <select name="status"
+                                        class="form-select">
+
+                                    <option value="">
+                                        جميع الحالات
+                                    </option>
+
+                                    <option value="Active"
+                                            selected="@(status == "Active")">
+                                        نشط
+                                    </option>
+
+                                    <option value="Inactive"
+                                            selected="@(status == "Inactive")">
+                                        غير نشط
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="col-md-2 d-flex align-items-end">
+
+                                <button type="submit"
+                                        class="btn btn-primary w-100 fw-bold">
+
+                                    <i class="bi bi-search me-1"></i>
+                                    بحث
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+                @if (Model.Any())
+                {
+                    <div class="table-wrap">
+
+                        <div class="table-responsive">
+
+                            <table class="table table-hover">
+
+                                <thead>
+
+                                    <tr>
+
+                                        <th>العميل</th>
+                                        <th>الهاتف</th>
+                                        <th>العنوان</th>
+                                        <th>الحالة</th>
+                                        <th class="text-center">الإجراءات</th>
+
+                                    </tr>
+
+                                </thead>
+
+                                <tbody>
+
+                                    @foreach (var item in Model)
+                                    {
+                                        <tr>
+
+                                            <td>
+
+                                                <div class="customer-name">
+                                                    @item.Name
+                                                </div>
+
+                                            </td>
+
+                                            <td>
+                                                @(item.Phone ?? "غير مسجل")
+                                            </td>
+
+                                            <td>
+                                                @(item.Address ?? "غير محدد")
+                                            </td>
+
+                                            <td>
+
+                                                @if (item.IsActive)
+                                                {
+                                                    <span class="badge bg-success px-3 py-2">
+                                                        <i class="bi bi-check-circle me-1"></i>
+                                                        نشط
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary px-3 py-2">
+                                                        <i class="bi bi-slash-circle me-1"></i>
+                                                        غير نشط
+                                                    </span>
+                                                }
+
+                                            </td>
+
+                                            <td class="text-center">
+
+                                                <div class="d-flex justify-content-center gap-2">
+
+                                                    <a asp-action="Details"
+                                               asp-route-id="@item.CustomerID"
+                                               class="btn btn-outline-primary action-btn"
+                                               title="التفاصيل">
+
+                                                        <i class="bi bi-eye"></i>
+
+                                                    </a>
+
+                                                    <a asp-action="Edit"
+                                               asp-route-id="@item.CustomerID"
+                                               class="btn btn-outline-warning action-btn"
+                                               title="تعديل">
+
+                                                        <i class="bi bi-pencil-square"></i>
+
+                                                    </a>
+
+                                                    <form asp-action="ToggleStatus"
+                                                  method="post"
+                                                  class="d-inline">
+
+                                                        @Html.AntiForgeryToken()
+
+                                                        <input type="hidden"
+                                                       name="id"
+                                                       value="@item.CustomerID" />
+
+                                                        <button type="submit"
+                                                        class="btn @(item.IsActive ? "btn-outline-secondary" : "btn-outline-success") action-btn"
+                                                        title="@(item.IsActive ? "تعطيل" : "تفعيل")">
+
+                                                            <i class="bi @(item.IsActive ? "bi-person-dash" : "bi-person-check")"></i>
+
+                                                        </button>
+
+                                                    </form>
+
+                                                    <a asp-action="Delete"
+                                               asp-route-id="@item.CustomerID"
+                                               class="btn btn-outline-danger action-btn"
+                                               title="حذف">
+
+                                                        <i class="bi bi-trash3"></i>
+
+                                                    </a>
+
+                                                </div>
+
+                                            </td>
+
+                                        </tr>
+                                    }
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state">
+
+                        <i class="bi bi-person-x"></i>
+
+                        <h5 class="fw-bold">
+                            لا توجد نتائج
+                        </h5>
+
+                        <p>
+                            لم يتم العثور على عملاء مطابقين للبحث.
+                        </p>
+
+                    </div>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

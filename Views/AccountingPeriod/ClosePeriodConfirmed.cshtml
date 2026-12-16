@@ -1,0 +1,13 @@
+﻿@model CloseEntry
+@{
+    ViewData["Title"] = "ClosePeriodConfirmed";
+}
+
+<h1>ClosePeriodConfirmed</h1>
+
+
+
+<h2>تم إقفال الفترة بنجاح ✅</h2>
+
+<p>صافي الربح / الخسارة: @Model.NetProfit</p>
+<a href="@Url.Action("Index")">العودة إلى قائمة الفترات</a>

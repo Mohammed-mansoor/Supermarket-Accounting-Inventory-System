@@ -1,0 +1,321 @@
+﻿
+@model Sale
+
+@{
+    ViewData["Title"] = "تفاصيل فاتورة البيع";
+}
+
+<style>
+    .details-page {
+        max-width: 1250px;
+        margin: 25px auto;
+    }
+
+    .details-card {
+        border: 0;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px rgba(0,0,0,.08);
+    }
+
+    .details-header {
+        background: linear-gradient(135deg, #198754, #157347);
+        color: #fff;
+        padding: 25px 30px;
+    }
+
+    .details-header h3 {
+        margin: 0;
+        font-weight: 800;
+    }
+
+    .details-header p {
+        margin: 6px 0 0;
+        opacity: .9;
+    }
+
+    .details-body {
+        padding: 28px;
+    }
+
+    .info-box {
+        border-radius: 16px;
+        padding: 18px;
+        height: 100%;
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+    }
+
+    .info-label {
+        display: block;
+        color: #6c757d;
+        font-size: 13px;
+        margin-bottom: 6px;
+    }
+
+    .info-value {
+        font-size: 18px;
+        font-weight: 800;
+    }
+
+    .invoice-code {
+        color: #0d6efd;
+    }
+
+    .table-wrap {
+        border: 1px solid #e9ecef;
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    .table {
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+
+    .table thead th {
+        background: #f8f9fa;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .total-box {
+        background: #e7f1ff;
+        border: 1px solid #b6d4fe;
+        border-radius: 16px;
+        padding: 18px 22px;
+    }
+
+    .total-box .amount {
+        font-size: 30px;
+        font-weight: 900;
+        color: #0d6efd;
+    }
+</style>
+
+<div class="container-fluid">
+
+    <div class="details-page">
+
+        <div class="details-card">
+
+            <div class="details-header">
+
+                <h3>
+                    <i class="bi bi-receipt-cutoff me-2"></i>
+                    تفاصيل فاتورة البيع
+                </h3>
+
+                <p>
+                    عرض كامل لبيانات الفاتورة وتفاصيل المنتجات.
+                </p>
+
+            </div>
+
+            <div class="details-body">
+
+                <div class="row g-3 mb-4">
+
+                    <div class="col-md-3">
+
+                        <div class="info-box">
+
+                            <span class="info-label">
+                                رقم الفاتورة
+                            </span>
+
+                            <div class="info-value invoice-code">
+                                @Model.Salecode
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <div class="info-box">
+
+                            <span class="info-label">
+                                التاريخ
+                            </span>
+
+                            <div class="info-value">
+                                @Model.Date.ToString("yyyy/MM/dd HH:mm")
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <div class="info-box">
+
+                            <span class="info-label">
+                                العميل
+                            </span>
+
+                            <div class="info-value">
+
+                                @(Model.Customer?.Name ??
+                                    "هذه العملية غير مربوطة بعميل")
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-3">
+
+                        <div class="info-box">
+
+                            <span class="info-label">
+                                طريقة الدفع
+                            </span>
+
+                            <div class="info-value">
+
+                                @(Model.PaymentType == "Cash"
+                                    ? "نقدي"
+                                    : "آجل")
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="mb-4">
+
+                    <h5 class="fw-bold mb-3">
+                        <i class="bi bi-box-seam me-1"></i>
+                        المنتجات
+                    </h5>
+
+                    <div class="table-wrap">
+
+                        <div class="table-responsive">
+
+                            <table class="table table-hover">
+
+                                <thead>
+
+                                    <tr>
+
+                                        <th>المنتج</th>
+                                        <th>الباركود</th>
+                                        <th>الكمية</th>
+                                        <th>سعر الوحدة</th>
+                                        <th>الخصم</th>
+                                        <th>الضريبة</th>
+                                        <th>الإجمالي</th>
+
+                                    </tr>
+
+                                </thead>
+
+                                <tbody>
+
+                                    @foreach (var item in Model.SaleDetails)
+                                    {
+                                        <tr>
+
+                                            <td class="fw-bold">
+                                                @(item.Product?.Name ?? "منتج غير متوفر")
+                                            </td>
+
+                                            <td>
+                                                @(item.Product?.Barcode ?? "غير متوفر")
+                                            </td>
+
+                                            <td>
+                                                @item.Quantity.ToString("N2")
+                                            </td>
+
+                                            <td>
+                                                @item.UnitPrice.ToString("N2")
+                                            </td>
+
+                                            <td>
+                                                @item.Discount.ToString("N2")
+                                            </td>
+
+                                            <td>
+                                                @item.TaxRate.ToString("N2")%
+                                            </td>
+
+                                            <td class="fw-bold text-primary">
+                                                @item.LineTotal.ToString("N2")
+                                            </td>
+
+                                        </tr>
+                                    }
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-5 ms-auto">
+
+                        <div class="total-box text-center">
+
+                            <div class="text-muted mb-1">
+                                إجمالي الفاتورة
+                            </div>
+
+                            <div class="amount">
+                                @Model.TotalAmount.ToString("N2")
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mt-4">
+
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary px-4 py-2 fw-bold">
+
+                        <i class="bi bi-arrow-right me-1"></i>
+                        العودة للمبيعات
+
+                    </a>
+
+                    @if (Model.PaymentType == "Credit" &&
+                         Model.CustomerID.HasValue &&
+                         Model.Status != "Paid")
+                    {
+                        <a asp-controller="Payments"
+                           asp-action="Receipt"
+                           asp-route-saleCode="@Model.Salecode"
+                           class="btn btn-success px-4 py-2 fw-bold">
+
+                            <i class="bi bi-cash-coin me-1"></i>
+                            سند قبض
+
+                        </a>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

@@ -1,0 +1,1082 @@
+﻿@*@model List<StatementRowViewModel>
+
+<h3>كشف حساب العميل : @ViewBag.CustomerName</h3>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>التاريخ</th>
+            <th>المرجع</th>
+            <th>البيان</th>
+            <th>مدين</th>
+            <th>دائن</th>
+            <th>الرصيد</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Date.ToShortDateString()</td>
+                <td>@item.RefNo</td>
+                <td>@item.Description</td>
+                <td>@item.Debit</td>
+                <td>@item.Credit</td>
+                <td>@item.Balance</td>
+            </tr>
+        }
+    </tbody>
+
+    <tfoot>
+        <tr>
+            <th colspan="5">الرصيد النهائي</th>
+            <th>@ViewBag.FinalBalance</th>
+        </tr>
+    </tfoot>
+</table>*@
+
+@model List<StatementRowViewModel>
+
+@{
+    ViewData["Title"] = "كشف حساب العميل";
+
+    decimal totalDebit = Model?.Sum(x => x.Debit) ?? 0;
+    decimal totalCredit = Model?.Sum(x => x.Credit) ?? 0;
+    decimal finalBalance = Model?.LastOrDefault()?.Balance ?? 0;
+
+    int operationCount = Model?.Count ?? 0;
+
+    string balanceText;
+    string balanceClass;
+
+    if (finalBalance > 0)
+    {
+        balanceText = "مستحق للمورد";
+        balanceClass = "debit";
+    }
+    else if (finalBalance < 0)
+    {
+        balanceText = "لصالح المنشأة";
+        balanceClass = "credit";
+    }
+    else
+    {
+        balanceText = "الحساب متعادل";
+        balanceClass = "zero";
+    }
+
+    string FormatMoney(decimal value)
+    {
+        return value.ToString("#,##0.00");
+    }
+}
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>كشف حساب المورد - @ViewBag.SupplierName</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f3f5f8;
+            font-family: Tahoma, Arial, sans-serif;
+            color: #1f2937;
+        }
+
+        .report-container {
+            max-width: 1250px;
+            margin: 30px auto;
+            padding: 0 18px;
+        }
+
+        /* =========================
+                   Header
+                ========================== */
+
+        .report-header {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 25px 30px;
+            box-shadow: 0 4px 18px rgba(0,0,0,.06);
+            margin-bottom: 18px;
+            border-top: 5px solid #1f4e79;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .company-info h1 {
+            margin: 0 0 8px;
+            font-size: 26px;
+            color: #1f4e79;
+        }
+
+        .company-info p {
+            margin: 4px 0;
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .report-title {
+            text-align: left;
+        }
+
+            .report-title h2 {
+                margin: 0;
+                font-size: 22px;
+                color: #111827;
+            }
+
+            .report-title span {
+                display: block;
+                margin-top: 7px;
+                color: #6b7280;
+                font-size: 13px;
+            }
+
+        /* =========================
+                   Supplier Information
+                ========================== */
+
+        .supplier-card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 20px 25px;
+            margin-bottom: 18px;
+            box-shadow: 0 4px 18px rgba(0,0,0,.05);
+        }
+
+        .supplier-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .supplier-icon {
+            width: 42px;
+            height: 42px;
+            background: #e8f1fa;
+            color: #1f4e79;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .supplier-title h3 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .supplier-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .info-box {
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 13px 15px;
+        }
+
+            .info-box small {
+                display: block;
+                color: #6b7280;
+                margin-bottom: 5px;
+                font-size: 12px;
+            }
+
+            .info-box strong {
+                font-size: 15px;
+                color: #111827;
+            }
+
+        /* =========================
+                   Summary Cards
+                ========================== */
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 4px 18px rgba(0,0,0,.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+            .summary-card::after {
+                content: "";
+                position: absolute;
+                left: 0;
+                bottom: 0;
+                height: 4px;
+                width: 100%;
+                background: #1f4e79;
+            }
+
+            .summary-card.debit-card::after {
+                background: #dc3545;
+            }
+
+            .summary-card.credit-card::after {
+                background: #198754;
+            }
+
+            .summary-card.balance-card::after {
+                background: #f59e0b;
+            }
+
+            .summary-card small {
+                color: #6b7280;
+                display: block;
+                margin-bottom: 10px;
+            }
+
+            .summary-card h3 {
+                margin: 0;
+                font-size: 22px;
+                color: #111827;
+            }
+
+            .summary-card span {
+                display: block;
+                margin-top: 7px;
+                font-size: 12px;
+                color: #6b7280;
+            }
+
+        /* =========================
+                   Balance
+                ========================== */
+
+        .balance-box {
+            background: linear-gradient(135deg, #1f4e79, #173b5c);
+            color: white;
+            border-radius: 15px;
+            padding: 22px 25px;
+            margin-bottom: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .balance-box h3 {
+                margin: 0 0 8px;
+                font-size: 17px;
+            }
+
+            .balance-box p {
+                margin: 0;
+                opacity: .8;
+                font-size: 13px;
+            }
+
+        .balance-value {
+            text-align: left;
+        }
+
+            .balance-value strong {
+                display: block;
+                font-size: 28px;
+            }
+
+        .balance-badge {
+            display: inline-block;
+            margin-top: 7px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            background: rgba(255,255,255,.15);
+            font-size: 12px;
+        }
+
+        /* =========================
+                   Table
+                ========================== */
+
+        .table-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 18px rgba(0,0,0,.05);
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .table-header h3 {
+                margin: 0;
+                font-size: 17px;
+            }
+
+            .table-header span {
+                color: #6b7280;
+                font-size: 13px;
+            }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        thead th {
+            background: #1f4e79;
+            color: white;
+            padding: 14px 12px;
+            font-size: 13px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        tbody td {
+            padding: 13px 12px;
+            border-bottom: 1px solid #edf0f3;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #fbfcfd;
+        }
+
+        .number {
+            text-align: left;
+            direction: ltr;
+            font-family: Arial, sans-serif;
+        }
+
+        .debit {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .credit {
+            color: #198754;
+            font-weight: bold;
+        }
+
+        .zero {
+            color: #6b7280;
+        }
+
+        .ref {
+            font-weight: bold;
+            color: #1f4e79;
+        }
+
+        .description {
+            color: #374151;
+        }
+
+        /* =========================
+                   Empty
+                ========================== */
+
+        .empty {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6b7280;
+        }
+
+        .empty-icon {
+            font-size: 45px;
+            margin-bottom: 15px;
+            opacity: .5;
+        }
+
+        /* =========================
+                   Footer
+                ========================== */
+
+        .report-footer {
+            margin-top: 20px;
+            background: white;
+            border-radius: 12px;
+            padding: 18px 22px;
+            display: flex;
+            justify-content: space-between;
+            color: #6b7280;
+            font-size: 12px;
+        }
+
+        /* =========================
+                   Buttons
+                ========================== */
+
+        .actions {
+            display: flex;
+            justify-content: flex-start;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 8px;
+            padding: 10px 17px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 13px;
+        }
+
+        .btn-print {
+            background: #1f4e79;
+            color: white;
+        }
+
+            .btn-print:hover {
+                background: #173b5c;
+            }
+
+        .btn-back {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        /* =========================
+                   Print
+                ========================== */
+
+        @@media print {
+
+            body {
+                background: white;
+            }
+
+            .report-container {
+                max-width: none;
+                margin: 0;
+                padding: 0;
+            }
+
+            .actions {
+                display: none;
+            }
+
+            .report-header,
+            .supplier-card,
+            .summary-card,
+            .balance-box,
+            .table-card,
+            .report-footer {
+                box-shadow: none;
+            }
+
+            .table-card {
+                border: 1px solid #ddd;
+            }
+
+            thead th {
+                background: #1f4e79 !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .balance-box {
+                background: #1f4e79 !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .summary {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        /* =========================
+                   Responsive
+                ========================== */
+
+        @@media (max-width: 900px) {
+
+            .supplier-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .header-top {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .report-title {
+                text-align: right;
+            }
+        }
+
+        @@media (max-width: 600px) {
+
+            .report-container {
+                margin: 10px auto;
+                padding: 0 8px;
+            }
+
+            .supplier-grid,
+            .summary {
+                grid-template-columns: 1fr;
+            }
+
+            .balance-box {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .balance-value {
+                text-align: right;
+            }
+
+            .report-footer {
+                flex-direction: column;
+                gap: 8px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="report-container">
+
+        <!-- =========================
+             أزرار التقرير
+        ========================== -->
+
+        <div class="actions">
+
+            <button class="btn btn-print" onclick="window.print()">
+                🖨 طباعة التقرير
+            </button>
+
+            <button class="btn btn-back" onclick="history.back()">
+                ← رجوع
+            </button>
+
+        </div>
+
+        <!-- =========================
+             رأس التقرير
+        ========================== -->
+
+        <div class="report-header">
+
+            <div class="header-top">
+
+                <div class="company-info">
+
+                    <h1>كشف حساب العميل </h1>
+
+                    <p>
+                        تقرير مالي تفصيلي لحركة حساب العميل
+                    </p>
+
+                    <p>
+                        تاريخ إصدار التقرير:
+                        @DateTime.Now.ToString("yyyy/MM/dd HH:mm")
+                    </p>
+
+                </div>
+
+                <div class="report-title">
+
+                    <h2>
+                        @ViewBag.CustomerName
+                    </h2>
+
+                    <span>
+                        كشف حساب العميل
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- =========================
+             بيانات المورد
+        ========================== -->
+
+        <div class="supplier-card">
+
+            <div class="supplier-title">
+
+                <div class="supplier-icon">
+                    👤
+                </div>
+
+                <div>
+                    <h3>بيانات العميل</h3>
+                </div>
+
+            </div>
+
+            <div class="supplier-grid">
+
+                <div class="info-box">
+
+                    <small>اسم العميل</small>
+
+                    <strong>
+                        @ViewBag.CustomerName
+                    </strong>
+
+                </div>
+
+                <div class="info-box">
+
+                    <small>عدد العمليات</small>
+
+                    <strong>
+                        @operationCount
+                    </strong>
+
+                </div>
+
+                <div class="info-box">
+
+                    <small>إجمالي المبيعات</small>
+
+                    <strong>
+                        @FormatMoney(totalDebit)
+                    </strong>
+
+                </div>
+
+                <div class="info-box">
+
+                    <small>إجمالي المسدد</small>
+
+                    <strong>
+                        @FormatMoney(totalCredit)
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- =========================
+             ملخص الحساب
+        ========================== -->
+
+        <div class="summary">
+
+            <div class="summary-card debit-card">
+
+                <small>إجمالي المبيعات</small>
+
+                <h3>
+                    @FormatMoney(totalDebit)
+                </h3>
+
+                <span>
+                    مدين
+                </span>
+
+            </div>
+
+            <div class="summary-card credit-card">
+
+                <small>إجمالي المقبوض من العميل</small>
+
+                <h3>
+                    @FormatMoney(totalCredit)
+                </h3>
+
+                <span>
+                    دائن
+                </span>
+
+            </div>
+
+            <div class="summary-card balance-card">
+
+                <small>الرصيد النهائي</small>
+
+                <h3>
+                    @FormatMoney(Math.Abs(finalBalance))
+                </h3>
+
+                <span>
+                    @balanceText
+                </span>
+
+            </div>
+
+            <div class="summary-card">
+
+                <small>عدد العمليات</small>
+
+                <h3>
+                    @operationCount
+                </h3>
+
+                <span>
+                    حركة مالية
+                </span>
+
+            </div>
+
+        </div>
+
+        <!-- =========================
+             الرصيد النهائي
+        ========================== -->
+
+        <div class="balance-box">
+
+            <div>
+
+                <h3>
+                    الرصيد المستحق على العميل
+                </h3>
+
+                <p>
+                    الرصيد محسوب بناءً على إجمالي المبيعات ناقصاً المبالغ المسددة.
+                </p>
+
+            </div>
+
+            <div class="balance-value">
+
+                <strong>
+                    @FormatMoney(Math.Abs(finalBalance))
+                </strong>
+
+                <span class="balance-badge">
+                    @balanceText
+                </span>
+
+            </div>
+
+        </div>
+
+        <!-- =========================
+             تفاصيل الحساب
+        ========================== -->
+
+        <div class="table-card">
+
+            <div class="table-header">
+
+                <h3>
+                    تفاصيل حركة حساب المورد
+                </h3>
+
+                <span>
+                    @operationCount عملية
+                </span>
+
+            </div>
+
+            <div class="table-wrapper">
+
+                @if (Model != null && Model.Any())
+                {
+                    <table>
+
+                        <thead>
+
+                            <tr>
+
+                                <th style="width:50px;">
+                                    #
+                                </th>
+
+                                <th>
+                                    التاريخ
+                                </th>
+
+                                <th>
+                                    رقم المرجع
+                                </th>
+
+                                <th>
+                                    البيان
+                                </th>
+
+                                <th>
+                                    مدين
+                                </th>
+
+                                <th>
+                                    دائن
+                                </th>
+
+                                <th>
+                                    الرصيد
+                                </th>
+
+                                <th>
+                                    حالة الرصيد
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @{
+                                int counter = 1;
+                            }
+
+                            @foreach (var row in Model)
+                            {
+                                string rowBalanceText;
+
+                                if (row.Balance > 0)
+                                {
+                                    rowBalanceText = "مستحق على العميل";
+                                }
+                                else if (row.Balance < 0)
+                                {
+                                    rowBalanceText = "لصالح المنشأة";
+                                }
+                                else
+                                {
+                                    rowBalanceText = "متوازن";
+                                }
+
+                                <tr>
+
+                                    <td>
+                                        @counter
+                                    </td>
+
+                                    <td>
+                                        @row.Date.ToString("yyyy/MM/dd HH:mm")
+                                    </td>
+
+                                    <td class="ref">
+                                        @row.RefNo
+                                    </td>
+
+                                    <td class="description">
+                                        @row.Description
+                                    </td>
+
+                                    <td class="number debit">
+                                        @(row.Debit > 0
+                                            ? FormatMoney(row.Debit)
+                                            : "-")
+                                    </td>
+
+                                    <td class="number credit">
+                                        @(row.Credit > 0
+                                            ? FormatMoney(row.Credit)
+                                            : "-")
+                                    </td>
+
+                                    <td class="number">
+
+                                        @FormatMoney(Math.Abs(row.Balance))
+
+                                    </td>
+
+                                    <td>
+
+                                        @if (row.Balance > 0)
+                                        {
+                                            <span class="debit">
+                                                مستحق على العميل
+                                            </span>
+                                        }
+                                        else if (row.Balance < 0)
+                                        {
+                                            <span class="credit">
+                                                لصالح المنشأة
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="zero">
+                                                متوازن
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                </tr>
+
+                                counter++;
+                            }
+
+                        </tbody>
+
+                        <!-- =========================
+                             إجمالي التقرير
+                        ========================== -->
+
+                        <tfoot>
+
+                            <tr style="
+                            background:#eef3f8;
+                            font-weight:bold;
+                        ">
+
+                                <td colspan="4" style="text-align:center;">
+                                    إجمالي التقرير
+                                </td>
+
+                                <td class="number debit">
+                                    @FormatMoney(totalDebit)
+                                </td>
+
+                                <td class="number credit">
+                                    @FormatMoney(totalCredit)
+                                </td>
+
+                                <td class="number">
+                                    @FormatMoney(Math.Abs(finalBalance))
+                                </td>
+
+                                <td>
+                                    @balanceText
+                                </td>
+
+                            </tr>
+
+                        </tfoot>
+
+                    </table>
+                }
+                else
+                {
+                    <div class="empty">
+
+                        <div class="empty-icon">
+                            📋
+                        </div>
+
+                        <h3>
+                            لا توجد حركات مالية
+                        </h3>
+
+                        <p>
+                            لا توجد عمليات شراء أو سندات صرف مسجلة لهذا العميل .
+                        </p>
+
+                    </div>
+                }
+
+            </div>
+
+        </div>
+
+        <!-- =========================
+             ملاحظات محاسبية
+        ========================== -->
+
+        <div style="
+        margin-top:18px;
+        background:#fff;
+        border-radius:14px;
+        padding:20px 25px;
+        box-shadow:0 4px 18px rgba(0,0,0,.05);
+    ">
+
+            <h3 style="
+            margin-top:0;
+            color:#1f4e79;
+            font-size:16px;
+        ">
+                ملاحظات التقرير
+            </h3>
+
+            <ul style="
+            margin:0;
+            padding-right:20px;
+            line-height:2;
+            color:#4b5563;
+            font-size:13px;
+        ">
+
+                <li>
+                    المبالغ في خانة <strong>المدين</strong> تمثل قيمة المبيعات المسجلة على حساب المستحق من العميل.
+                </li>
+
+                <li>
+                    المبالغ في خانة <strong>الدائن</strong> تمثل المبالغ التي تم سدادها من قبل العميل .
+                </li>
+
+                <li>
+                    الرصيد النهائي يمثل الفرق بين المبيعات والمبالغ المسددة.
+                </li>
+
+                <li>
+                    التقرير مرتب زمنياً حسب تاريخ الحركة.
+                </li>
+
+            </ul>
+
+        </div>
+
+        <!-- =========================
+             Footer
+        ========================== -->
+
+        <div class="report-footer">
+
+            <span>
+                نظام إدارة المبيعات والمخزون والمحاسبة
+            </span>
+
+            <span>
+                تم إنشاء التقرير بتاريخ
+                @DateTime.Now.ToString("yyyy/MM/dd")
+            </span>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

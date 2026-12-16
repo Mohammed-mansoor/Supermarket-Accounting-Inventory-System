@@ -1,0 +1,181 @@
+﻿@model BalanceSheetVM
+
+@{
+    ViewData["Title"] = "الميزانية العمومية";
+}
+
+<div class="container-fluid">
+
+    <div class="card shadow mb-4">
+        <div class="card-body text-center">
+
+            <h2>
+                الميزانية العمومية
+            </h2>
+
+            <h5 class="text-muted">
+                Balance Sheet
+            </h5>
+
+        </div>
+    </div>
+
+    <div class="row mb-4">
+
+        <div class="col-md-4">
+            <div class="card border-primary shadow">
+                <div class="card-body text-center">
+
+                    <h6>إجمالي الأصول</h6>
+
+                    <h2>
+                        @Model.TotalAssets.ToString("N2")
+                    </h2>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-danger shadow">
+                <div class="card-body text-center">
+
+                    <h6>إجمالي الخصوم</h6>
+
+                    <h2>
+                        @Model.TotalLiabilities.ToString("N2")
+                    </h2>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-success shadow">
+                <div class="card-body text-center">
+
+                    <h6>حقوق الملكية</h6>
+
+                    <h2>
+                        @Model.Equity.ToString("N2")
+                    </h2>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row">
+
+        <!-- الأصول -->
+
+        <div class="col-md-6">
+
+            <div class="card shadow">
+
+                <div class="card-header bg-primary text-white">
+
+                    الأصول
+
+                </div>
+
+                <table class="table table-bordered">
+
+                    <tr>
+                        <td>الأصول المتداولة</td>
+                        <td>@Model.CurrentAssets.ToString("N2")</td>
+                    </tr>
+
+                    <tr>
+                        <td>الأصول الثابتة</td>
+                        <td>@Model.FixedAssets.ToString("N2")</td>
+                    </tr>
+
+                    <tr class="table-primary">
+
+                        <th>إجمالي الأصول</th>
+
+                        <th>
+                            @Model.TotalAssets.ToString("N2")
+                        </th>
+
+                    </tr>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <!-- الخصوم وحقوق الملكية -->
+
+        <div class="col-md-6">
+
+            <div class="card shadow">
+
+                <div class="card-header bg-success text-white">
+
+                    الخصوم وحقوق الملكية
+
+                </div>
+
+                <table class="table table-bordered">
+
+                    <tr>
+                        <td>الخصوم المتداولة</td>
+                        <td>@Model.CurrentLiabilities.ToString("N2")</td>
+                    </tr>
+
+                    <tr>
+                        <td>الخصوم طويلة الأجل</td>
+                        <td>@Model.LongTermLiabilities.ToString("N2")</td>
+                    </tr>
+
+                    <tr>
+                        <td>حقوق الملكية</td>
+                        <td>@Model.Equity.ToString("N2")</td>
+                    </tr>
+
+                    <tr class="table-success">
+
+                        <th>
+                            إجمالي الخصوم وحقوق الملكية
+                        </th>
+
+                        <th>
+                            @Model.TotalLiabilitiesAndEquity.ToString("N2")
+                        </th>
+
+                    </tr>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="mt-4">
+
+        @if (Model.IsBalanced)
+        {
+            <div class="alert alert-success">
+
+                ✅ الميزانية متوازنة
+
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-danger">
+
+                ❌ الميزانية غير متوازنة
+
+            </div>
+        }
+
+    </div>
+
+</div>

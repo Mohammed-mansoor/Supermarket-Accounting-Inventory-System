@@ -1,0 +1,160 @@
+﻿@model Supplier
+
+@{
+    ViewData["Title"] = "إضافة مورد";
+}
+
+<style>
+    .supplier-form-page {
+        max-width: 750px;
+        margin: 35px auto;
+    }
+
+    .form-card {
+        border: 0;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px rgba(0,0,0,.08);
+    }
+
+    .form-header {
+        background: linear-gradient(135deg,#198754,#0dcaf0);
+        color: #fff;
+        padding: 25px 30px;
+    }
+
+        .form-header h3 {
+            margin: 0;
+            font-weight: 900;
+        }
+
+    .form-body {
+        padding: 30px;
+    }
+
+    .form-label {
+        font-weight: 800;
+    }
+
+    .form-control {
+        border-radius: 12px;
+        padding: 12px 14px;
+    }
+
+    .action-btn {
+        border-radius: 12px;
+        padding: 12px 25px;
+        font-weight: 800;
+    }
+</style>
+
+<div class="container-fluid">
+
+    <div class="supplier-form-page">
+
+        <div class="form-card">
+
+            <div class="form-header">
+
+                <h3>
+                    <i class="bi bi-person-plus-fill me-2"></i>
+                    إضافة مورد جديد
+                </h3>
+
+                <p class="mb-0 mt-1 opacity-75">
+                    أدخل البيانات الأساسية للمورد.
+                </p>
+
+            </div>
+
+            <div class="form-body">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger">
+                </div>
+
+                <form asp-action="Create"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+
+                        <label asp-for="Name"
+                               class="form-label">
+                            اسم المورد
+                        </label>
+
+                        <input asp-for="Name"
+                               class="form-control form-control-lg"
+                               placeholder="أدخل اسم المورد"
+                               autofocus />
+
+                        <span asp-validation-for="Name"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label asp-for="Phone"
+                               class="form-label">
+                            رقم الهاتف
+                        </label>
+
+                        <input asp-for="Phone"
+                               class="form-control"
+                               placeholder="اختياري" />
+
+                    </div>
+
+                    <div class="mb-4">
+
+                        <label asp-for="Address"
+                               class="form-label">
+                            العنوان
+                        </label>
+
+                        <textarea asp-for="Address"
+                                  rows="3"
+                                  class="form-control"
+                                  placeholder="اختياري"></textarea>
+
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+
+                        <button type="submit"
+                                class="btn btn-success action-btn">
+
+                            <i class="bi bi-check-circle-fill me-1"></i>
+                            حفظ المورد
+
+                        </button>
+
+                        <a asp-action="Index"
+                           class="btn btn-outline-secondary action-btn">
+
+                            <i class="bi bi-arrow-right me-1"></i>
+                            العودة
+
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    }

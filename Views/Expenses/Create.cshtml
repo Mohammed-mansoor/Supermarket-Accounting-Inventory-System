@@ -1,0 +1,834 @@
+﻿@model ExpenseVM
+
+@{
+    ViewData["Title"] = "إضافة مصروف";
+
+    bool cashSessionOpen =
+        ViewBag.CashSessionOpen is bool open && open;
+
+    decimal cashBalance =
+        ViewBag.CashBalance is decimal balance
+            ? balance
+            : 0m;
+}
+
+<style>
+
+    .expense-page {
+        max-width: 1100px;
+        margin: 30px auto;
+        padding: 0 15px 40px;
+    }
+
+    .expense-header {
+        background: linear-gradient(135deg, #dc3545, #7a1520);
+        color: #fff;
+        border-radius: 22px;
+        padding: 28px;
+        margin-bottom: 22px;
+        box-shadow: 0 12px 30px rgba(0,0,0,.08);
+    }
+
+        .expense-header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .expense-header p {
+            margin: 8px 0 0;
+            opacity: .88;
+        }
+
+    .expense-card {
+        background: #fff;
+        border: 1px solid #edf0f4;
+        border-radius: 20px;
+        box-shadow: 0 8px 25px rgba(0,0,0,.06);
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    .expense-card-header {
+        padding: 18px 22px;
+        border-bottom: 1px solid #edf0f4;
+        font-size: 16px;
+        font-weight: 800;
+        color: #1f2937;
+    }
+
+    .expense-card-body {
+        padding: 24px;
+    }
+
+    .form-label {
+        font-weight: 700;
+        color: #374151;
+        margin-bottom: 7px;
+    }
+
+    .form-control,
+    .form-select {
+        min-height: 46px;
+        border-radius: 11px;
+    }
+
+        .form-control:focus,
+        .form-select:focus {
+            box-shadow: 0 0 0 .2rem rgba(220,53,69,.12);
+        }
+
+    .cash-balance-box {
+        background: #f8fafc;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        padding: 15px;
+        margin-top: 10px;
+    }
+
+    .cash-balance-label {
+        color: #6b7280;
+        font-size: 12px;
+        margin-bottom: 4px;
+    }
+
+    .cash-balance-value {
+        font-size: 23px;
+        font-weight: 800;
+    }
+
+    .operation-box {
+        border-radius: 15px;
+        padding: 15px 18px;
+        background: #f8fafc;
+        border: 1px solid #e5e7eb;
+        margin-bottom: 20px;
+    }
+
+    .operation-title {
+        font-weight: 800;
+        margin-bottom: 4px;
+    }
+
+    .operation-description {
+        font-size: 12px;
+        color: #6b7280;
+    }
+
+    .info-box {
+        background: #eef6ff;
+        border: 1px solid #cfe2ff;
+        color: #084298;
+        border-radius: 14px;
+        padding: 15px 18px;
+        font-size: 13px;
+        margin-bottom: 20px;
+    }
+
+    .warning-box {
+        background: #fff8e6;
+        border: 1px solid #ffe69c;
+        color: #664d03;
+        border-radius: 14px;
+        padding: 15px 18px;
+        font-size: 13px;
+        margin-bottom: 20px;
+    }
+
+    .danger-box {
+        background: #fff0f2;
+        border: 1px solid #f1aeb5;
+        color: #842029;
+        border-radius: 14px;
+        padding: 15px 18px;
+        font-size: 13px;
+        margin-top: 15px;
+        display: none;
+    }
+
+    .required-star {
+        color: #dc3545;
+    }
+
+    .btn-main {
+        min-height: 46px;
+        border-radius: 11px;
+        padding: 0 22px;
+        font-weight: 700;
+    }
+
+    @@media(max-width: 768px) {
+
+        .expense-header h1 {
+            font-size: 23px;
+        }
+
+        .expense-card-body {
+            padding: 18px;
+        }
+    }
+
+</style>
+
+<div class="expense-page">
+
+    <!-- ==========================================================
+         رأس الصفحة
+         ========================================================== -->
+
+    <div class="expense-header">
+
+        <h1>
+            💸 إدارة المصروفات
+        </h1>
+
+        <p>
+            تسجيل المصروفات وترحيلها تلقائياً إلى الحساب المناسب والصندوق
+        </p>
+
+    </div>
+
+    <!-- ==========================================================
+         رسائل النظام
+         ========================================================== -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success shadow-sm">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger shadow-sm">
+
+            <strong>يوجد خطأ:</strong>
+
+            <ul class="mb-0 mt-2">
+
+                @foreach (var error in ViewData.ModelState.Values
+               .SelectMany(v => v.Errors))
+                {
+                    <li>
+                        @error.ErrorMessage
+                    </li>
+                }
+
+            </ul>
+
+        </div>
+    }
+
+    <!-- ==========================================================
+         النموذج الرئيسي
+         ========================================================== -->
+
+    <form asp-action="Create"
+          asp-controller="Expenses"
+          method="post"
+          id="expenseForm">
+
+        @Html.AntiForgeryToken()
+
+        <!-- ======================================================
+             معلومات الصندوق
+             ====================================================== -->
+
+        <div class="expense-card">
+
+            <div class="expense-card-header">
+                💰 حالة الصندوق
+            </div>
+
+            <div class="expense-card-body">
+
+                @if (cashSessionOpen)
+                {
+                    <div class="info-box">
+
+                        ✅ توجد جلسة صندوق مفتوحة للمستخدم الحالي،
+                        والمصروف سيُخصم من هذه الجلسة تلقائياً.
+
+                    </div>
+
+                    <div class="cash-balance-box">
+
+                        <div class="cash-balance-label">
+                            رصيد الصندوق الحالي
+                        </div>
+
+                        <div id="cashBalance"
+                         class="cash-balance-value @(cashBalance > 0 ? "text-success" : "text-danger")">
+
+                            @cashBalance.ToString("N2")
+
+                        </div>
+
+                    </div>
+                }
+                else
+                {
+                    <div class="warning-box">
+
+                        ⚠️ لا توجد جلسة صندوق مفتوحة لهذا المستخدم.
+                        يجب فتح جلسة صندوق قبل تسجيل أي مصروف نقدي.
+
+                    </div>
+                }
+
+            </div>
+
+        </div>
+
+        <!-- ======================================================
+             نوع المصروف
+             ====================================================== -->
+
+        <div class="expense-card">
+
+            <div class="expense-card-header">
+                ⚙️ بيانات المصروف
+            </div>
+
+            <div class="expense-card-body">
+
+                <div class="operation-box">
+
+                    <div id="operationTitle"
+                         class="operation-title">
+
+                        اختر نوع المصروف
+
+                    </div>
+
+                    <div id="operationDescription"
+                         class="operation-description">
+
+                        سيتم تحديد الحساب المحاسبي تلقائياً حسب نوع المصروف.
+
+                    </div>
+
+                </div>
+
+                <div class="row g-4">
+
+                    <!-- نوع المصروف -->
+
+                    <div class="col-md-6">
+
+                        <label asp-for="ExpenseType"
+                               class="form-label">
+
+                            نوع المصروف
+                            <span class="required-star">*</span>
+
+                        </label>
+
+                        <select asp-for="ExpenseType"
+                                id="expenseType"
+                                class="form-select">
+
+                            <option value="">
+                                اختر نوع المصروف
+                            </option>
+
+                            <option value="Rent">
+                                🏠 إيجار
+                            </option>
+
+                            <option value="Salary">
+                                👨‍💼 رواتب وأجور
+                            </option>
+
+                            <option value="Electricity">
+                                ⚡ كهرباء ومياه
+                            </option>
+
+                            <option value="Marketing">
+                                📢 إعلانات وتسويق
+                            </option>
+
+                            <option value="Maintenance">
+                                🔧 صيانة
+                            </option>
+
+                            <option value="Other">
+                                📦 مصروفات أخرى
+                            </option>
+
+                        </select>
+
+                        <span asp-validation-for="ExpenseType"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <!-- المبلغ -->
+
+                    <div class="col-md-6">
+
+                        <label asp-for="Amount"
+                               class="form-label">
+
+                            المبلغ
+                            <span class="required-star">*</span>
+
+                        </label>
+
+                        <input asp-for="Amount"
+                               id="amount"
+                               class="form-control"
+                               type="number"
+                               min="0.01"
+                               step="0.01"
+                               placeholder="أدخل مبلغ المصروف" />
+
+                        <span asp-validation-for="Amount"
+                              class="text-danger">
+                        </span>
+
+                        <div id="insufficientBalance"
+                             class="danger-box">
+
+                            ⚠️ مبلغ المصروف أكبر من رصيد الصندوق الحالي.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ======================================================
+             الوصف
+             ====================================================== -->
+
+        <div class="expense-card">
+
+            <div class="expense-card-header">
+                📝 وصف المصروف
+            </div>
+
+            <div class="expense-card-body">
+
+                <label asp-for="Description"
+                       class="form-label">
+
+                    الوصف
+                </label>
+
+                <textarea asp-for="Description"
+                          id="description"
+                          class="form-control"
+                          rows="4"
+                          placeholder="مثال: إيجار المحل لشهر سبتمبر..."></textarea>
+
+                <span asp-validation-for="Description"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+        </div>
+
+        <!-- ======================================================
+             معاينة القيد
+             ====================================================== -->
+
+        <div class="expense-card">
+
+            <div class="expense-card-header">
+                📒 معاينة الترحيل المحاسبي
+            </div>
+
+            <div class="expense-card-body">
+
+                <div id="journalPreview"
+                     class="info-box">
+
+                    اختر نوع المصروف وأدخل المبلغ لعرض القيد المتوقع.
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ======================================================
+             الأزرار
+             ====================================================== -->
+
+        <div class="d-flex gap-2 justify-content-end">
+
+            <a asp-action="Index"
+               class="btn btn-secondary btn-main">
+
+                ↩️ إلغاء
+
+            </a>
+
+            <button type="submit"
+                    id="saveButton"
+                    class="btn btn-danger btn-main"
+                    @(cashSessionOpen ? "" : "disabled")>
+
+                ✅ حفظ المصروف
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // ======================================================
+            // عناصر الصفحة
+            // ======================================================
+
+            const expenseType =
+                document.getElementById("expenseType");
+
+            const amountInput =
+                document.getElementById("amount");
+
+            const saveButton =
+                document.getElementById("saveButton");
+
+            const insufficientBalance =
+                document.getElementById("insufficientBalance");
+
+            const operationTitle =
+                document.getElementById("operationTitle");
+
+            const operationDescription =
+                document.getElementById("operationDescription");
+
+            const journalPreview =
+                document.getElementById("journalPreview");
+
+            // ======================================================
+            // بيانات الصندوق المرسلة من السيرفر
+            // لا يوجد AJAX
+            // ======================================================
+
+            const cashSessionOpen =
+        @cashSessionOpen.ToString().ToLower();
+
+            const cashBalance =
+        @cashBalance.ToString(
+                System.Globalization.CultureInfo.InvariantCulture
+            );
+
+            // ======================================================
+            // بيانات الحسابات
+            // ======================================================
+
+            const expenseAccounts = {
+
+                Rent: {
+                    code: "7110",
+                    name: "إيجار"
+                },
+
+                Salary: {
+                    code: "7120",
+                    name: "رواتب وأجور"
+                },
+
+                Electricity: {
+                    code: "7130",
+                    name: "كهرباء ومياه"
+                },
+
+                Marketing: {
+                    code: "7140",
+                    name: "إعلانات وتسويق"
+                },
+
+                Maintenance: {
+                    code: "7150",
+                    name: "مصروف صيانة"
+                },
+
+                Other: {
+                    code: "7200",
+                    name: "مصروفات أخرى"
+                }
+
+            };
+
+            // ======================================================
+            // التحقق من المبلغ
+            // ======================================================
+
+            function validateAmount() {
+
+                const amount =
+                    Number(amountInput.value || 0);
+
+                const insufficient =
+                    cashSessionOpen &&
+                    amount > cashBalance &&
+                    amount > 0;
+
+                insufficientBalance.style.display =
+                    insufficient
+                        ? "block"
+                        : "none";
+
+                if (!cashSessionOpen) {
+
+                    saveButton.disabled = true;
+
+                    return false;
+
+                }
+
+                if (insufficient) {
+
+                    saveButton.disabled = true;
+
+                    return false;
+
+                }
+
+                saveButton.disabled = false;
+
+                return true;
+
+            }
+
+            // ======================================================
+            // تحديث واجهة نوع المصروف
+            // ======================================================
+
+            function updateExpenseUI() {
+
+                const type =
+                    expenseType.value;
+
+                const account =
+                    expenseAccounts[type];
+
+                if (!account) {
+
+                    operationTitle.textContent =
+                        "اختر نوع المصروف";
+
+                    operationDescription.textContent =
+                        "سيتم تحديد الحساب المحاسبي تلقائياً حسب نوع المصروف.";
+
+                    journalPreview.innerHTML =
+                        "اختر نوع المصروف وأدخل المبلغ لعرض القيد المتوقع.";
+
+                    return;
+
+                }
+
+                operationTitle.textContent =
+                    `${account.name} - الحساب ${account.code}`;
+
+                operationDescription.textContent =
+                    `سيتم تسجيل المصروف على الحساب ${account.code} - ${account.name}، والدفع من 1110 - الصندوق.`;
+
+                updatePreview();
+
+            }
+
+            // ======================================================
+            // معاينة القيد
+            // ======================================================
+
+            function updatePreview() {
+
+                const type =
+                    expenseType.value;
+
+                const amount =
+                    Number(amountInput.value || 0);
+
+                const account =
+                    expenseAccounts[type];
+
+                if (!account ||
+                    amount <= 0) {
+
+                    journalPreview.innerHTML =
+                        "اختر نوع المصروف وأدخل المبلغ لعرض القيد المتوقع.";
+
+                    return;
+
+                }
+
+                const formattedAmount =
+                    amount.toLocaleString(
+                        "ar-SA",
+                        {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        });
+
+                journalPreview.innerHTML = `
+                    <strong>القيد المتوقع:</strong>
+                    <br><br>
+
+                    من حـ/
+                    ${account.code} - ${account.name}
+
+                    <strong>
+                        ${formattedAmount}
+                    </strong>
+
+                    <br>
+
+                    إلى حـ/
+                    1110 - الصندوق
+
+                    <strong>
+                        ${formattedAmount}
+                    </strong>
+                `;
+
+            }
+
+            // ======================================================
+            // تغيير نوع المصروف
+            // ======================================================
+
+            expenseType.addEventListener(
+                "change",
+                function () {
+
+                    updateExpenseUI();
+
+                    validateAmount();
+
+                });
+
+            // ======================================================
+            // تغيير المبلغ
+            // ======================================================
+
+            amountInput.addEventListener(
+                "input",
+                function () {
+
+                    validateAmount();
+
+                    updatePreview();
+
+                });
+
+            // ======================================================
+            // منع الإرسال إذا كانت البيانات غير صحيحة
+            // ======================================================
+
+            document.getElementById("expenseForm")
+                .addEventListener(
+                    "submit",
+                    function (event) {
+
+                        // ------------------------------------------
+                        // لا توجد جلسة صندوق
+                        // ------------------------------------------
+
+                        if (!cashSessionOpen) {
+
+                            event.preventDefault();
+
+                            alert(
+                                "⚠️ لا توجد جلسة صندوق مفتوحة."
+                            );
+
+                            return;
+
+                        }
+
+                        // ------------------------------------------
+                        // نوع المصروف
+                        // ------------------------------------------
+
+                        if (!expenseType.value) {
+
+                            event.preventDefault();
+
+                            alert(
+                                "⚠️ اختر نوع المصروف."
+                            );
+
+                            expenseType.focus();
+
+                            return;
+
+                        }
+
+                        // ------------------------------------------
+                        // المبلغ
+                        // ------------------------------------------
+
+                        const amount =
+                            Number(amountInput.value || 0);
+
+                        if (amount <= 0) {
+
+                            event.preventDefault();
+
+                            alert(
+                                "⚠️ يجب أن يكون المبلغ أكبر من صفر."
+                            );
+
+                            amountInput.focus();
+
+                            return;
+
+                        }
+
+                        // ------------------------------------------
+                        // الرصيد
+                        // ------------------------------------------
+
+                        if (amount > cashBalance) {
+
+                            event.preventDefault();
+
+                            alert(
+                                "⚠️ رصيد الصندوق غير كافٍ لتنفيذ المصروف."
+                            );
+
+                            return;
+
+                        }
+
+                        // ------------------------------------------
+                        // منع الضغط المكرر
+                        // ------------------------------------------
+
+                        saveButton.disabled = true;
+
+                    });
+
+            // ======================================================
+            // الحالة الأولية
+            // ======================================================
+
+            updateExpenseUI();
+
+            validateAmount();
+
+        });
+
+    </script>
+}

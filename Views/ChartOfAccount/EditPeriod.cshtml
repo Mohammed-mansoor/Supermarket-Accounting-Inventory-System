@@ -1,0 +1,242 @@
+﻿@model PeriodAccountViewModel
+
+@{
+    ViewData["Title"] = "إعداد حسابات الفترة";
+}
+
+<style>
+    .period-form-page {
+        max-width: 1000px;
+        margin: 30px auto;
+    }
+
+    .main-card {
+        border: 0;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px rgba(0,0,0,.08);
+    }
+
+    .header {
+        background: linear-gradient(135deg,#212529,#495057);
+        color: #fff;
+        padding: 25px 30px;
+    }
+
+        .header h3 {
+            margin: 0;
+            font-weight: 900;
+        }
+
+    .body {
+        padding: 28px;
+    }
+
+    .account-list {
+        max-height: 450px;
+        overflow-y: auto;
+        border: 1px solid #e9ecef;
+        border-radius: 17px;
+        padding: 12px;
+        background: #f8f9fa;
+    }
+
+    .account-item {
+        background: #fff;
+        border: 1px solid #e9ecef;
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 8px;
+    }
+
+    .action-btn {
+        border-radius: 12px;
+        padding: 12px 24px;
+        font-weight: 800;
+    }
+</style>
+
+<div class="container-fluid">
+
+    <div class="period-form-page">
+
+        <div class="main-card">
+
+            <div class="header">
+
+                <h3>
+                    <i class="bi bi-calendar2-check-fill me-2"></i>
+                    إعداد حسابات الفترة
+                </h3>
+
+                <p class="mb-0 mt-1 opacity-75">
+                    تحديد الحسابات المستخدمة عند إقفال الفترة.
+                </p>
+
+            </div>
+
+            <div class="body">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger rounded-4">
+                </div>
+
+                <div class="row g-3 mb-4">
+
+                    <div class="col-md-4">
+
+                        <div class="account-item">
+
+                            <div class="text-muted small">
+                                رقم الفترة
+                            </div>
+
+                            <div class="fw-bold">
+                                #@Model.PeriodID
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <div class="account-item">
+
+                            <div class="text-muted small">
+                                البداية
+                            </div>
+
+                            <div class="fw-bold">
+                                @Model.StartDate.ToString("yyyy/MM/dd")
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <div class="account-item">
+
+                            <div class="text-muted small">
+                                النهاية
+                            </div>
+
+                            <div class="fw-bold">
+                                @Model.EndDate.ToString("yyyy/MM/dd")
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <form asp-action="EditPeriod"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           asp-for="PeriodID" />
+
+                    <input type="hidden"
+                           asp-for="StartDate" />
+
+                    <input type="hidden"
+                           asp-for="EndDate" />
+
+                    <div class="mb-3">
+
+                        <label class="form-label fw-bold">
+                            الحسابات
+                        </label>
+
+                        <div class="text-muted small mb-2">
+                            اختر الحسابات التي تريد ربطها بإعدادات إقفال هذه الفترة.
+                        </div>
+
+                        <div class="account-list">
+
+                            @foreach (var account in Model.Accounts.OrderBy(x => x.Code))
+                            {
+                                var isSelected =
+                                Model.SelectedAccountIDs != null &&
+                                Model.SelectedAccountIDs.Contains(
+                                account.AccountID);
+
+                                <div class="account-item">
+
+                                    <div class="form-check">
+
+                                        <input class="form-check-input"
+                                           type="checkbox"
+                                           name="SelectedAccountIDs"
+                                           value="@account.AccountID"
+                                           checked="@isSelected"
+                                           id="account_@account.AccountID" />
+
+                                        <label class="form-check-label"
+                                           for="account_@account.AccountID">
+
+                                            <strong>
+                                                @account.Code
+                                            </strong>
+
+                                            -
+                                            @account.Name
+
+                                            <span class="text-muted">
+                                                (@account.Type)
+                                            </span>
+
+                                        </label>
+
+                                    </div>
+
+                                </div>
+                            }
+
+                        </div>
+
+                    </div>
+
+                    <div class="alert alert-info rounded-4">
+
+                        <i class="bi bi-info-circle-fill me-1"></i>
+
+                        هذه الصفحة تحدد الحسابات المرتبطة بإعدادات الفترة،
+                        ولا تنشئ قيوداً بحد ذاتها.
+
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+
+                        <button type="submit"
+                                class="btn btn-dark action-btn">
+
+                            <i class="bi bi-save-fill me-1"></i>
+                            حفظ الإعدادات
+
+                        </button>
+
+                        <a asp-action="IndexPeriod"
+                           class="btn btn-outline-secondary action-btn">
+
+                            <i class="bi bi-arrow-right me-1"></i>
+                            العودة
+
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

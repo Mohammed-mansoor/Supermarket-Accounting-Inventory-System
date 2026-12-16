@@ -1,0 +1,84 @@
+﻿@model Category
+
+@{
+    ViewData["Title"] = "إضافة تصنيف";
+}
+
+<div class="container py-4">
+
+    <div class="card border-0 shadow-sm rounded-4">
+
+        <div class="card-header bg-primary text-white p-4">
+
+            <h4 class="fw-bold mb-1">
+                🏷️ إضافة تصنيف جديد
+            </h4>
+
+            <small>
+                أضف اسماً واضحاً للتصنيف
+            </small>
+
+        </div>
+
+        <div class="card-body p-4">
+
+            <form asp-action="Create"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="All"
+                     class="alert alert-danger"></div>
+
+                <div class="mb-4">
+
+                    <label asp-for="Name"
+                           class="form-label fw-bold">
+
+                        اسم التصنيف
+
+                    </label>
+
+                    <input asp-for="Name"
+                           class="form-control"
+                           autofocus
+                           maxlength="200"
+                           placeholder="مثال: مشروبات، مواد غذائية..." />
+
+                    <span asp-validation-for="Name"
+                          class="text-danger"></span>
+
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+
+                    <a asp-action="Index"
+                       class="btn btn-secondary">
+
+                        ↩️ إلغاء
+
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        ✅ حفظ التصنيف
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    }

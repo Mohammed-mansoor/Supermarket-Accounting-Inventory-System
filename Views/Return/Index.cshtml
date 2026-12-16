@@ -1,0 +1,257 @@
+﻿@model IEnumerable<Return>
+
+@{
+    ViewData["Title"] = "المرتجعات";
+
+    var returnsList =
+        Model?.ToList()
+        ?? new List<Return>();
+
+    var totalCount =
+        ViewBag.TotalCount as int? ?? returnsList.Count;
+
+    var salesReturns =
+        ViewBag.SalesReturns as int?
+        ?? returnsList.Count(x => x.Type == "Sale");
+
+    var purchaseReturns =
+        ViewBag.PurchaseReturns as int?
+        ?? returnsList.Count(x => x.Type == "Purchase");
+
+    var totalAmount =
+        ViewBag.TotalAmount as decimal?
+        ?? returnsList.Sum(x => x.Amount);
+}
+
+<div class="container-fluid py-4 returns-index">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+        <div>
+
+            <div class="text-muted small mb-1">
+                المبيعات والمشتريات / المرتجعات
+            </div>
+
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-arrow-counterclockwise me-2"></i>
+                سجل المرتجعات
+            </h2>
+
+            <div class="text-muted">
+                جميع المرتجعات المسجلة في النظام.
+            </div>
+
+        </div>
+
+        <a asp-action="Create"
+           class="btn btn-primary px-4">
+
+            <i class="bi bi-plus-lg me-1"></i>
+            إنشاء مرتجع
+
+        </a>
+
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="return-stat">
+                <span>إجمالي المرتجعات</span>
+                <strong>@totalCount</strong>
+            </div>
+
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="return-stat">
+                <span>مرتجع مبيعات</span>
+                <strong>@salesReturns</strong>
+            </div>
+
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="return-stat">
+                <span>مرتجع مشتريات</span>
+                <strong>@purchaseReturns</strong>
+            </div>
+
+        </div>
+
+        <div class="col-lg-3 col-md-6">
+
+            <div class="return-stat">
+                <span>إجمالي القيمة</span>
+                <strong>
+                    @totalAmount.ToString("N2")
+                </strong>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card border-0 shadow-sm return-table-card">
+
+        <div class="table-responsive">
+
+            <table class="table align-middle mb-0 return-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>#</th>
+                        <th>التاريخ</th>
+                        <th>النوع</th>
+                        <th>رقم الفاتورة</th>
+                        <th>السبب</th>
+                        <th class="text-end">القيمة</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @if (!returnsList.Any())
+                    {
+                        <tr>
+                            <td colspan="6"
+                            class="text-center text-muted py-5">
+                                لا توجد مرتجعات حتى الآن.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var item in returnsList)
+                        {
+                            <tr>
+
+                                <td>
+                                    <span class="return-number">
+                                        @item.ReturnID
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @item.Date.ToString("yyyy/MM/dd HH:mm")
+                                </td>
+
+                                <td>
+
+                                    @if (item.Type == "Sale")
+                                    {
+                                        <span class="type-chip sale">
+                                            مرتجع مبيعات
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="type-chip purchase">
+                                            مرتجع مشتريات
+                                        </span>
+                                    }
+
+                                </td>
+
+                                <td>
+                                    #@item.RefID
+                                </td>
+
+                                <td>
+                                    @item.Reason
+                                </td>
+
+                                <td class="text-end font-monospace fw-bold">
+                                    @item.Amount.ToString("N2")
+                                </td>
+
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+
+    .returns-index {
+        direction: rtl;
+    }
+
+    .return-stat {
+        padding: 18px;
+        border: 1px solid #edf0f3;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: 0 .125rem .5rem rgba(0,0,0,.04);
+    }
+
+        .return-stat span {
+            display: block;
+            font-size: .78rem;
+            color: #6c757d;
+        }
+
+        .return-stat strong {
+            display: block;
+            margin-top: 7px;
+            font-size: 1.35rem;
+            font-family: Consolas, monospace;
+            direction: ltr;
+        }
+
+    .return-table-card {
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    .return-table thead th {
+        background: #f8fafc;
+        color: #6c757d;
+        font-size: .74rem;
+    }
+
+    .return-table td,
+    .return-table th {
+        padding: 14px;
+    }
+
+    .return-number {
+        font-family: Consolas, monospace;
+        font-weight: 800;
+    }
+
+    .type-chip {
+        display: inline-flex;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: .68rem;
+        font-weight: 800;
+    }
+
+        .type-chip.sale {
+            background: #fff0f2;
+            color: #b02a37;
+        }
+
+        .type-chip.purchase {
+            background: #eef7ff;
+            color: #0a58ca;
+        }
+
+</style>

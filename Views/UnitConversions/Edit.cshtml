@@ -1,0 +1,147 @@
+﻿@model UnitConversion
+
+@{
+    ViewData["Title"] = "تعديل تحويل الوحدة";
+}
+
+<div class="container py-4">
+
+    <div class="card border-0 shadow-sm rounded-4">
+
+        <div class="card-header bg-primary text-white p-4">
+
+            <h4 class="fw-bold mb-1">
+                ✏️ تعديل تحويل الوحدة
+            </h4>
+
+        </div>
+
+        <div class="card-body p-4">
+
+            <form asp-action="Edit"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input asp-for="ConversionID"
+                       type="hidden" />
+
+                <div asp-validation-summary="All"
+                     class="alert alert-danger"></div>
+
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+
+                        <label asp-for="ProductID"
+                               class="form-label fw-bold">
+                            المنتج
+                        </label>
+
+                        <select asp-for="ProductID"
+                                asp-items="ViewBag.Products"
+                                class="form-select">
+
+                            <option value="">
+                                اختر المنتج
+                            </option>
+
+                        </select>
+
+                        <span asp-validation-for="ProductID"
+                              class="text-danger"></span>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label asp-for="Factor"
+                               class="form-label fw-bold">
+                            معامل التحويل
+                        </label>
+
+                        <input asp-for="Factor"
+                               type="number"
+                               step="0.0001"
+                               min="0.0001"
+                               class="form-control" />
+
+                        <span asp-validation-for="Factor"
+                              class="text-danger"></span>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label asp-for="FromUnitID"
+                               class="form-label fw-bold">
+                            من الوحدة
+                        </label>
+
+                        <select asp-for="FromUnitID"
+                                asp-items="ViewBag.UnitsFrom"
+                                class="form-select">
+
+                            <option value="">
+                                اختر وحدة المصدر
+                            </option>
+
+                        </select>
+
+                        <span asp-validation-for="FromUnitID"
+                              class="text-danger"></span>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label asp-for="ToUnitID"
+                               class="form-label fw-bold">
+                            إلى الوحدة
+                        </label>
+
+                        <select asp-for="ToUnitID"
+                                asp-items="ViewBag.UnitsTo"
+                                class="form-select">
+
+                            <option value="">
+                                اختر وحدة الهدف
+                            </option>
+
+                        </select>
+
+                        <span asp-validation-for="ToUnitID"
+                              class="text-danger"></span>
+
+                    </div>
+
+                </div>
+
+                <hr class="my-4" />
+
+                <div class="d-flex justify-content-end gap-2">
+
+                    <a asp-action="Index"
+                       class="btn btn-secondary">
+                        إلغاء
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        ✅ حفظ التعديل
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

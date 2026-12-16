@@ -1,0 +1,959 @@
+﻿@model Suppermaket.Models.ViewModel.AccountDetailsDashboardViewModel
+
+@{
+    ViewData["Title"] = "تفاصيل الحساب";
+    var account = Model.Account;
+}
+
+<div class="container-fluid py-4">
+
+    <!-- =========================== -->
+    <!-- Header -->
+    <!-- =========================== -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+        <div>
+
+            <div class="text-muted small mb-1">
+
+                الدليل المحاسبي
+                <span class="mx-1">/</span>
+                @account.Code
+
+            </div>
+
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+
+                <h2 class="fw-bold mb-0">
+                    @account.Name
+                </h2>
+
+                <span class="badge text-bg-light">
+                    @account.Code
+                </span>
+
+                @if (Model.IsSystem)
+                {
+                    <span class="badge text-bg-dark">
+                        <i class="bi bi-lock-fill me-1"></i>
+                        حساب نظام
+                    </span>
+                }
+
+                @if (account.AllowPosting)
+                {
+                    <span class="badge text-bg-success">
+                        قابل للترحيل
+                    </span>
+                }
+                else
+                {
+                    <span class="badge text-bg-secondary">
+                        حساب تجميعي
+                    </span>
+                }
+
+            </div>
+
+            <div class="text-muted mt-1">
+
+                @Model.TypeName
+
+                @if (account.Parent != null)
+                {
+                    <span class="mx-1">•</span>
+                    @account.Parent.Code
+                    <span> - </span>
+                    @account.Parent.Name
+                }
+
+            </div>
+
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+
+                <i class="bi bi-arrow-right me-1"></i>
+                الدليل
+
+            </a>
+
+            @if (!Model.IsSystem)
+            {
+                <a asp-action="Edit"
+               asp-route-id="@account.AccountID"
+               class="btn btn-primary">
+
+                    <i class="bi bi-pencil-square me-1"></i>
+                    تعديل
+
+                </a>
+            }
+
+            <a asp-action="Create"
+               asp-route-parentId="@account.AccountID"
+               class="btn btn-outline-primary">
+
+                <i class="bi bi-plus-lg me-1"></i>
+                حساب فرعي
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- =========================== -->
+    <!-- Summary -->
+    <!-- =========================== -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body">
+
+                    <div class="text-muted small">
+                        الرصيد الحالي
+                    </div>
+
+                    <div class="fs-3 fw-bold mt-2">
+                        @Model.Balance.ToString("N2")
+                    </div>
+
+                    <div class="small text-muted">
+                        @Model.BalanceNatureName
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body">
+
+                    <div class="text-muted small">
+                        إجمالي المدين
+                    </div>
+
+                    <div class="fs-3 fw-bold mt-2">
+                        @Model.TotalDebit.ToString("N2")
+                    </div>
+
+                    <div class="small text-muted">
+                        جميع القيود
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body">
+
+                    <div class="text-muted small">
+                        إجمالي الدائن
+                    </div>
+
+                    <div class="fs-3 fw-bold mt-2">
+                        @Model.TotalCredit.ToString("N2")
+                    </div>
+
+                    <div class="small text-muted">
+                        جميع القيود
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="card border-0 shadow-sm h-100">
+
+                <div class="card-body">
+
+                    <div class="text-muted small">
+                        القيود
+                    </div>
+
+                    <div class="fs-3 fw-bold mt-2">
+                        @Model.JournalCount
+                    </div>
+
+                    <div class="small text-muted">
+                        قيود مرتبطة بالحساب
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- =========================== -->
+    <!-- Tabs -->
+    <!-- =========================== -->
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white border-0 pt-3">
+
+            <ul class="nav nav-tabs border-0"
+                id="accountTabs"
+                role="tablist">
+
+                <li class="nav-item">
+                    <button class="nav-link active"
+                            data-bs-toggle="tab"
+                            data-bs-target="#overviewPane"
+                            type="button">
+                        <i class="bi bi-grid-1x2 me-1"></i>
+                        نظرة عامة
+                    </button>
+                </li>
+
+                <li class="nav-item">
+                    <button class="nav-link"
+                            data-bs-toggle="tab"
+                            data-bs-target="#ledgerPane"
+                            type="button">
+                        <i class="bi bi-card-list me-1"></i>
+                        كشف الحساب
+                    </button>
+                </li>
+
+                <li class="nav-item">
+                    <button class="nav-link"
+                            data-bs-toggle="tab"
+                            data-bs-target="#journalPane"
+                            type="button">
+                        <i class="bi bi-journal-text me-1"></i>
+                        القيود اليومية
+                    </button>
+                </li>
+
+                <li class="nav-item">
+                    <button class="nav-link"
+                            data-bs-toggle="tab"
+                            data-bs-target="#counterpartPane"
+                            type="button">
+                        <i class="bi bi-arrow-left-right me-1"></i>
+                        الحسابات المقابلة
+                    </button>
+                </li>
+
+                <li class="nav-item">
+                    <button class="nav-link"
+                            data-bs-toggle="tab"
+                            data-bs-target="#rulesPane"
+                            type="button">
+                        <i class="bi bi-diagram-3 me-1"></i>
+                        قواعد الترحيل
+                    </button>
+                </li>
+
+            </ul>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="tab-content">
+
+                <!-- ======================= -->
+                <!-- Overview -->
+                <!-- ======================= -->
+                <div class="tab-pane fade show active"
+                     id="overviewPane">
+
+                    <div class="row g-4">
+
+                        <div class="col-lg-6">
+
+                            <div class="border rounded-4 p-4 h-100">
+
+                                <h5 class="fw-bold mb-4">
+                                    معلومات الحساب
+                                </h5>
+
+                                <div class="account-info-row">
+                                    <span>رقم الحساب</span>
+                                    <strong>@account.Code</strong>
+                                </div>
+
+                                <div class="account-info-row">
+                                    <span>اسم الحساب</span>
+                                    <strong>@account.Name</strong>
+                                </div>
+
+                                <div class="account-info-row">
+                                    <span>نوع الحساب</span>
+                                    <strong>@Model.TypeName</strong>
+                                </div>
+
+                                <div class="account-info-row">
+                                    <span>الحساب الأب</span>
+
+                                    <strong>
+                                        @if (account.Parent != null)
+                                        {
+                                            <span>
+                                                @account.Parent.Code -
+                                                @account.Parent.Name
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span>حساب رئيسي</span>
+                                        }
+                                    </strong>
+
+                                </div>
+
+                                <div class="account-info-row">
+                                    <span>الترحيل المباشر</span>
+
+                                    <strong>
+                                        @(account.AllowPosting
+                                            ? "مسموح"
+                                            : "غير مسموح")
+                                    </strong>
+
+                                </div>
+
+                                <div class="account-info-row">
+                                    <span>الحالة</span>
+
+                                    <strong>
+                                        @(account.IsActive
+                                            ? "نشط"
+                                            : "معطل")
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-lg-6">
+
+                            <div class="border rounded-4 p-4 h-100">
+
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+
+                                    <h5 class="fw-bold mb-0">
+                                        الحسابات الفرعية
+                                    </h5>
+
+                                    <span class="badge text-bg-light">
+                                        @Model.Children.Count
+                                    </span>
+
+                                </div>
+
+                                @if (!Model.Children.Any())
+                                {
+                                    <div class="text-center text-muted py-5">
+
+                                        <i class="bi bi-diagram-2 fs-1 d-block mb-3"></i>
+
+                                        <div>
+                                            لا توجد حسابات فرعية
+                                        </div>
+
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="list-group">
+
+                                        @foreach (var child in Model.Children)
+                                        {
+                                            <a asp-action="Details"
+                                       asp-route-id="@child.AccountID"
+                                       class="list-group-item list-group-item-action border rounded-3 mb-2">
+
+                                                <div class="d-flex justify-content-between align-items-center">
+
+                                                    <div>
+
+                                                        <div class="fw-semibold">
+                                                            @child.Code
+                                                            -
+                                                            @child.Name
+                                                        </div>
+
+                                                        <div class="small text-muted">
+                                                            @Suppermaket.Models.Accounting.AccountTypeCatalog.GetArabicName(child.Type)
+                                                        </div>
+
+                                                    </div>
+
+                                                    <i class="bi bi-chevron-left"></i>
+
+                                                </div>
+
+                                            </a>
+                                        }
+
+                                    </div>
+                                }
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- ======================= -->
+                <!-- Ledger -->
+                <!-- ======================= -->
+                <div class="tab-pane fade"
+                     id="ledgerPane">
+
+                    <form asp-action="Details"
+                          method="get"
+                          class="border rounded-4 p-3 mb-4">
+
+                        <input type="hidden"
+                               name="id"
+                               value="@account.AccountID" />
+
+                        <div class="row g-3 align-items-end">
+
+                            <div class="col-md-4">
+
+                                <label class="form-label fw-semibold">
+                                    من تاريخ
+                                </label>
+
+                                <input type="date"
+                                       name="fromDate"
+                                       value="@(Model.FromDate?.ToString("yyyy-MM-dd"))"
+                                       class="form-control" />
+
+                            </div>
+
+                            <div class="col-md-4">
+
+                                <label class="form-label fw-semibold">
+                                    إلى تاريخ
+                                </label>
+
+                                <input type="date"
+                                       name="toDate"
+                                       value="@(Model.ToDate?.ToString("yyyy-MM-dd"))"
+                                       class="form-control" />
+
+                            </div>
+
+                            <div class="col-md-2">
+
+                                <button type="submit"
+                                        class="btn btn-dark w-100">
+
+                                    <i class="bi bi-search me-1"></i>
+                                    عرض
+
+                                </button>
+
+                            </div>
+
+                            <div class="col-md-2">
+
+                                <a asp-action="Details"
+                                   asp-route-id="@account.AccountID"
+                                   class="btn btn-outline-secondary w-100">
+
+                                    إعادة
+
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                    <div class="row g-3 mb-4">
+
+                        <div class="col-lg-3 col-md-6">
+                            <div class="ledger-stat">
+                                <span>الرصيد الافتتاحي</span>
+                                <strong>
+                                    @Model.OpeningBalance.ToString("N2")
+                                </strong>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-3 col-md-6">
+                            <div class="ledger-stat">
+                                <span>مدين الفترة</span>
+                                <strong>
+                                    @Model.PeriodDebit.ToString("N2")
+                                </strong>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-3 col-md-6">
+                            <div class="ledger-stat">
+                                <span>دائن الفترة</span>
+                                <strong>
+                                    @Model.PeriodCredit.ToString("N2")
+                                </strong>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-3 col-md-6">
+                            <div class="ledger-stat">
+                                <span>عدد القيود</span>
+                                <strong>
+                                    @Model.PeriodJournalCount
+                                </strong>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="table-responsive">
+
+                        <table class="table table-hover align-middle mb-0">
+
+                            <thead class="table-light">
+
+                                <tr>
+                                    <th>التاريخ</th>
+                                    <th>المرجع</th>
+                                    <th>البيان</th>
+                                    <th class="text-end">مدين</th>
+                                    <th class="text-end">دائن</th>
+                                    <th class="text-end">الرصيد الجاري</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                @if (!Model.LedgerLines.Any())
+                                {
+                                    <tr>
+                                        <td colspan="6"
+                                        class="text-center text-muted py-5">
+                                            لا توجد قيود ضمن الفترة المحددة.
+                                        </td>
+                                    </tr>
+                                }
+                                else
+                                {
+                                    @foreach (var line in Model.LedgerLines)
+                                    {
+                                        <tr>
+
+                                            <td>
+                                                @line.Date.ToString("yyyy/MM/dd HH:mm:ss")
+                                            </td>
+
+                                            <td>
+                                                <span class="badge text-bg-light">
+                                                    @line.RefNo
+                                                </span>
+                                            </td>
+
+                                            <td>
+                                                <div class="fw-semibold">
+                                                    @line.Description
+                                                </div>
+                                            </td>
+
+                                            <td class="text-end font-monospace">
+                                                @line.Debit.ToString("N2")
+                                            </td>
+
+                                            <td class="text-end font-monospace">
+                                                @line.Credit.ToString("N2")
+                                            </td>
+
+                                            <td class="text-end font-monospace fw-bold">
+                                                @line.RunningBalance.ToString("N2")
+                                            </td>
+
+                                        </tr>
+                                    }
+                                }
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+                <!-- ======================= -->
+                <!-- Journal -->
+                <!-- ======================= -->
+                <div class="tab-pane fade"
+                     id="journalPane">
+
+                    <div class="table-responsive">
+
+                        <table class="table table-hover align-middle">
+
+                            <thead class="table-light">
+
+                                <tr>
+                                    <th>التاريخ</th>
+                                    <th>المرجع</th>
+                                    <th>البيان</th>
+                                    <th>الحسابات المقابلة</th>
+                                    <th class="text-end">مدين</th>
+                                    <th class="text-end">دائن</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                @if (!Model.LedgerLines.Any())
+                                {
+                                    <tr>
+                                        <td colspan="6"
+                                        class="text-center text-muted py-5">
+                                            لا توجد قيود.
+                                        </td>
+                                    </tr>
+                                }
+                                else
+                                {
+                                    @foreach (var line in Model.LedgerLines)
+                                    {
+                                        <tr>
+
+                                            <td>
+                                                @line.Date.ToString("yyyy/MM/dd")
+                                            </td>
+
+                                            <td>
+                                                <span class="badge text-bg-light">
+                                                    @line.RefNo
+                                                </span>
+                                            </td>
+
+                                            <td>
+                                                @line.Description
+                                            </td>
+
+                                            <td>
+
+                                                @if (!line.Counterparts.Any())
+                                                {
+                                                    <span class="text-muted">
+                                                        —
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    @foreach (var other in line.Counterparts)
+                                                    {
+                                                        <div class="small mb-1">
+                                                            <strong>
+                                                                @other.Code
+                                                            </strong>
+                                                            -
+                                                            @(other.Name ?? "-")
+                                                        </div>
+                                                    }
+                                                }
+
+                                            </td>
+
+                                            <td class="text-end font-monospace">
+                                                @line.Debit.ToString("N2")
+                                            </td>
+
+                                            <td class="text-end font-monospace">
+                                                @line.Credit.ToString("N2")
+                                            </td>
+
+                                        </tr>
+                                    }
+                                }
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+                <!-- ======================= -->
+                <!-- Counterparts -->
+                <!-- ======================= -->
+                <div class="tab-pane fade"
+                     id="counterpartPane">
+
+                    <div class="table-responsive">
+
+                        <table class="table table-hover align-middle">
+
+                            <thead class="table-light">
+
+                                <tr>
+                                    <th>الحساب</th>
+                                    <th>الاسم</th>
+                                    <th class="text-end">مدين</th>
+                                    <th class="text-end">دائن</th>
+                                    <th class="text-end">الصافي</th>
+                                    <th class="text-center">القيود</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                @if (!Model.Counterparts.Any())
+                                {
+                                    <tr>
+                                        <td colspan="6"
+                                        class="text-center text-muted py-5">
+                                            لا توجد حسابات مقابلة.
+                                        </td>
+                                    </tr>
+                                }
+                                else
+                                {
+                                    @foreach (var item in Model.Counterparts)
+                                    {
+                                        <tr>
+
+                                            <td>
+                                                <span class="fw-bold font-monospace">
+                                                    @item.Code
+                                                </span>
+                                            </td>
+
+                                            <td>
+                                                @item.Name
+                                            </td>
+
+                                            <td class="text-end font-monospace">
+                                                @item.Debit.ToString("N2")
+                                            </td>
+
+                                            <td class="text-end font-monospace">
+                                                @item.Credit.ToString("N2")
+                                            </td>
+
+                                            <td class="text-end font-monospace fw-bold">
+                                                @item.Net.ToString("N2")
+                                            </td>
+
+                                            <td class="text-center">
+                                                <span class="badge text-bg-light">
+                                                    @item.JournalCount
+                                                </span>
+                                            </td>
+
+                                        </tr>
+                                    }
+                                }
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+                <!-- ======================= -->
+                <!-- Posting Rules -->
+                <!-- ======================= -->
+                <div class="tab-pane fade"
+                     id="rulesPane">
+
+                    @if (!Model.PostingRules.Any())
+                    {
+                        <div class="text-center text-muted py-5">
+
+                            <i class="bi bi-diagram-3 fs-1 d-block mb-3"></i>
+
+                            <div class="fw-semibold">
+                                لا توجد قواعد ترحيل مرتبطة بهذا الحساب.
+                            </div>
+
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="row g-3">
+
+                            @foreach (var rule in Model.PostingRules)
+                            {
+                                <div class="col-xl-6">
+
+                                    <div class="border rounded-4 p-4 h-100">
+
+                                        <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+
+                                            <div>
+
+                                                <div class="fw-bold">
+                                                    @rule.OperationName
+                                                </div>
+
+                                                <div class="small text-muted">
+                                                    @rule.Group
+                                                </div>
+
+                                            </div>
+
+                                            @if (rule.IsDebitSide)
+                                            {
+                                                <span class="badge text-bg-success">
+                                                    طرف مدين
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge text-bg-primary">
+                                                    طرف دائن
+                                                </span>
+                                            }
+
+                                        </div>
+
+                                        <div class="small mb-3">
+                                            @rule.Description
+                                        </div>
+
+                                        <div class="row g-2">
+
+                                            <div class="col-6">
+
+                                                <div class="bg-light rounded-3 p-3">
+
+                                                    <div class="small text-muted mb-1">
+                                                        مدين
+                                                    </div>
+
+                                                    <div class="fw-bold">
+                                                        @rule.DebitAccountCode
+                                                    </div>
+
+                                                    <div class="small">
+                                                        @rule.DebitAccountName
+                                                    </div>
+
+                                                </div>
+
+                                            </div>
+
+                                            <div class="col-6">
+
+                                                <div class="bg-light rounded-3 p-3">
+
+                                                    <div class="small text-muted mb-1">
+                                                        دائن
+                                                    </div>
+
+                                                    <div class="fw-bold">
+                                                        @rule.CreditAccountCode
+                                                    </div>
+
+                                                    <div class="small">
+                                                        @rule.CreditAccountName
+                                                    </div>
+
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+                            }
+
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+    .account-info-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 13px 0;
+        border-bottom: 1px solid #edf0f2;
+    }
+
+        .account-info-row:last-child {
+            border-bottom: 0;
+        }
+
+    .ledger-stat {
+        border: 1px solid #edf0f2;
+        border-radius: 14px;
+        padding: 15px;
+    }
+
+        .ledger-stat span {
+            display: block;
+            font-size: .82rem;
+            color: #6c757d;
+            margin-bottom: 6px;
+        }
+
+        .ledger-stat strong {
+            font-size: 1.1rem;
+        }
+
+    .nav-tabs .nav-link {
+        border: 0;
+        color: #6c757d;
+        font-weight: 600;
+    }
+
+        .nav-tabs .nav-link.active {
+            color: #0d6efd;
+            border-bottom: 2px solid #0d6efd;
+            background: transparent;
+        }
+
+    .table thead th {
+        white-space: nowrap;
+    }
+</style>

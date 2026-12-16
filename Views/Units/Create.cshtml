@@ -1,0 +1,97 @@
+﻿@model Unit
+
+@{
+    ViewData["Title"] = "إضافة وحدة";
+}
+
+<div class="container py-4">
+
+    <div class="card border-0 shadow-sm rounded-4">
+
+        <div class="card-header bg-primary text-white p-4">
+
+            <h4 class="fw-bold mb-1">
+                📏 إضافة وحدة جديدة
+            </h4>
+
+            <small>
+                مثال: KG، PCS، BOX
+            </small>
+
+        </div>
+
+        <div class="card-body p-4">
+
+            <form asp-action="Create"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="All"
+                     class="alert alert-danger"></div>
+
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+
+                        <label asp-for="Code"
+                               class="form-label fw-bold">
+                            كود الوحدة
+                        </label>
+
+                        <input asp-for="Code"
+                               class="form-control"
+                               maxlength="50"
+                               placeholder="مثال: KG" />
+
+                        <span asp-validation-for="Code"
+                              class="text-danger"></span>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label asp-for="Name"
+                               class="form-label fw-bold">
+                            اسم الوحدة
+                        </label>
+
+                        <input asp-for="Name"
+                               class="form-control"
+                               maxlength="100"
+                               placeholder="مثال: كيلو جرام" />
+
+                        <span asp-validation-for="Name"
+                              class="text-danger"></span>
+
+                    </div>
+
+                </div>
+
+                <hr class="my-4" />
+
+                <div class="d-flex justify-content-end gap-2">
+
+                    <a asp-action="Index"
+                       class="btn btn-secondary">
+                        إلغاء
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-primary">
+                        ✅ حفظ الوحدة
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

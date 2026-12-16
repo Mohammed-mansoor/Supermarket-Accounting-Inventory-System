@@ -1,0 +1,220 @@
+﻿@model ApplicationUser
+
+@{
+    ViewData["Title"] = "تفاصيل المستخدم";
+
+    var roles =
+        ViewBag.ActualRoles as IList<string>
+        ?? new List<string>();
+}
+
+<style>
+
+    .user-details-page {
+        max-width: 1000px;
+        margin: 30px auto;
+        padding: 0 15px 40px;
+    }
+
+    .details-header {
+        background: linear-gradient(135deg,#1f4e79,#173b5c);
+        color: white;
+        border-radius: 20px;
+        padding: 25px;
+        margin-bottom: 20px;
+    }
+
+    .details-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 18px;
+        box-shadow: 0 8px 24px rgba(0,0,0,.05);
+        overflow: hidden;
+    }
+
+    .details-body {
+        padding: 25px;
+    }
+
+    .info-label {
+        color: #6b7280;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .info-value {
+        color: #1f2937;
+        font-weight: 700;
+        margin-top: 4px;
+    }
+
+</style>
+
+<div class="user-details-page">
+
+    <div class="details-header">
+
+        <h2 class="mb-1">
+            👤 تفاصيل المستخدم
+        </h2>
+
+        <small>
+            جميع البيانات الإدارية للحساب
+        </small>
+
+    </div>
+
+    <div class="details-card">
+
+        <div class="details-body">
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+
+                    <div class="info-label">
+                        اسم المستخدم
+                    </div>
+
+                    <div class="info-value">
+                        @Model.UserName
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="info-label">
+                        الاسم الكامل
+                    </div>
+
+                    <div class="info-value">
+                        @Model.FullName
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="info-label">
+                        البريد الإلكتروني
+                    </div>
+
+                    <div class="info-value">
+                        @(Model.Email ?? "-")
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="info-label">
+                        الدور
+                    </div>
+
+                    <div class="info-value">
+                        @RoleNames.GetArabicName(Model.Role)
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="info-label">
+                        تاريخ إنشاء الحساب
+                    </div>
+
+                    <div class="info-value">
+                        @Model.CreatedAt.ToString(
+                        "yyyy/MM/dd HH:mm:ss")
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="info-label">
+                        حالة الحساب
+                    </div>
+
+                    <div class="info-value">
+
+                        @if (Model.LockoutEnd.HasValue &&
+                        Model.LockoutEnd >
+                        DateTimeOffset.UtcNow)
+                        {
+                            <span class="badge bg-danger">
+                                موقوف
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">
+                                نشط
+                            </span>
+                        }
+
+                    </div>
+
+                </div>
+
+                <div class="col-12">
+
+                    <div class="info-label mb-2">
+                        الأدوار الفعلية في Identity
+                    </div>
+
+                    @if (roles.Any())
+                    {
+                        foreach (var role in roles)
+                        {
+                            <span class="badge bg-primary me-1">
+                                @RoleNames.GetArabicName(role)
+                            </span>
+                        }
+                    }
+                    else
+                    {
+                        <span class="text-muted">
+                            لا توجد صلاحية Identity مرتبطة.
+                        </span>
+                    }
+
+                </div>
+
+            </div>
+
+            <hr class="my-4" />
+
+            <div class="d-flex gap-2">
+
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+
+                    ↩️ رجوع
+
+                </a>
+
+                <a asp-action="EditRole"
+                   asp-route-id="@Model.Id"
+                   class="btn btn-primary">
+
+                    🔐 تعديل الصلاحية
+
+                </a>
+
+                <button type="button"
+                        onclick="window.print()"
+                        class="btn btn-danger">
+
+                    🖨️ طباعة
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

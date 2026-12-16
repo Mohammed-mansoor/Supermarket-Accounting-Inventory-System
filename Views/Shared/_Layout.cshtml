@@ -1,0 +1,2042 @@
+﻿@{
+    var currentController =
+        ViewContext.RouteData.Values["controller"]?.ToString();
+
+    var currentAction =
+        ViewContext.RouteData.Values["action"]?.ToString();
+
+    string ActiveController(params string[] controllers)
+    {
+        return controllers.Contains(currentController ?? "")
+            ? "active"
+            : "";
+    }
+
+    string ActiveAction(string controller, string action)
+    {
+        return currentController == controller &&
+               currentAction == action
+            ? "active"
+            : "";
+    }
+}
+
+<!DOCTYPE html>
+
+<html lang="ar" dir="rtl">
+
+<head>
+
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>
+        @ViewData["Title"] - Suppermaket
+    </title>
+
+    <!-- =========================================================
+         Bootstrap
+         ========================================================= -->
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+
+    <!-- =========================================================
+         Bootstrap Icons
+         ========================================================= -->
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
+
+    <!-- =========================================================
+         الخط
+         ========================================================= -->
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+
+    <!-- =========================================================
+         CSS المشروع
+         ========================================================= -->
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/Suppermaket.styles.css"
+          asp-append-version="true" />
+
+    <!-- =========================================================
+         Chart.js
+         ========================================================= -->
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    @await RenderSectionAsync("Styles", required: false)
+
+    <!-- =========================================================
+         Layout CSS
+         ========================================================= -->
+
+    <style>
+
+        /* =========================================================
+           المتغيرات
+           ========================================================= */
+
+        :root {
+            --app-primary: #1f4e79;
+            --app-primary-dark: #173b5c;
+            --app-primary-light: #eef4f9;
+
+            --app-bg: #f3f5f8;
+            --app-white: #ffffff;
+
+            --app-text: #1f2937;
+            --app-muted: #6b7280;
+
+            --app-border: #e5e7eb;
+
+            --app-success: #198754;
+            --app-danger: #dc3545;
+            --app-warning: #d97706;
+
+            --app-sidebar-width: 285px;
+
+            --app-shadow:
+                0 8px 25px rgba(0,0,0,.06);
+
+            --app-shadow-hover:
+                0 12px 30px rgba(0,0,0,.10);
+        }
+
+        /* =========================================================
+           عام
+           ========================================================= */
+
+        html {
+            font-size: 14px;
+            position: relative;
+            min-height: 100%;
+            scroll-behavior: smooth;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+
+            background: var(--app-bg);
+            color: var(--app-text);
+
+            font-family:
+                'Cairo',
+                'Tajawal',
+                Tahoma,
+                Arial,
+                sans-serif;
+
+            overflow-x: hidden;
+        }
+
+        /* =========================================================
+           Navbar
+           ========================================================= */
+
+        .app-navbar {
+            position: fixed;
+
+            top: 0;
+            right: 0;
+            left: 0;
+
+            height: 68px;
+
+            z-index: 1100;
+
+            background: rgba(255,255,255,.96);
+
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+
+            border-bottom: 1px solid var(--app-border);
+
+            box-shadow:
+                0 4px 18px rgba(0,0,0,.05);
+        }
+
+        .app-navbar-inner {
+            height: 100%;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            padding:
+                0 20px;
+        }
+
+        /* =========================================================
+           Brand
+           ========================================================= */
+
+        .app-brand {
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+
+            color:
+                var(--app-primary);
+
+            font-size: 18px;
+
+            font-weight: 800;
+
+            text-decoration: none;
+
+            white-space: nowrap;
+        }
+
+        .app-brand:hover {
+            color:
+                var(--app-primary-dark);
+        }
+
+        .app-brand-icon {
+            width: 40px;
+            height: 40px;
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 12px;
+
+            background:
+                var(--app-primary);
+
+            color: #fff;
+
+            box-shadow:
+                0 5px 14px rgba(31,78,121,.20);
+        }
+
+        .app-brand-text {
+            line-height: 1.2;
+        }
+
+        .app-brand-subtitle {
+            display: block;
+
+            margin-top: 3px;
+
+            color:
+                var(--app-muted);
+
+            font-size: 10px;
+
+            font-weight: 500;
+        }
+
+        /* =========================================================
+           Navbar right
+           ========================================================= */
+
+        .app-navbar-right {
+            display: flex;
+
+            align-items: center;
+
+            gap: 8px;
+        }
+
+        .app-mobile-toggle {
+            display: none;
+
+            width: 42px;
+            height: 42px;
+
+            border: 1px solid var(--app-border);
+
+            border-radius: 11px;
+
+            background: #fff;
+
+            color: var(--app-primary);
+
+            font-size: 20px;
+        }
+
+        .app-mobile-toggle:hover {
+            background:
+                var(--app-primary-light);
+        }
+
+        /* =========================================================
+           Sidebar
+           ========================================================= */
+
+        .app-sidebar {
+            position: fixed;
+
+            top: 68px;
+            right: 0;
+
+            width:
+                var(--app-sidebar-width);
+
+            height:
+                calc(100vh - 68px);
+
+            background: #fff;
+
+            border-left:
+                1px solid var(--app-border);
+
+            box-shadow:
+                -4px 0 22px rgba(0,0,0,.05);
+
+            overflow-y: auto;
+
+            z-index: 1050;
+
+            padding:
+                14px 12px 25px;
+        }
+
+        /* =========================================================
+           Sidebar title
+           ========================================================= */
+
+        .app-sidebar-title {
+            padding:
+                8px 10px 12px;
+
+            color:
+                var(--app-muted);
+
+            font-size: 11px;
+
+            font-weight: 700;
+
+            text-transform: uppercase;
+        }
+
+        /* =========================================================
+           Sidebar links
+           ========================================================= */
+
+        .app-side-link {
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+
+            width: 100%;
+
+            min-height: 44px;
+
+            margin-bottom: 4px;
+
+            padding:
+                9px 12px;
+
+            border-radius: 11px;
+
+            color:
+                #374151;
+
+            font-size: 13px;
+
+            font-weight: 600;
+
+            text-decoration: none;
+
+            transition:
+                all .2s ease;
+        }
+
+        .app-side-link:hover {
+            color:
+                var(--app-primary);
+
+            background:
+                #f2f6fa;
+
+            transform:
+                translateX(-2px);
+        }
+
+        .app-side-link.active {
+            color:
+                var(--app-primary);
+
+            background:
+                #eaf2f8;
+
+            font-weight: 800;
+
+            box-shadow:
+                inset -3px 0 0 var(--app-primary);
+        }
+
+        .app-side-icon {
+            width: 25px;
+
+            min-width: 25px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 17px;
+
+            color:
+                var(--app-primary);
+        }
+
+        /* =========================================================
+           Sidebar groups
+           ========================================================= */
+
+        .app-menu-group {
+            margin-bottom: 7px;
+        }
+
+        .app-menu-group summary {
+            list-style: none;
+
+            cursor: pointer;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            gap: 10px;
+
+            min-height: 46px;
+
+            padding:
+                9px 12px;
+
+            border-radius: 11px;
+
+            color:
+                #374151;
+
+            font-size: 13px;
+
+            font-weight: 800;
+
+            transition:
+                all .2s ease;
+        }
+
+        .app-menu-group summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .app-menu-group summary:hover {
+            background:
+                #f2f6fa;
+
+            color:
+                var(--app-primary);
+        }
+
+        .app-menu-summary-content {
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+        }
+
+        .app-menu-arrow {
+            transition:
+                transform .2s ease;
+
+            color:
+                #9ca3af;
+
+            font-size: 12px;
+        }
+
+        .app-menu-group[open]
+        .app-menu-arrow {
+            transform:
+                rotate(180deg);
+        }
+
+        /* =========================================================
+           Group items
+           ========================================================= */
+
+        .app-group-items {
+            margin:
+                3px 7px 8px;
+
+            padding:
+                4px;
+
+            background:
+                #f8fafc;
+
+            border:
+                1px solid #edf0f4;
+
+            border-radius:
+                12px;
+        }
+
+        .app-group-items .app-side-link {
+            min-height: 40px;
+
+            margin: 2px 0;
+
+            padding:
+                8px 10px;
+
+            font-size: 12px;
+        }
+
+        .app-group-items
+        .app-side-icon {
+            font-size: 15px;
+        }
+
+        /* =========================================================
+           Main
+           ========================================================= */
+
+        .app-main {
+            margin-right:
+                var(--app-sidebar-width);
+
+            padding-top:
+                68px;
+
+            min-height:
+                100vh;
+        }
+
+        .app-main-content {
+            padding:
+                28px 35px 20px;
+        }
+
+        /* =========================================================
+           Page title helper
+           ========================================================= */
+
+        .app-page-title {
+            margin-bottom: 22px;
+        }
+
+        .app-page-title h1 {
+            margin: 0;
+
+            font-size: 25px;
+
+            font-weight: 800;
+
+            color:
+                var(--app-text);
+        }
+
+        .app-page-title p {
+            margin:
+                6px 0 0;
+
+            color:
+                var(--app-muted);
+
+            font-size: 12px;
+        }
+
+        /* =========================================================
+           Footer
+           ========================================================= */
+
+        .app-footer {
+            margin-top: 20px;
+
+            padding:
+                18px 10px 22px;
+
+            text-align: center;
+
+            color:
+                var(--app-muted);
+
+            font-size: 11px;
+        }
+
+        /* =========================================================
+           Overlay
+           ========================================================= */
+
+        .app-sidebar-overlay {
+            display: none;
+
+            position: fixed;
+
+            inset: 0;
+
+            z-index: 1040;
+
+            background:
+                rgba(15,23,42,.35);
+
+            backdrop-filter:
+                blur(2px);
+        }
+
+        /* =========================================================
+           Scrollbar
+           ========================================================= */
+
+        .app-sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .app-sidebar::-webkit-scrollbar-track {
+            background:
+                #f8fafc;
+        }
+
+        .app-sidebar::-webkit-scrollbar-thumb {
+            background:
+                #cbd5e1;
+
+            border-radius:
+                10px;
+        }
+
+        /* =========================================================
+           Responsive
+           ========================================================= */
+
+        @@media (max-width: 1100px) {
+
+            :root {
+                --app-sidebar-width: 250px;
+            }
+
+            .app-main-content {
+                padding:
+                    25px 22px;
+            }
+        }
+
+        @@media (max-width: 768px) {
+
+            .app-mobile-toggle {
+                display: flex;
+
+                align-items: center;
+
+                justify-content: center;
+            }
+
+            .app-brand-text {
+                font-size: 14px;
+            }
+
+            .app-brand-subtitle {
+                display: none;
+            }
+
+            .app-sidebar {
+                top: 68px;
+
+                width: 285px;
+
+                transform:
+                    translateX(100%);
+
+                transition:
+                    transform .25s ease;
+            }
+
+            .app-sidebar.open {
+                transform:
+                    translateX(0);
+            }
+
+            .app-sidebar-overlay.show {
+                display: block;
+            }
+
+            .app-main {
+                margin-right: 0;
+            }
+
+            .app-main-content {
+                padding:
+                    20px 14px;
+            }
+        }
+
+        @@media (max-width: 480px) {
+
+            .app-navbar-inner {
+                padding:
+                    0 12px;
+            }
+
+            .app-brand {
+                font-size: 13px;
+            }
+
+            .app-brand-icon {
+                width: 36px;
+                height: 36px;
+            }
+
+            .app-sidebar {
+                width:
+                    min(290px, 88vw);
+            }
+        }
+
+        /* =========================================================
+           Print
+           ========================================================= */
+
+        @@media print {
+
+            .app-navbar,
+            .app-sidebar,
+            .app-sidebar-overlay,
+            .app-footer {
+                display: none !important;
+            }
+
+            .app-main {
+                margin: 0 !important;
+
+                padding: 0 !important;
+            }
+
+            .app-main-content {
+                padding: 0 !important;
+            }
+        }
+
+    </style>
+    <link rel="stylesheet"
+      href="~/css/accounting.css"
+      asp-append-version="true" />
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+</head>
+
+<body>
+
+    <!-- =========================================================
+         Navbar
+         ========================================================= -->
+
+    <header class="app-navbar">
+
+        <div class="app-navbar-inner">
+
+            <div class="app-navbar-right">
+
+                <button type="button"
+                        id="sidebarToggle"
+                        class="app-mobile-toggle"
+                        aria-label="فتح القائمة">
+
+                    <i class="bi bi-list"></i>
+
+                </button>
+
+                <a asp-controller="Home"
+                   asp-action="Index"
+                   class="app-brand">
+
+                    <span class="app-brand-icon">
+
+                        <i class="bi bi-shop"></i>
+
+                    </span>
+
+                    <span class="app-brand-text">
+
+                        شركات الحسين بن محمد للتجارة
+
+                        <span class="app-brand-subtitle">
+
+                            نظام المبيعات والمخزون والمحاسبة
+
+                        </span>
+
+                    </span>
+
+                </a>
+
+            </div>
+
+            <div class="app-navbar-right">
+
+                <partial name="_LoginPartial" />
+
+            </div>
+
+        </div>
+
+    </header>
+
+    <!-- =========================================================
+         Overlay
+         ========================================================= -->
+
+    <div id="sidebarOverlay"
+         class="app-sidebar-overlay">
+    </div>
+
+    <!-- =========================================================
+         Sidebar
+         ========================================================= -->
+
+    <aside id="appSidebar"
+           class="app-sidebar">
+
+        <!-- =====================================================
+             الرئيسية
+             ===================================================== -->
+
+        <div class="app-sidebar-title">
+            الرئيسية
+        </div>
+
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="app-side-link
+                  @ActiveAction("Home", "Index")">
+
+            <span class="app-side-icon">
+                <i class="bi bi-grid-1x2-fill"></i>
+            </span>
+
+            لوحة التحكم
+
+        </a>
+
+        <!-- =====================================================
+             تهيئة النظام
+             ===================================================== -->
+
+        <details class="app-menu-group"
+                 @(currentController == "Categories" ||
+                   currentController == "Units" ||
+                   currentController == "UnitConversions"
+                    ? "open" : "")>
+
+            <summary>
+
+                <span class="app-menu-summary-content">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-sliders"></i>
+                    </span>
+
+                    تهيئة النظام
+
+                </span>
+
+                <i class="bi bi-chevron-down app-menu-arrow"></i>
+
+            </summary>
+
+            <div class="app-group-items">
+
+                <a asp-controller="Categories"
+                   asp-action="Index"
+                   class="app-side-link
+                          @ActiveController("Categories")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-tags-fill"></i>
+                    </span>
+
+                    التصنيفات
+
+                </a>
+
+                <a asp-controller="Units"
+                   asp-action="Index"
+                   class="app-side-link
+                          @ActiveController("Units")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-rulers"></i>
+                    </span>
+
+                    الوحدات
+
+                </a>
+
+                <a asp-controller="UnitConversions"
+                   asp-action="Index"
+                   class="app-side-link
+                          @ActiveController("UnitConversions")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-arrow-left-right"></i>
+                    </span>
+
+                    تحويل الوحدات
+
+                </a>
+
+            </div>
+
+        </details>
+
+        <!-- =====================================================
+             المستخدمون
+             ===================================================== -->
+
+        <details class="app-menu-group"
+                 @(currentController == "Account"
+                    ? "open" : "")>
+
+            <summary>
+
+                <span class="app-menu-summary-content">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-people-fill"></i>
+                    </span>
+
+                    المستخدمون والصلاحيات
+
+                </span>
+
+                <i class="bi bi-chevron-down app-menu-arrow"></i>
+
+            </summary>
+
+            <div class="app-group-items">
+
+                <a asp-controller="Users"
+                   asp-action="Index"
+                   class="app-side-link">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-people-fill"></i>
+                    </span>
+
+                    إدارة المستخدمين
+
+                </a>
+
+                <a asp-controller="Users"
+   asp-action="Create"
+   class="app-side-link">
+
+    <span class="app-side-icon">
+        <i class="bi bi-person-plus-fill"></i>
+    </span>
+
+    إضافة مستخدم
+
+</a><a asp-controller="Roles"
+   asp-action="Index"
+   class="app-side-link">
+
+    <span class="app-side-icon">
+        <i class="bi bi-shield-lock-fill"></i>
+    </span>
+
+    الأدوار والصلاحيات
+
+</a>
+
+            </div>
+
+        </details>
+
+        <!-- =====================================================
+             المبيعات والعملاء
+             ===================================================== -->
+
+        <details class="app-menu-group"
+                 @(currentController == "Customers" ||
+                   currentController == "Sale" ||
+                   currentController == "SaleDetails" ||
+                   currentController == "Return"
+                    ? "open" : "")>
+
+            <summary>
+
+                <span class="app-menu-summary-content">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-cart-check-fill"></i>
+                    </span>
+
+                    المبيعات والعملاء
+
+                </span>
+
+                <i class="bi bi-chevron-down app-menu-arrow"></i>
+
+            </summary>
+
+            <div class="app-group-items">
+
+                <a asp-controller="Customers"
+                   asp-action="Index"
+                   class="app-side-link
+                          @ActiveController("Customers")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-person-badge-fill"></i>
+                    </span>
+
+                    العملاء
+
+                </a>
+
+                <a asp-controller="Customers"
+                   asp-action="Create"
+                   class="app-side-link
+                          @ActiveAction("Customers","Create")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-person-plus"></i>
+                    </span>
+
+                    إضافة عميل
+
+                </a>
+
+                <a asp-controller="Sale"
+                   asp-action="Index"
+                   class="app-side-link
+                          @ActiveController("Sale")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-cart-check"></i>
+                    </span>
+
+                    المبيعات
+
+                </a>
+
+                <a asp-controller="Sale"
+                   asp-action="Create"
+                   class="app-side-link
+                          @ActiveAction("Sale","Create")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-plus-circle"></i>
+                    </span>
+
+                    فاتورة بيع جديدة
+
+                </a>
+
+                <a asp-controller="SaleDetails"
+                   asp-action="Index"
+                   class="app-side-link
+                          @ActiveController("SaleDetails")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-receipt"></i>
+                    </span>
+
+                    تفاصيل المبيعات
+
+                </a>
+
+                <a asp-controller="Return"
+                   asp-action="Index"
+                   class="app-side-link
+                          @ActiveAction("Return","Index")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </span>
+
+                    المرتجعات
+
+                </a>
+
+                <a asp-controller="Return"
+                   asp-action="Create"
+                   class="app-side-link
+                          @ActiveAction("Return","Create")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-plus-square"></i>
+                    </span>
+
+                    تسجيل مرتجع
+
+                </a>
+
+                <a asp-controller="Payments"
+                   asp-action="CustomersStatements"
+                   class="app-side-link
+                          @ActiveAction("Payments","CustomersStatements")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-file-earmark-person"></i>
+                    </span>
+
+                    كشوف حساب العملاء
+
+                </a>
+
+            </div>
+
+        </details>
+
+        <!-- =====================================================
+             المشتريات والموردين
+             ===================================================== -->
+
+        <details class="app-menu-group"
+                 @(currentController == "Suppliers" ||
+                   currentController == "Purchase" ||
+                   currentController == "PurchaseDetails"
+                    ? "open" : "")>
+
+            <summary>
+
+                <span class="app-menu-summary-content">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-bag-fill"></i>
+                    </span>
+
+                    المشتريات والموردين
+
+                </span>
+
+                <i class="bi bi-chevron-down app-menu-arrow"></i>
+
+            </summary>
+
+            <div class="app-group-items">
+
+                <a asp-controller="Suppliers"
+                   asp-action="Index"
+                   class="app-side-link
+                          @ActiveController("Suppliers")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-truck"></i>
+                    </span>
+
+                    الموردون
+
+                </a>
+
+                <a asp-controller="Suppliers"
+                   asp-action="Create"
+                   class="app-side-link
+                          @ActiveAction("Suppliers","Create")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-person-plus"></i>
+                    </span>
+
+                    إضافة مورد
+
+                </a>
+
+                <a asp-controller="Purchase"
+                   asp-action="Index"
+                   class="app-side-link
+                          @ActiveController("Purchase")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-bag-check"></i>
+                    </span>
+
+                    المشتريات
+
+                </a>
+
+                <a asp-controller="Purchase"
+                   asp-action="Create"
+                   class="app-side-link
+                          @ActiveAction("Purchase","Create")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-plus-circle"></i>
+                    </span>
+
+                    فاتورة شراء جديدة
+
+                </a>
+
+                <a asp-controller="PurchaseDetails"
+                   asp-action="Index"
+                   class="app-side-link
+                          @ActiveController("PurchaseDetails")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-receipt-cutoff"></i>
+                    </span>
+
+                    تفاصيل المشتريات
+
+                </a>
+
+                <a asp-controller="Payments"
+                   asp-action="SuppliersStatements"
+                   class="app-side-link
+                          @ActiveAction("Payments","SuppliersStatements")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-file-earmark-text"></i>
+                    </span>
+
+                    كشوف حساب الموردين
+
+                </a>
+
+            </div>
+
+        </details>
+
+        <!-- =====================================================
+             المخزون
+             ===================================================== -->
+
+        <details class="app-menu-group"
+                 @(currentController == "Prodects" ||
+                   currentController == "Inventories" ||
+                   currentController == "StockMovement"
+                    ? "open" : "")>
+
+            <summary>
+
+                <span class="app-menu-summary-content">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-box-seam-fill"></i>
+                    </span>
+
+                    إدارة المخزون
+
+                </span>
+
+                <i class="bi bi-chevron-down app-menu-arrow"></i>
+
+            </summary>
+
+            <div class="app-group-items">
+
+                <a asp-controller="Prodects"
+                   asp-action="Index"
+                   class="app-side-link
+                          @ActiveController("Prodects")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-box-seam"></i>
+                    </span>
+
+                    المنتجات
+
+                </a>
+
+
+                <a asp-controller="Prodects"
+                   asp-action="Create"
+                   class="app-side-link
+                          @ActiveAction("Prodects","Create")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-plus-square"></i>
+                    </span>
+
+                    إضافة منتج
+
+                </a>
+
+                <a asp-controller="Inventories"
+                   asp-action="Index"
+                   class="app-side-link
+                          @ActiveController("Inventories")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-database-fill"></i>
+                    </span>
+
+                    المخزون
+
+                </a>
+
+                <a asp-controller="StockMovement"
+                   asp-action="Index"
+                   class="app-side-link
+                          @ActiveController("StockMovement")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-arrow-left-right"></i>
+                    </span>
+
+                    حركة المخزون
+
+                </a>
+
+                <a asp-controller="Account"
+                   asp-action="StockCards"
+                   class="app-side-link
+                          @ActiveAction("Account","StockCards")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-card-list"></i>
+                    </span>
+
+                    كروت الأصناف
+
+                </a>
+                <a asp-controller="InventoryAdjustment"
+                   asp-action="Index"
+                   class="app-side-link">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-clipboard2-check-fill"></i>
+                    </span>
+
+                    تسويات الجرد
+
+                </a>
+                <a asp-controller="InventoryAdjustment"
+                   asp-action="Create"
+                   class="app-side-link">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-plus-circle-fill"></i>
+                    </span>
+
+                    تنفيذ جرد
+
+                </a>
+
+            </div>
+
+        </details>
+
+        <!-- =====================================================
+             الصندوق والمدفوعات
+             ===================================================== -->
+
+        <details class="app-menu-group"
+                 @(currentController == "CashSession" ||
+                   currentController == "Payments" ||
+                   currentController == "Expenses"
+                    ? "open" : "")>
+
+            <summary>
+
+                <span class="app-menu-summary-content">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-safe2-fill"></i>
+                    </span>
+
+                    الصندوق والمدفوعات
+
+                </span>
+
+                <i class="bi bi-chevron-down app-menu-arrow"></i>
+
+            </summary>
+
+            <div class="app-group-items">
+
+                <a asp-controller="CashSession"
+                   asp-action="Index"
+                   class="app-side-link
+                          @ActiveController("CashSession")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-safe2"></i>
+                    </span>
+
+                    جلسات الصندوق
+
+                </a>
+
+                <a asp-controller="Payments"
+                   asp-action="Index"
+                   class="app-side-link
+                          @ActiveAction("Payments","Index")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-cash-stack"></i>
+                    </span>
+
+                    المدفوعات
+
+                </a>
+               <!-- جميع السندات -->
+<a asp-controller="Payments"
+   asp-action="Index"
+   class="app-side-link @ActiveAction("Payments","Index")">
+
+    <span class="app-side-icon">
+        <i class="bi bi-receipt-cutoff"></i>
+    </span>
+
+    جميع السندات
+
+</a>
+
+<!-- سندات القبض -->
+<a asp-controller="Payments"
+   asp-action="Receipt"
+   class="app-side-link @ActiveAction("Payments","Receipt")">
+
+    <span class="app-side-icon">
+        <i class="bi bi-cash-coin"></i>
+    </span>
+
+    سندات القبض
+
+</a>
+
+<!-- سندات الصرف -->
+<a asp-controller="Payments"
+   asp-action="Payment"
+   class="app-side-link @ActiveAction("Payments","Payment")">
+
+    <span class="app-side-icon">
+        <i class="bi bi-wallet2"></i>
+    </span>
+
+    سندات الصرف
+
+</a>
+
+<!-- السندات المسددة -->
+<a asp-controller="Payments"
+   asp-action="PaidVouchers"
+   class="app-side-link @ActiveAction("Payments","PaidVouchers")">
+
+    <span class="app-side-icon">
+        <i class="bi bi-check-circle-fill"></i>
+    </span>
+
+    السندات المسددة
+
+</a>
+
+<!-- السندات غير المسددة -->
+<a asp-controller="Payments"
+   asp-action="PendingVouchers"
+   class="app-side-link @ActiveAction("Payments","PendingVouchers")">
+
+    <span class="app-side-icon">
+        <i class="bi bi-exclamation-circle-fill"></i>
+    </span>
+
+    السندات غير المسددة
+
+</a>
+
+<!-- كشف حساب العملاء -->
+<a asp-controller="Payments"
+   asp-action="CustomersStatements"
+   class="app-side-link @ActiveAction("Payments","CustomersStatements")">
+
+    <span class="app-side-icon">
+        <i class="bi bi-person-lines-fill"></i>
+    </span>
+
+    كشف حساب العملاء
+
+</a>
+
+<!-- كشف حساب الموردين -->
+<a asp-controller="Payments"
+   asp-action="SuppliersStatements"
+   class="app-side-link @ActiveAction("Payments","SuppliersStatements")">
+
+    <span class="app-side-icon">
+        <i class="bi bi-person-vcard-fill"></i>
+    </span>
+
+    كشف حساب الموردين
+
+</a>
+
+                <a asp-controller="Expenses"
+                   asp-action="Index"
+                   class="app-side-link
+                          @ActiveController("Expenses")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-wallet2"></i>
+                    </span>
+
+                    المصروفات
+
+                </a>
+
+                <a asp-controller="Expenses"
+                   asp-action="Create"
+                   class="app-side-link
+                          @ActiveAction("Expenses","Create")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-plus-circle"></i>
+                    </span>
+
+                    تسجيل مصروف
+
+                </a>
+
+            </div>
+
+        </details>
+
+        <!-- =====================================================
+             المحاسبة
+             ===================================================== -->
+
+        <details class="app-menu-group"
+                 @(currentController == "ChartOfAccount" ||
+                   currentController == "JournalEntries" ||
+                   currentController == "JournalDetails" ||
+                   currentController == "PostingRules" ||
+                   currentController == "Capital" ||
+                   currentController == "AccountingPeriod"
+                    ? "open" : "")>
+
+            <summary>
+
+                <span class="app-menu-summary-content">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-calculator-fill"></i>
+                    </span>
+
+                    المحاسبة
+
+                </span>
+
+                <i class="bi bi-chevron-down app-menu-arrow"></i>
+
+            </summary>
+
+            <div class="app-group-items">
+
+                <!-- الدليل المحاسبي -->
+
+                <a asp-controller="ChartOfAccount"
+                   asp-action="Index"
+                   class="app-side-link
+                          @ActiveAction("ChartOfAccount","Index")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-journal-bookmark-fill"></i>
+                    </span>
+
+                    الدليل المحاسبي
+
+                </a>
+
+                <a asp-controller="ChartOfAccount"
+                   asp-action="Create"
+                   class="app-side-link
+                          @ActiveAction("ChartOfAccount","Create")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-plus-square"></i>
+                    </span>
+
+                    إضافة حساب
+
+                </a>
+
+                <a asp-controller="ChartOfAccount"
+                   asp-action="IndexPeriod"
+                   class="app-side-link
+                          @ActiveAction("ChartOfAccount","IndexPeriod")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-calendar2-range"></i>
+                    </span>
+
+                    ربط الحسابات بالفترات
+
+                </a>
+
+                <!-- القيود -->
+
+                <a asp-controller="JournalEntries"
+                   asp-action="Index"
+                   class="app-side-link
+                          @ActiveAction("JournalEntries","Index")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-journal-check"></i>
+                    </span>
+
+                    القيود اليومية
+
+                </a>
+                
+                <a asp-controller="ManualJournal"
+                   asp-action="Create"
+                   class="app-side-link
+                          @ActiveAction("ManualJournal","Create")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-plus-square"></i>
+                    </span>
+
+                    إضافة قيد يدوي
+
+                </a>
+                <a asp-controller="OpeningBalance"
+   asp-action="Create"
+   class="nav-link">
+
+    <i class="bi bi-door-open-fill me-2"></i>
+    الرصيد الافتتاحي
+
+</a>
+
+                <a asp-controller="JournalDetails"
+                   asp-action="Index"
+                   class="app-side-link
+                          @ActiveController("JournalDetails")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-list-ul"></i>
+                    </span>
+
+                    تفاصيل القيود
+
+                </a>
+
+                <!-- قواعد الترحيل -->
+
+                <a asp-controller="PostingRules"
+                   asp-action="Index"
+                   class="app-side-link
+                          @ActiveController("PostingRules")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-node-plus-fill"></i>
+                    </span>
+
+                    قواعد الترحيل
+
+                </a>
+
+                <!-- رأس المال -->
+
+                <a asp-controller="Capital"
+                   asp-action="Index"
+                   class="app-side-link
+                          @ActiveAction("Capital","Index")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-piggy-bank-fill"></i>
+                    </span>
+
+                    رأس المال والسحوبات
+
+                </a>
+
+                <a asp-controller="Capital"
+                   asp-action="Create"
+                   class="app-side-link
+                          @ActiveAction("Capital","Create")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-plus-circle"></i>
+                    </span>
+
+                    عملية رأس مال / سحب
+
+                </a>
+
+                <!-- الفترات -->
+
+                <a asp-controller="AccountingPeriod"
+                   asp-action="Index"
+                   class="app-side-link
+                          @ActiveAction("AccountingPeriod","Index")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-calendar3"></i>
+                    </span>
+
+                    الفترات المالية
+
+                </a>
+
+                <a asp-controller="AccountingPeriod"
+                   asp-action="Create"
+                   class="app-side-link
+                          @ActiveAction("AccountingPeriod","Create")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-calendar-plus"></i>
+                    </span>
+
+                    إنشاء فترة مالية
+
+                </a>
+
+            </div>
+
+        </details>
+
+        <!-- =====================================================
+             التقارير المحاسبية
+             ===================================================== -->
+
+        <details class="app-menu-group"
+                 @(currentController == "Account"
+                    ? "open" : "")>
+
+            <summary>
+
+                <span class="app-menu-summary-content">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-bar-chart-fill"></i>
+                    </span>
+
+                    التقارير المحاسبية
+
+                </span>
+
+                <i class="bi bi-chevron-down app-menu-arrow"></i>
+
+            </summary>
+
+            <div class="app-group-items">
+
+                <a asp-controller="Account"
+                   asp-action="GeneralLedgerAccounts"
+                   class="app-side-link
+                          @ActiveAction("Account","GeneralLedgerAccounts")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-journal-text"></i>
+                    </span>
+
+                    الأستاذ العام
+
+                </a>
+
+                <a asp-controller="Account"
+                   asp-action="TrialBalance"
+                   class="app-side-link
+                          @ActiveAction("Account","TrialBalance")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-table"></i>
+                    </span>
+
+                    ميزان المراجعة
+
+                </a>
+
+                <a asp-controller="Account"
+                   asp-action="IncomeStatement"
+                   class="app-side-link
+                          @ActiveAction("Account","IncomeStatement")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-graph-up-arrow"></i>
+                    </span>
+
+                    قائمة الدخل
+
+                </a>
+
+                <a asp-controller="Account"
+                   asp-action="BalanceSheet"
+                   class="app-side-link
+                          @ActiveAction("Account","BalanceSheet")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-bank2"></i>
+                    </span>
+
+                    الميزانية العمومية
+
+                </a>
+
+                <a asp-controller="Account"
+                   asp-action="StatementOfChangesInEquity"
+                   class="app-side-link
+                          @ActiveAction("Account","StatementOfChangesInEquity")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-pie-chart-fill"></i>
+                    </span>
+
+                    التغيرات في حقوق الملكية
+
+                </a>
+
+                <a asp-controller="Account"
+                   asp-action="CustomerAging"
+                   class="app-side-link
+                          @ActiveAction("Account","CustomerAging")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-hourglass-split"></i>
+                    </span>
+
+                    أعمار ديون العملاء
+
+                </a>
+
+                <a asp-controller="Account"
+                   asp-action="SupplierAging"
+                   class="app-side-link
+                          @ActiveAction("Account","SupplierAging")">
+
+                    <span class="app-side-icon">
+                        <i class="bi bi-hourglass-bottom"></i>
+                    </span>
+
+                    أعمار ديون الموردين
+
+                </a>
+
+            </div>
+
+        </details>
+
+        <!-- =====================================================
+             الإدارة
+             ===================================================== -->
+
+        <div class="app-sidebar-title mt-3">
+            الإدارة
+        </div>
+
+        <a asp-controller="Account"
+           asp-action="Login"
+           class="app-side-link">
+
+            <span class="app-side-icon">
+                <i class="bi bi-person-circle"></i>
+            </span>
+
+            حسابي / تسجيل الدخول
+
+        </a>
+        
+        <!-- =====================================================
+             سجل النشاطات والنسخ الاحتياطس
+             ===================================================== -->
+
+        <a asp-controller="Audit"
+           asp-action="Index"
+           class="app-side-link
+          @ActiveController("Audit")">
+
+            <span class="app-side-icon">
+                <i class="bi bi-shield-check"></i>
+            </span>
+
+            سجل النشاطات
+
+        </a>
+
+        <a asp-controller="Backup"
+           asp-action="Index"
+           class="app-side-link
+          @ActiveController("Backup")">
+
+            <span class="app-side-icon">
+                <i class="bi bi-database-check"></i>
+            </span>
+
+            النسخ الاحتياطي والاستعادة
+        </a>
+    </aside>
+
+    <!-- =========================================================
+         Main content
+         ========================================================= -->
+
+    <div class="app-main">
+
+        <main class="app-main-content"
+              role="main">
+
+            @RenderBody()
+
+        </main>
+
+        <!-- =====================================================
+             Footer
+             ===================================================== -->
+
+        <footer class="app-footer">
+
+            © @DateTime.Now.Year
+            شركات الحسين بن محمد للتجارة
+
+            <span class="mx-1">•</span>
+
+            نظام المبيعات والمخزون والمحاسبة
+
+        </footer>
+
+    </div>
+
+    <!-- =========================================================
+         Scripts
+         ========================================================= -->
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="~/js/site.js"
+            asp-append-version="true"></script>
+
+    <!-- =========================================================
+         Sidebar mobile script
+         ========================================================= -->
+
+    <script>
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            function () {
+
+                const toggle =
+                    document.getElementById(
+                        "sidebarToggle"
+                    );
+
+                const sidebar =
+                    document.getElementById(
+                        "appSidebar"
+                    );
+
+                const overlay =
+                    document.getElementById(
+                        "sidebarOverlay"
+                    );
+
+                function closeSidebar() {
+
+                    if (!sidebar)
+                        return;
+
+                    sidebar.classList.remove("open");
+
+                    overlay.classList.remove("show");
+
+                }
+
+                if (toggle) {
+
+                    toggle.addEventListener(
+                        "click",
+                        function () {
+
+                            sidebar.classList.toggle(
+                                "open"
+                            );
+
+                            overlay.classList.toggle(
+                                "show"
+                            );
+
+                        }
+                    );
+
+                }
+
+                if (overlay) {
+
+                    overlay.addEventListener(
+                        "click",
+                        closeSidebar
+                    );
+
+                }
+
+                // -------------------------------------------------
+                // إغلاق القائمة بعد اختيار رابط في الجوال
+                // -------------------------------------------------
+
+                document
+                    .querySelectorAll(
+                        ".app-sidebar a"
+                    )
+                    .forEach(function (link) {
+
+                        link.addEventListener(
+                            "click",
+                            function () {
+
+                                if (
+                                    window.innerWidth <= 768
+                                ) {
+                                    closeSidebar();
+                                }
+
+                            }
+                        );
+
+                    });
+
+            }
+        );
+
+    </script>
+
+    @await RenderSectionAsync(
+        "Scripts",
+        required: false
+    )
+
+</body>
+
+</html>

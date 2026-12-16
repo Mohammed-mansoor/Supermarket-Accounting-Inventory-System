@@ -1,0 +1,150 @@
+﻿@model Customer
+
+@{
+    ViewData["Title"] = "حذف العميل";
+    bool hasSales = ViewBag.HasSales ?? false;
+}
+
+<style>
+    .delete-page {
+        max-width: 700px;
+        margin: 45px auto;
+    }
+
+    .delete-card {
+        border: 0;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px rgba(0,0,0,.08);
+    }
+
+    .delete-header {
+        background: linear-gradient(135deg, #dc3545, #b02a37);
+        color: #fff;
+        padding: 25px 30px;
+    }
+
+        .delete-header h3 {
+            margin: 0;
+            font-weight: 800;
+        }
+
+    .delete-body {
+        padding: 30px;
+    }
+
+    .customer-box {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 16px;
+        padding: 20px;
+    }
+
+    .action-btn {
+        border-radius: 12px;
+        padding: 12px 24px;
+        font-weight: 800;
+    }
+</style>
+
+<div class="container-fluid">
+
+    <div class="delete-page">
+
+        <div class="delete-card">
+
+            <div class="delete-header">
+
+                <h3>
+                    <i class="bi bi-trash3-fill me-2"></i>
+                    حذف العميل
+                </h3>
+
+            </div>
+
+            <div class="delete-body">
+
+                @if (hasSales)
+                {
+                    <div class="alert alert-warning">
+
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+
+                        لا يمكن حذف هذا العميل لأنه مرتبط بفواتير مبيعات.
+
+                        <div class="mt-2">
+                            استخدم خيار <strong>تعطيل العميل</strong>
+                            بدلاً من الحذف حتى تبقى البيانات المحاسبية سليمة.
+                        </div>
+
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-danger">
+
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+
+                        هل أنت متأكد من حذف هذا العميل؟
+                        لا يمكن التراجع عن هذه العملية.
+
+                    </div>
+                }
+
+                <div class="customer-box mb-4">
+
+                    <div class="text-muted small">
+                        اسم العميل
+                    </div>
+
+                    <div class="fs-4 fw-bold">
+                        @Model.Name
+                    </div>
+
+                    <div class="mt-2">
+                        @(Model.Phone ?? "لا يوجد رقم هاتف")
+                    </div>
+
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+
+                    @if (!hasSales)
+                    {
+                        <form asp-action="DeleteConfirmed"
+                          method="post">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden"
+                               name="id"
+                               value="@Model.CustomerID" />
+
+                            <button type="submit"
+                                class="btn btn-danger action-btn">
+
+                                <i class="bi bi-trash3-fill me-1"></i>
+                                نعم، حذف العميل
+
+                            </button>
+
+                        </form>
+                    }
+
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary action-btn">
+
+                        <i class="bi bi-arrow-right me-1"></i>
+                        العودة
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

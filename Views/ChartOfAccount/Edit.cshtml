@@ -1,0 +1,232 @@
+﻿@model Suppermaket.Models.ViewModel.ChartOfAccountEditorViewModel
+
+@{
+    ViewData["Title"] = "تعديل الحساب";
+}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+
+            <div class="text-muted small">
+                الدليل المحاسبي / تعديل
+            </div>
+
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-pencil-square me-2"></i>
+                تعديل الحساب
+            </h2>
+
+            <div class="text-muted">
+                @Model.Code - @Model.Name
+            </div>
+
+        </div>
+
+        <a asp-action="Details"
+           asp-route-id="@Model.AccountID"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-right me-1"></i>
+            العودة للحساب
+
+        </a>
+
+    </div>
+
+    <div class="row justify-content-center">
+
+        <div class="col-xl-9">
+
+            @if (Model.IsSystem)
+            {
+                <div class="alert alert-warning border-0 shadow-sm">
+
+                    <i class="bi bi-lock-fill me-2"></i>
+
+                    <strong>حساب نظام محمي:</strong>
+                    هذا الحساب مرتبط بوظائف أساسية في النظام،
+                    لذلك لا يسمح بتغيير بنيته المحاسبية.
+
+                </div>
+            }
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <form asp-action="Edit"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <input asp-for="AccountID"
+                               type="hidden" />
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="alert alert-danger"></div>
+
+                        <div class="row g-4">
+
+                            <div class="col-md-6">
+
+                                <label asp-for="Code"
+                                       class="form-label fw-semibold">
+                                    رقم الحساب
+                                </label>
+
+                                <input asp-for="Code"
+                                       class="form-control"
+                                       readonly="@(Model.IsSystem)" />
+
+                                <span asp-validation-for="Code"
+                                      class="text-danger small"></span>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label asp-for="Name"
+                                       class="form-label fw-semibold">
+                                    اسم الحساب
+                                </label>
+
+                                <input asp-for="Name"
+                                       class="form-control"
+                                       readonly="@(Model.IsSystem)" />
+
+                                <span asp-validation-for="Name"
+                                      class="text-danger small"></span>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label asp-for="Type"
+                                       class="form-label fw-semibold">
+                                    نوع الحساب
+                                </label>
+
+                                <select asp-for="Type"
+                                        asp-items="ViewBag.AccountTypes"
+                                        class="form-select"
+                                        disabled="@(Model.IsSystem)">
+                                </select>
+
+                                <input asp-for="Type"
+                                       type="hidden"
+                                       disabled="@(false)" />
+
+                                <span asp-validation-for="Type"
+                                      class="text-danger small"></span>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label asp-for="ParentID"
+                                       class="form-label fw-semibold">
+                                    الحساب الأب
+                                </label>
+
+                                <select asp-for="ParentID"
+                                        asp-items="ViewBag.ParentAccounts"
+                                        class="form-select"
+                                        disabled="@(Model.IsSystem)">
+                                </select>
+
+                                <span asp-validation-for="ParentID"
+                                      class="text-danger small"></span>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <div class="form-check form-switch">
+
+                                    <input asp-for="AllowPosting"
+                                           class="form-check-input"
+                                           role="switch"
+                                           disabled="@(Model.IsSystem || Model.HasChildren)" />
+
+                                    <label asp-for="AllowPosting"
+                                           class="form-check-label fw-semibold">
+                                        حساب قابل للترحيل
+                                    </label>
+
+                                </div>
+
+                                @if (Model.HasChildren)
+                                {
+                                    <div class="form-text text-warning">
+                                        هذا الحساب يحتوي على حسابات فرعية،
+                                        لذلك يتم اعتباره حساباً تجميعياً.
+                                    </div>
+                                }
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <div class="form-check form-switch">
+
+                                    <input asp-for="IsActive"
+                                           class="form-check-input"
+                                           role="switch"
+                                           disabled="@(Model.IsSystem)" />
+
+                                    <label asp-for="IsActive"
+                                           class="form-check-label fw-semibold">
+                                        الحساب نشط
+                                    </label>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <div class="d-flex justify-content-end gap-2">
+
+                            <a asp-action="Details"
+                               asp-route-id="@Model.AccountID"
+                               class="btn btn-light px-4">
+
+                                إلغاء
+
+                            </a>
+
+                            @if (!Model.IsSystem)
+                            {
+                                <button type="submit"
+                                    class="btn btn-primary px-4">
+
+                                    <i class="bi bi-save me-1"></i>
+                                    حفظ التغييرات
+
+                                </button>
+                            }
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts
+    {
+    <partial name="_ValidationScriptsPartial" />
+}
+

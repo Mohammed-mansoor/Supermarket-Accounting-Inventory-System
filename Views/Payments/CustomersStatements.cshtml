@@ -1,0 +1,68 @@
+﻿@model IEnumerable<Customer>
+
+@{
+    ViewData["Title"] = "كشف حسابات العملاء";
+}
+
+<div class="card shadow">
+
+    <div class="card-header bg-primary text-white">
+        <h4>كشف حسابات العملاء</h4>
+    </div>
+
+    <div class="card-body">
+
+        <table class="table table-hover table-bordered">
+
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>اسم العميل</th>
+                    <th>الهاتف</th>
+                    <th>العنوان</th>
+                    <th width="150">الإجراء</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @{
+                    int i = 1;
+                }
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+
+                        <td>@i</td>
+
+                        <td>@item.Name</td>
+
+                        <td>@item.Phone</td>
+
+                        <td>@item.Address</td>
+
+                        <td>
+
+                            <a asp-action="CustomerStatement"
+                           asp-route-customerId="@item.CustomerID"
+                           class="btn btn-success btn-sm">
+
+                                كشف الحساب
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    i++;
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

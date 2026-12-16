@@ -1,0 +1,101 @@
+﻿@model List<ApplicationUser>
+
+@{
+    ViewData["Title"] = "index";
+}
+
+<div class="container mt-5">
+<div class="card shadow-lg border-0 rounded-4">
+    <div class="card-header bg-gradient text-white rounded-top-4"
+         style="background: linear-gradient(90deg, #198754, #0dcaf0);">
+        <div class="d-flex justify-content-between align-items-center">
+            <h3 class="mb-0 fw-bold">🧾 قائمة المستخدمين</h3>
+                <a asp-action="Register" class="btn btn-light btn-sm fw-bold shadow-sm">
+                ➕ إضافة مستخدم جديد
+            </a>
+        </div>
+    </div>
+
+    <div class="card-body bg-light">
+        <div class="mb-3 text-end">
+            <input type="text" id="searchInput" class="form-control w-25 d-inline-block"
+                   placeholder="ابحث عن أي بيان..." />
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered align-middle text-center shadow-sm bg-white rounded-3" id="UsersTable">
+                <thead class="table-success text-dark">
+        <tr>
+            <th>
+              UserName
+            </th>
+         
+           
+            <th>
+              FullName
+            </th>
+            <th>
+                role
+            </th>
+            <th>
+              CreatedAt
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.UserName)
+            </td>
+         
+            <td>
+                @item.FullName
+            </td>
+            <td>
+               @item.Role
+            </td>
+          
+            <td>
+                @Html.DisplayFor(modelItem => item.CreatedAt)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+@section Scripts {
+    <script>
+        // البحث المباشر في الجدول
+        const searchInput = document.getElementById('searchInput');
+        const table = document.getElementById('UsersTable');
+        const rows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+
+        searchInput.addEventListener('keyup', function () {
+            const filter = searchInput.value.toLowerCase();
+
+            for (let i = 0; i < rows.length; i++) {
+                let cells = rows[i].getElementsByTagName('td');
+                let match = false;
+
+                for (let j = 1; j < cells.length - 1; j++) { // لا يشمل العمود الأول والعمود الأخير (الإجراءات)
+                    if (cells[j].textContent.toLowerCase().includes(filter)) {
+                        match = true;
+                        break;
+                    }
+                }
+
+                rows[i].style.display = match ? "" : "none";
+            }
+        });
+    </script>
+    }

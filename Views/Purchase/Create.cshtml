@@ -1,0 +1,1038 @@
+﻿@model PurchaseRequestViewModel
+
+@{
+    ViewData["Title"] = "فاتورة شراء";
+}
+
+<style>
+    .purchase-create-page {
+        max-width: 1450px;
+        margin: 25px auto;
+    }
+
+    .purchase-card {
+        border: 0;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px rgba(0,0,0,.08);
+    }
+
+    .purchase-header {
+        padding: 25px 30px;
+        background: linear-gradient(135deg,#198754,#0f5132);
+        color: #fff;
+    }
+
+        .purchase-header h3 {
+            margin: 0;
+            font-weight: 900;
+        }
+
+    .purchase-body {
+        padding: 28px;
+    }
+
+    .section-box {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 18px;
+        padding: 21px;
+        margin-bottom: 22px;
+    }
+
+    .section-title {
+        font-size: 18px;
+        font-weight: 900;
+        margin-bottom: 18px;
+    }
+
+    .form-label {
+        font-weight: 800;
+    }
+
+    .form-control,
+    .form-select {
+        border-radius: 12px;
+        padding: 11px 14px;
+    }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #198754;
+            box-shadow: 0 0 0 .2rem rgba(25,135,84,.12);
+        }
+
+    .invoice-code {
+        font-weight: 900;
+        color: #198754;
+        background: #eaf7ef;
+    }
+
+    .table-wrap {
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid #dee2e6;
+    }
+
+    .table {
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+
+        .table thead th {
+            background: #212529;
+            color: #fff;
+            white-space: nowrap;
+        }
+
+    .total-box {
+        background: #e7f1ff;
+        border: 1px solid #b6d4fe;
+        border-radius: 18px;
+        padding: 20px;
+    }
+
+    .total-amount {
+        font-size: 32px;
+        font-weight: 900;
+        color: #0d6efd;
+    }
+
+    .save-btn {
+        border-radius: 13px;
+        padding: 13px 30px;
+        font-weight: 900;
+        font-size: 16px;
+    }
+
+    .empty-details {
+        text-align: center;
+        padding: 40px 15px;
+        color: #6c757d;
+    }
+
+        .empty-details i {
+            font-size: 55px;
+            display: block;
+            margin-bottom: 12px;
+        }
+</style>
+
+<div class="container-fluid">
+
+    <div class="purchase-create-page">
+
+        <div class="purchase-card">
+
+            <div class="purchase-header">
+
+                <h3>
+                    <i class="bi bi-bag-plus-fill me-2"></i>
+                    إنشاء فاتورة شراء
+                </h3>
+
+                <p class="mb-0 mt-1 opacity-75">
+                    تسجيل المشتريات وتحديث المخزون وترحيل العملية محاسبياً.
+                </p>
+
+            </div>
+
+            <div class="purchase-body">
+
+                <div id="errorBox"
+                     class="alert alert-danger d-none">
+                </div>
+
+                <div id="successBox"
+                     class="alert alert-success d-none">
+                </div>
+
+                @Html.AntiForgeryToken()
+
+                <!-- ========================================== -->
+                <!-- بيانات الفاتورة -->
+                <!-- ========================================== -->
+
+                <div class="section-box">
+
+                    <div class="section-title">
+
+                        <i class="bi bi-receipt me-1"></i>
+                        بيانات الفاتورة
+
+                    </div>
+
+                    <div class="row g-3">
+
+                        <div class="col-lg-4">
+
+                            <label class="form-label">
+                                رقم فاتورة الشراء
+                            </label>
+
+                            <input id="Purchasecode"
+                                   class="form-control form-control-lg invoice-code"
+                                   value="@ViewBag.PurchaseCode"
+                                   readonly />
+
+                        </div>
+
+                        <div class="col-lg-4">
+
+                            <label for="supplier"
+                                   class="form-label">
+                                المورد
+                            </label>
+
+                            <select id="supplier"
+                                    class="form-select form-select-lg"
+                                    asp-items="ViewBag.Suppliers">
+
+                                <option value="">
+                                    اختر المورد
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="col-lg-4">
+
+                            <label for="paymentType"
+                                   class="form-label">
+                                طريقة الدفع
+                            </label>
+
+                            <select id="paymentType"
+                                    class="form-select form-select-lg">
+
+                                <option value="Cash">
+                                    نقدي
+                                </option>
+
+                                <option value="Credit">
+                                    آجل
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- ========================================== -->
+                <!-- إضافة المنتجات -->
+                <!-- ========================================== -->
+
+                <div class="section-box">
+
+                    <div class="section-title">
+
+                        <i class="bi bi-box-seam-fill me-1"></i>
+                        إضافة الأصناف
+
+                    </div>
+
+                    <div class="table-wrap">
+
+                        <table class="table table-bordered align-middle">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>الصنف</th>
+                                    <th>سعر الشراء</th>
+                                    <th>الكمية</th>
+                                    <th>الضريبة %</th>
+                                    <th>إجمالي السطر</th>
+                                    <th>الإجراء</th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                <tr>
+
+                                    <td style="min-width:260px;">
+
+                                        <select id="product"
+                                                class="form-select"
+                                                asp-items="ViewBag.Products">
+
+                                            <option value="">
+                                                اختر الصنف
+                                            </option>
+
+                                        </select>
+
+                                    </td>
+
+                                    <td style="min-width:150px;">
+
+                                        <input id="price"
+                                               type="number"
+                                               min="0"
+                                               step="0.01"
+                                               class="form-control" />
+
+                                    </td>
+
+                                    <td style="min-width:130px;">
+
+                                        <input id="qty"
+                                               type="number"
+                                               min="0.01"
+                                               step="0.01"
+                                               value="1"
+                                               class="form-control" />
+
+                                    </td>
+
+                                    <td style="min-width:120px;">
+
+                                        <input id="taxRate"
+                                               type="number"
+                                               min="0"
+                                               max="100"
+                                               step="0.01"
+                                               value="0"
+                                               class="form-control" />
+
+                                    </td>
+
+                                    <td style="min-width:160px;">
+
+                                        <input id="lineTotal"
+                                               type="number"
+                                               readonly
+                                               class="form-control" />
+
+                                    </td>
+
+                                    <td>
+
+                                        <button id="addProduct"
+                                                type="button"
+                                                class="btn btn-success w-100">
+
+                                            <i class="bi bi-plus-circle me-1"></i>
+                                            إضافة
+
+                                        </button>
+
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+                <!-- ========================================== -->
+                <!-- تفاصيل الفاتورة -->
+                <!-- ========================================== -->
+
+                <div class="section-box">
+
+                    <div class="section-title">
+
+                        <i class="bi bi-list-check me-1"></i>
+                        تفاصيل الفاتورة
+
+                    </div>
+
+                    <div class="table-wrap">
+
+                        <div class="table-responsive">
+
+                            <table id="detailsTable"
+                                   class="table table-hover table-bordered">
+
+                                <thead>
+
+                                    <tr>
+
+                                        <th>الصنف</th>
+                                        <th>السعر</th>
+                                        <th>الكمية</th>
+                                        <th>الضريبة</th>
+                                        <th>الإجمالي</th>
+                                        <th>إجراء</th>
+
+                                    </tr>
+
+                                </thead>
+
+                                <tbody>
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                    <div id="emptyDetails"
+                         class="empty-details">
+
+                        <i class="bi bi-basket3"></i>
+
+                        <h5 class="fw-bold">
+                            لم تتم إضافة أصناف
+                        </h5>
+
+                        <p class="mb-0">
+                            أضف الأصناف من الجدول الموجود بالأعلى.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- ========================================== -->
+                <!-- الإجمالي -->
+                <!-- ========================================== -->
+
+                <div class="row mb-4">
+
+                    <div class="col-lg-5 ms-auto">
+
+                        <div class="total-box text-center">
+
+                            <div class="text-muted">
+                                إجمالي فاتورة الشراء
+                            </div>
+
+                            <div id="grandTotal"
+                                 class="total-amount">
+                                0.00
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- ========================================== -->
+                <!-- الأزرار -->
+                <!-- ========================================== -->
+
+                <div class="d-flex flex-wrap gap-2">
+
+                    <button id="save"
+                            type="button"
+                            class="btn btn-success save-btn">
+
+                        <i class="bi bi-check-circle-fill me-1"></i>
+
+                        حفظ فاتورة الشراء
+
+                    </button>
+
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary save-btn">
+
+                        <i class="bi bi-arrow-right me-1"></i>
+
+                        العودة للمشتريات
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <script>
+
+        // ============================================================
+        // البيانات المؤقتة
+        // ============================================================
+
+        let details = [];
+
+        const productSelect =
+            document.getElementById("product");
+
+        const priceInput =
+            document.getElementById("price");
+
+        const qtyInput =
+            document.getElementById("qty");
+
+        const taxRateInput =
+            document.getElementById("taxRate");
+
+        const lineTotalInput =
+            document.getElementById("lineTotal");
+
+        const detailsBody =
+            document.querySelector("#detailsTable tbody");
+
+        const emptyDetails =
+            document.getElementById("emptyDetails");
+
+        const grandTotal =
+            document.getElementById("grandTotal");
+
+        const supplierSelect =
+            document.getElementById("supplier");
+
+        const paymentType =
+            document.getElementById("paymentType");
+
+        const errorBox =
+            document.getElementById("errorBox");
+
+        const successBox =
+            document.getElementById("successBox");
+
+        // ============================================================
+        // عرض رسالة خطأ
+        // ============================================================
+
+        function showError(message) {
+            successBox.classList.add("d-none");
+
+            errorBox.textContent = message;
+
+            errorBox.classList.remove("d-none");
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+        }
+
+        function clearMessages() {
+            errorBox.classList.add("d-none");
+
+            successBox.classList.add("d-none");
+        }
+
+        // ============================================================
+        // حساب إجمالي السطر
+        // ============================================================
+
+        function calculateLineTotal() {
+            const price =
+                parseFloat(priceInput.value) || 0;
+
+            const qty =
+                parseFloat(qtyInput.value) || 0;
+
+            const taxRate =
+                parseFloat(taxRateInput.value) || 0;
+
+            const subtotal =
+                price * qty;
+
+            const tax =
+                subtotal *
+                (taxRate / 100);
+
+            const total =
+                subtotal + tax;
+
+            lineTotalInput.value =
+                total.toFixed(2);
+        }
+
+        [
+            priceInput,
+            qtyInput,
+            taxRateInput
+        ].forEach(input => {
+            input.addEventListener(
+                "input",
+                calculateLineTotal
+            );
+        });
+
+        // ============================================================
+        // جلب سعر التكلفة عند اختيار الصنف
+        // ============================================================
+
+        productSelect.addEventListener(
+            "change",
+            async function () {
+                clearMessages();
+
+                const productId =
+                    this.value;
+
+                if (!productId) {
+                    priceInput.value = "";
+                    calculateLineTotal();
+                    return;
+                }
+
+                try {
+                    const response =
+                        await fetch(
+                            '@Url.Action("GetPrice", "Purchase")?product_id=' +
+                            encodeURIComponent(productId)
+                        );
+
+                    const data =
+                        await response.json();
+
+                    if (!response.ok) {
+                        showError(
+                            data.message ||
+                            "تعذر جلب تكلفة الصنف."
+                        );
+
+                        return;
+                    }
+
+                    priceInput.value =
+                        Number(
+                            data.price || 0
+                        ).toFixed(2);
+
+                    calculateLineTotal();
+
+                }
+                catch
+                {
+                    showError(
+                        "تعذر الاتصال بالخادم لجلب تكلفة الصنف."
+                    );
+                }
+            }
+        );
+
+        // ============================================================
+        // إضافة صنف
+        // ============================================================
+
+        document.getElementById("addProduct")
+            .addEventListener(
+                "click",
+                function () {
+                    clearMessages();
+
+                    const productId =
+                        productSelect.value;
+
+                    const productName =
+                        productSelect.options[
+                            productSelect.selectedIndex
+                        ]?.text || "";
+
+                    const price =
+                        parseFloat(
+                            priceInput.value);
+
+                    const qty =
+                        parseFloat(
+                            qtyInput.value);
+
+                    const taxRate =
+                        parseFloat(
+                            taxRateInput.value) || 0;
+
+                    if (!productId) {
+                        showError(
+                            "يرجى اختيار الصنف."
+                        );
+
+                        return;
+                    }
+
+                    if (!Number.isFinite(price) ||
+                        price <= 0) {
+                        showError(
+                            "سعر الشراء يجب أن يكون أكبر من صفر."
+                        );
+
+                        priceInput.focus();
+
+                        return;
+                    }
+
+                    if (!Number.isFinite(qty) ||
+                        qty <= 0) {
+                        showError(
+                            "الكمية يجب أن تكون أكبر من صفر."
+                        );
+
+                        qtyInput.focus();
+
+                        return;
+                    }
+
+                    if (taxRate < 0 ||
+                        taxRate > 100) {
+                        showError(
+                            "نسبة الضريبة يجب أن تكون بين 0 و100."
+                        );
+
+                        taxRateInput.focus();
+
+                        return;
+                    }
+
+                    const alreadyExists =
+                        details.some(
+                            x =>
+                                String(x.ProductID) ===
+                                String(productId)
+                        );
+
+                    if (alreadyExists) {
+                        showError(
+                            "هذا الصنف موجود بالفعل داخل الفاتورة."
+                        );
+
+                        return;
+                    }
+
+                    const subtotal =
+                        price * qty;
+
+                    const tax =
+                        subtotal *
+                        (taxRate / 100);
+
+                    const total =
+                        subtotal + tax;
+
+                    details.push({
+
+                        ProductID:
+                            Number(productId),
+
+                        UnitPrice:
+                            Number(
+                                price.toFixed(2)
+                            ),
+
+                        Quantity:
+                            Number(
+                                qty.toFixed(2)
+                            ),
+
+                        TaxRate:
+                            Number(
+                                taxRate.toFixed(2)
+                            ),
+
+                        LineTotal:
+                            Number(
+                                total.toFixed(2)
+                            )
+                    });
+
+                    renderDetails();
+
+                    // تنظيف الحقول
+                    productSelect.value = "";
+
+                    priceInput.value = "";
+
+                    qtyInput.value = "1";
+
+                    taxRateInput.value = "0";
+
+                    lineTotalInput.value = "";
+                }
+            );
+
+        // ============================================================
+        // رسم التفاصيل
+        // ============================================================
+
+        function renderDetails() {
+            detailsBody.innerHTML = "";
+
+            emptyDetails.classList.toggle(
+                "d-none",
+                details.length > 0
+            );
+
+            details.forEach(
+                (item, index) => {
+                    const option =
+                        [...productSelect.options]
+                            .find(
+                                x =>
+                                    String(x.value) ===
+                                    String(item.ProductID)
+                            );
+
+                    const productName =
+                        option?.text ||
+                        "صنف";
+
+                    const row =
+                        document.createElement("tr");
+
+                    row.innerHTML = `
+
+                            <td class="fw-bold">
+                                ${escapeHtml(productName)}
+                            </td>
+
+                            <td>
+                                ${item.UnitPrice.toFixed(2)}
+                            </td>
+
+                            <td>
+                                ${item.Quantity.toFixed(2)}
+                            </td>
+
+                            <td>
+                                ${item.TaxRate.toFixed(2)}%
+                            </td>
+
+                            <td class="fw-bold text-success">
+                                ${item.LineTotal.toFixed(2)}
+                            </td>
+
+                            <td>
+
+                                <button type="button"
+                                        class="btn btn-outline-danger btn-sm remove-btn"
+                                        data-index="${index}">
+
+                                    <i class="bi bi-trash3"></i>
+
+                                    حذف
+
+                                </button>
+
+                            </td>
+                        `;
+
+                    detailsBody.appendChild(row);
+                }
+            );
+
+            updateGrandTotal();
+        }
+
+        // ============================================================
+        // حذف صنف
+        // ============================================================
+
+        detailsBody.addEventListener(
+            "click",
+            function (event) {
+                const button =
+                    event.target.closest(
+                        ".remove-btn"
+                    );
+
+                if (!button)
+                    return;
+
+                const index =
+                    Number(
+                        button.dataset.index
+                    );
+
+                details.splice(
+                    index,
+                    1
+                );
+
+                renderDetails();
+            }
+        );
+
+        // ============================================================
+        // إجمالي الفاتورة
+        // ============================================================
+
+        function updateGrandTotal() {
+            const total =
+                details.reduce(
+                    (sum, item) =>
+                        sum + item.LineTotal,
+                    0
+                );
+
+            grandTotal.textContent =
+                total.toFixed(2);
+        }
+
+        // ============================================================
+        // حماية أسماء الأصناف
+        // ============================================================
+
+        function escapeHtml(value) {
+            return String(value)
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#039;");
+        }
+
+        // ============================================================
+        // حفظ الفاتورة
+        // ============================================================
+
+        document.getElementById("save")
+            .addEventListener(
+                "click",
+                async function () {
+                    clearMessages();
+
+                    if (!supplierSelect.value) {
+                        showError(
+                            "يجب اختيار المورد."
+                        );
+
+                        return;
+                    }
+
+                    if (details.length === 0) {
+                        showError(
+                            "يجب إضافة صنف واحد على الأقل."
+                        );
+
+                        return;
+                    }
+
+                    const token =
+                        document.querySelector(
+                            'input[name="__RequestVerificationToken"]'
+                        ).value;
+
+                    const data =
+                    {
+                        SupplierID:
+                            Number(
+                                supplierSelect.value
+                            ),
+
+                        Purchasecode:
+                            document.getElementById(
+                                "Purchasecode"
+                            ).value,
+
+                        Details:
+                            details,
+
+                        Payment:
+                        {
+                            Type:
+                                paymentType.value,
+
+                            Method:
+                                paymentType.value === "Cash"
+                                    ? "Cash"
+                                    : "Credit",
+
+                            // السيرفر يعيد حساب المبلغ الحقيقي
+                            Amount:
+                                0,
+
+                            PayerPayee:
+                                supplierSelect.options[
+                                    supplierSelect.selectedIndex
+                                ]?.text || ""
+                        }
+                    };
+
+                    const saveButton =
+                        document.getElementById("save");
+
+                    saveButton.disabled = true;
+
+                    saveButton.innerHTML = `
+                            <span class="spinner-border spinner-border-sm me-2"></span>
+                            جارٍ حفظ الفاتورة...
+                        `;
+
+                    try {
+                        const response =
+                            await fetch(
+                                '@Url.Action("Create", "Purchase")',
+                                {
+                                    method:
+                                        "POST",
+
+                                    headers:
+                                    {
+                                        "Content-Type":
+                                            "application/json",
+
+                                        "RequestVerificationToken":
+                                            token
+                                    },
+
+                                    body:
+                                        JSON.stringify(data)
+                                }
+                            );
+
+                        const result =
+                            await response.json();
+
+                        if (!response.ok) {
+                            throw new Error(
+                                result.message ||
+                                "تعذر حفظ الفاتورة."
+                            );
+                        }
+
+                        successBox.textContent =
+                            `${result.message} رقم الفاتورة: ${result.purchaseCode}`;
+
+                        successBox.classList.remove(
+                            "d-none"
+                        );
+
+                        setTimeout(
+                            function () {
+                                window.location.href =
+                                    '@Url.Action("Details", "Purchase")' +
+                                    '?id=' +
+                                    result.purchaseId;
+                            },
+                            1000
+                        );
+
+                    }
+                    catch (error) {
+                        showError(
+                            error.message ||
+                            "حدث خطأ غير متوقع."
+                        );
+                    }
+                    finally {
+                        saveButton.disabled = false;
+
+                        saveButton.innerHTML = `
+                                <i class="bi bi-check-circle-fill me-1"></i>
+                                حفظ فاتورة الشراء
+                            `;
+                    }
+                }
+            );
+
+    </script>
+
+}
+

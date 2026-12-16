@@ -1,0 +1,165 @@
+﻿@model Suppermaket.Models.ViewModel.RoleViewModel
+
+@{
+    ViewData["Title"] = "تعديل الدور";
+}
+
+<style>
+    .role-form-page {
+        max-width: 700px;
+        margin: 40px auto;
+    }
+
+    .role-form-card {
+        border: 0;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px rgba(0,0,0,.08);
+    }
+
+    .role-form-header {
+        background: linear-gradient(135deg, #ffc107, #e0a800);
+        color: #212529;
+        padding: 25px 30px;
+    }
+
+        .role-form-header h3 {
+            margin: 0;
+            font-weight: 800;
+        }
+
+    .role-form-body {
+        padding: 30px;
+    }
+
+    .form-control {
+        border-radius: 12px;
+        padding: 13px 15px;
+    }
+
+        .form-control:focus {
+            border-color: #ffc107;
+            box-shadow: 0 0 0 .2rem rgba(255,193,7,.15);
+        }
+
+    .form-label {
+        font-weight: 800;
+    }
+
+    .old-name {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 14px;
+        padding: 15px;
+    }
+
+    .action-btn {
+        border-radius: 12px;
+        padding: 12px 24px;
+        font-weight: 800;
+    }
+</style>
+
+<div class="container-fluid">
+
+    <div class="role-form-page">
+
+        <div class="card role-form-card">
+
+            <div class="role-form-header">
+
+                <h3>
+                    <i class="bi bi-pencil-square me-2"></i>
+                    تعديل الدور
+                </h3>
+
+                <div class="mt-2 opacity-75">
+                    تعديل اسم الدور الحالي.
+                </div>
+
+            </div>
+
+            <div class="role-form-body">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger">
+                </div>
+
+                <div class="old-name mb-4">
+
+                    <div class="text-muted small">
+                        المعرف الداخلي
+                    </div>
+
+                    <div class="fw-bold mt-1">
+                        @Model.Id
+                    </div>
+
+                </div>
+
+                <form asp-action="Edit"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           asp-for="Id" />
+
+                    <div class="mb-4">
+
+                        <label asp-for="RoleName"
+                               class="form-label">
+
+                            اسم الدور
+
+                        </label>
+
+                        <input asp-for="RoleName"
+                               class="form-control form-control-lg"
+                               autocomplete="off"
+                               autofocus />
+
+                        <span asp-validation-for="RoleName"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <div class="d-flex gap-2 flex-wrap">
+
+                        <button type="submit"
+                                class="btn btn-warning action-btn">
+
+                            <i class="bi bi-save-fill me-1"></i>
+
+                            حفظ التعديل
+
+                        </button>
+
+                        <a asp-action="Index"
+                           class="btn btn-outline-secondary action-btn">
+
+                            <i class="bi bi-arrow-right me-1"></i>
+
+                            إلغاء
+
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    }
+

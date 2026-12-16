@@ -1,0 +1,90 @@
+﻿@model Category
+
+@{
+    ViewData["Title"] = "حذف التصنيف";
+}
+
+<div class="container py-4">
+
+    <div class="card border-0 shadow-sm rounded-4">
+
+        <div class="card-header bg-danger text-white p-4">
+
+            <h4 class="fw-bold mb-1">
+                🗑️ حذف التصنيف
+            </h4>
+
+        </div>
+
+        <div class="card-body p-4">
+
+            @if ((ViewBag.ProductsCount ?? 0) > 0)
+            {
+                <div class="alert alert-warning">
+
+                    ⚠️ لا يمكن حذف هذا التصنيف.
+
+                    <br />
+
+                    يوجد
+                    <strong>@ViewBag.ProductsCount</strong>
+                    منتج مرتبط به.
+
+                </div>
+
+                <a asp-action="Index"
+               class="btn btn-secondary">
+
+                    ↩️ رجوع
+
+                </a>
+            }
+            else
+            {
+                <div class="alert alert-danger">
+
+                    هل أنت متأكد من حذف التصنيف:
+
+                    <strong>
+                        @Model.Name
+                    </strong>
+
+                    ؟
+
+                </div>
+
+                <form asp-action="DeleteConfirmed"
+                  method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                       name="id"
+                       value="@Model.CategoryID" />
+
+                    <div class="d-flex gap-2">
+
+                        <a asp-action="Index"
+                       class="btn btn-secondary">
+
+                            إلغاء
+
+                        </a>
+
+                        <button type="submit"
+                            class="btn btn-danger">
+
+                            🗑️ تأكيد الحذف
+
+                        </button>
+
+                    </div>
+
+                </form>
+            }
+
+        </div>
+
+    </div>
+
+</div>

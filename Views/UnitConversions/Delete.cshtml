@@ -1,0 +1,84 @@
+﻿@model UnitConversion
+
+@{
+    ViewData["Title"] = "حذف تحويل الوحدة";
+}
+
+<div class="container py-4">
+
+    <div class="card border-0 shadow-sm rounded-4">
+
+        <div class="card-header bg-danger text-white p-4">
+
+            <h4 class="fw-bold">
+                🗑️ حذف تحويل الوحدة
+            </h4>
+
+        </div>
+
+        <div class="card-body p-4">
+
+            <div class="alert alert-warning">
+
+                هل أنت متأكد من حذف قاعدة التحويل التالية؟
+
+                <hr />
+
+                <strong>
+                    المنتج:
+                </strong>
+                @Model.Product.Name
+
+                <br />
+
+                <strong>
+                    من:
+                </strong>
+                @Model.FromUnit.Name
+
+                <br />
+
+                <strong>
+                    إلى:
+                </strong>
+                @Model.ToUnit.Name
+
+                <br />
+
+                <strong>
+                    المعامل:
+                </strong>
+                @Model.Factor.ToString("N4")
+
+            </div>
+
+            <form asp-action="DeleteConfirmed"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden"
+                       name="id"
+                       value="@Model.ConversionID" />
+
+                <div class="d-flex gap-2">
+
+                    <a asp-action="Index"
+                       class="btn btn-secondary">
+                        إلغاء
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-danger">
+                        🗑️ تأكيد الحذف
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>

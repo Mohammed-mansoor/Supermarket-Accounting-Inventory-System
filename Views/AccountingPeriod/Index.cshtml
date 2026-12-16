@@ -1,0 +1,390 @@
+﻿@model Suppermaket.Models.ViewModel.AccountingPeriodDashboardViewModel
+
+@{
+    ViewData["Title"] = "الفترات المحاسبية";
+}
+
+<div class="container-fluid py-4 period-page">
+
+    <div class="period-header mb-4">
+
+        <div>
+            <div class="text-muted small mb-1">
+                المحاسبة / الإقفال
+            </div>
+
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-calendar-range-fill me-2"></i>
+                الفترات المحاسبية
+            </h2>
+
+            <div class="text-muted">
+                إدارة الفترات المفتوحة والمغلقة ومراجعة جاهزية الإقفال.
+            </div>
+        </div>
+
+        <a asp-action="Create"
+           class="btn btn-primary px-4">
+
+            <i class="bi bi-plus-lg me-1"></i>
+            فترة جديدة
+
+        </a>
+
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success border-0 shadow-sm">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger border-0 shadow-sm">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-lg-4">
+
+            <div class="period-stat">
+
+                <span>إجمالي الفترات</span>
+
+                <strong>
+                    @Model.TotalPeriods
+                </strong>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-4">
+
+            <div class="period-stat">
+
+                <span>الفترات المفتوحة</span>
+
+                <strong class="text-primary">
+                    @Model.OpenPeriods
+                </strong>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-4">
+
+            <div class="period-stat">
+
+                <span>الفترات المغلقة</span>
+
+                <strong class="text-success">
+                    @Model.ClosedPeriods
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    @if (Model.CurrentOpenPeriodId.HasValue)
+    {
+        <div class="current-period mb-4">
+
+            <div class="current-period-icon">
+                <i class="bi bi-unlock-fill"></i>
+            </div>
+
+            <div class="flex-grow-1">
+
+                <div class="small text-muted">
+                    الفترة المفتوحة الحالية
+                </div>
+
+                <div class="fw-bold">
+                    @Model.CurrentOpenStartDate?.ToString("yyyy/MM/dd")
+                    —
+                    @Model.CurrentOpenEndDate?.ToString("yyyy/MM/dd")
+                </div>
+
+            </div>
+
+            <a asp-action="ClosePeriod"
+           asp-route-id="@Model.CurrentOpenPeriodId.Value"
+           class="btn btn-dark">
+
+                <i class="bi bi-lock-fill me-1"></i>
+                مراجعة الإقفال
+
+            </a>
+
+        </div>
+    }
+    else
+    {
+        <div class="current-period inactive mb-4">
+
+            <div class="current-period-icon">
+                <i class="bi bi-lock-fill"></i>
+            </div>
+
+            <div>
+                <div class="fw-bold">
+                    لا توجد فترة مفتوحة حالياً
+                </div>
+
+                <div class="small text-muted">
+                    يمكنك إنشاء فترة جديدة من زر "فترة جديدة".
+                </div>
+            </div>
+
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm period-table-card">
+
+        <div class="card-header bg-white border-0 py-3">
+
+            <div class="fw-bold">
+                سجل الفترات
+            </div>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table align-middle period-table mb-0">
+
+                <thead>
+
+                    <tr>
+                        <th>الفترة</th>
+                        <th>الحالة</th>
+                        <th>نتيجة الفترة</th>
+                        <th>الوضع</th>
+                        <th></th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @if (!Model.Periods.Any())
+                    {
+                        <tr>
+                            <td colspan="5"
+                            class="text-center text-muted py-5">
+
+                                لا توجد فترات محاسبية.
+
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var period in Model.Periods)
+                        {
+                            <tr>
+
+                                <td>
+
+                                    <div class="fw-bold">
+                                        @period.StartDate.ToString("yyyy/MM/dd")
+                                    </div>
+
+                                    <div class="small text-muted">
+                                        إلى
+                                        @period.EndDate.ToString("yyyy/MM/dd")
+                                    </div>
+
+                                </td>
+
+                                <td>
+
+                                    @if (period.Status == "Closed")
+                                    {
+                                        <span class="status-chip closed">
+                                            <i class="bi bi-lock-fill me-1"></i>
+                                            مغلقة
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-chip open">
+                                            <i class="bi bi-unlock-fill me-1"></i>
+                                            مفتوحة
+                                        </span>
+                                    }
+
+                                </td>
+
+                                <td class="font-monospace">
+                                    @period.NetProfit.ToString("N2")
+                                </td>
+
+                                <td>
+
+                                    @if (period.IsCurrent)
+                                    {
+                                        <span class="status-chip current">
+                                            الحالية
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">
+                                            —
+                                        </span>
+                                    }
+
+                                </td>
+
+                                <td class="text-end">
+
+                                    <a asp-action="ClosePeriod"
+                               asp-route-id="@period.PeriodID"
+                               class="btn btn-sm btn-outline-primary">
+
+                                        <i class="bi bi-eye me-1"></i>
+                                        مراجعة
+
+                                    </a>
+
+                                </td>
+
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+
+    .period-page {
+        direction: rtl;
+    }
+
+    .period-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 20px;
+    }
+
+    .period-stat {
+        background: #fff;
+        border: 1px solid #edf0f3;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 .125rem .5rem rgba(0,0,0,.04);
+    }
+
+        .period-stat span {
+            display: block;
+            color: #6c757d;
+            font-size: .8rem;
+        }
+
+        .period-stat strong {
+            display: block;
+            margin-top: 5px;
+            font-size: 1.55rem;
+        }
+
+    .current-period {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 18px;
+        border-radius: 16px;
+        background: #eef7ff;
+        border: 1px solid #d7eafe;
+    }
+
+        .current-period.inactive {
+            background: #f8f9fa;
+            border-color: #e9ecef;
+        }
+
+    .current-period-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fff;
+        color: #0d6efd;
+        font-size: 1.1rem;
+    }
+
+    .period-table-card {
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    .period-table thead th {
+        background: #f8fafc;
+        color: #6c757d;
+        font-size: .75rem;
+        white-space: nowrap;
+    }
+
+    .period-table td,
+    .period-table th {
+        padding: 14px;
+    }
+
+    .status-chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: .7rem;
+        font-weight: 800;
+    }
+
+        .status-chip.open {
+            background: #eaf4ff;
+            color: #0d6efd;
+        }
+
+        .status-chip.closed {
+            background: #ebf8f0;
+            color: #157347;
+        }
+
+        .status-chip.current {
+            background: #fff4d6;
+            color: #946200;
+        }
+
+    @@media (max-width: 768px) {
+
+        .period-header {
+            flex-direction: column;
+        }
+
+        .current-period {
+            flex-wrap: wrap;
+        }
+    }
+
+</style>
+

@@ -1,0 +1,613 @@
+﻿
+@model Suppermaket.Models.ViewModel.PaymentIndexViewModel
+
+@{
+    ViewData["Title"] = "إدارة المدفوعات";
+}
+
+<style>
+
+    .payments-page {
+        max-width: 1500px;
+        margin: 25px auto;
+        padding: 0 15px 50px;
+    }
+
+    .payments-header {
+        background: linear-gradient(135deg,#1f4e79,#173b5c);
+        color: white;
+        border-radius: 24px;
+        padding: 28px;
+        margin-bottom: 22px;
+        box-shadow: 0 12px 30px rgba(0,0,0,.08);
+    }
+
+    .payments-header h1 {
+        margin: 0;
+        font-weight: 800;
+        font-size: 28px;
+    }
+
+    .payments-header p {
+        margin: 8px 0 0;
+        opacity: .82;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(4,1fr);
+        gap: 18px;
+        margin-bottom: 25px;
+    }
+
+    .summary-card {
+        background: white;
+        border-radius: 18px;
+        padding: 20px;
+        border: 1px solid #edf0f4;
+        box-shadow: 0 8px 25px rgba(0,0,0,.05);
+    }
+
+    .summary-label {
+        color: #6b7280;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .summary-value {
+        margin-top: 8px;
+        font-size: 25px;
+        font-weight: 800;
+    }
+
+    .payments-card {
+        background: white;
+        border-radius: 20px;
+        border: 1px solid #edf0f4;
+        box-shadow: 0 8px 25px rgba(0,0,0,.05);
+        overflow: hidden;
+        margin-bottom: 22px;
+    }
+
+    .payments-card-header {
+        padding: 18px 22px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        color: white;
+        font-weight: 800;
+    }
+
+    .header-all {
+        background: linear-gradient(135deg,#1f4e79,#173b5c);
+    }
+
+    .header-paid {
+        background: linear-gradient(135deg,#198754,#146c43);
+    }
+
+    .header-unpaid {
+        background: linear-gradient(135deg,#dc3545,#842029);
+    }
+
+    .header-receipts {
+        background: linear-gradient(135deg,#0d6efd,#0a58ca);
+    }
+
+    .header-payments {
+        background: linear-gradient(135deg,#6f42c1,#59359a);
+    }
+
+    .payments-card-body {
+        padding: 20px;
+    }
+
+    .search-box {
+        background: white;
+        border-radius: 18px;
+        padding: 18px;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 5px 20px rgba(0,0,0,.04);
+        margin-bottom: 22px;
+    }
+
+    .payments-table {
+        margin-bottom: 0;
+    }
+
+    .payments-table th {
+        background: #1f4e79 !important;
+        color: white !important;
+        text-align: center;
+        white-space: nowrap;
+        padding: 13px;
+    }
+
+    .payments-table td {
+        text-align: center;
+        vertical-align: middle;
+        padding: 12px;
+    }
+
+    .payments-table tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .ref-badge {
+        background: #eef3f8;
+        color: #1f4e79;
+        border-radius: 9px;
+        padding: 6px 9px;
+        font-weight: 800;
+        font-size: 12px;
+    }
+
+    .amount-in {
+        color: #198754;
+        font-weight: 800;
+    }
+
+    .amount-out {
+        color: #dc3545;
+        font-weight: 800;
+    }
+
+    .empty-box {
+        padding: 35px 15px;
+        text-align: center;
+        color: #9ca3af;
+    }
+
+    .status-paid {
+        background: #d1e7dd;
+        color: #0f5132;
+    }
+
+    .status-partial {
+        background: #fff3cd;
+        color: #664d03;
+    }
+
+    .status-unpaid {
+        background: #f8d7da;
+        color: #842029;
+    }
+
+    .status-unlinked {
+        background: #e2e3e5;
+        color: #41464b;
+    }
+
+    .type-receipt {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .type-payment {
+        background: #ede9fe;
+        color: #5b21b6;
+    }
+
+    .status-badge,
+    .type-badge {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .table-responsive {
+        border-radius: 12px;
+    }
+
+    @@media(max-width:1100px) {
+
+        .summary-grid {
+            grid-template-columns: repeat(2,1fr);
+        }
+    }
+
+    @@media(max-width:768px) {
+
+        .payments-header h1 {
+            font-size: 23px;
+        }
+
+        .summary-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .payments-card-body {
+            padding: 14px;
+        }
+    }
+
+    @@media print {
+
+        .print-hide,
+        .search-box,
+        .payments-header .btn {
+            display: none !important;
+        }
+
+        .payments-page {
+            max-width: 100%;
+            margin: 0;
+        }
+
+        .payments-card,
+        .summary-card,
+        .payments-header {
+            box-shadow: none !important;
+        }
+    }
+
+</style>
+
+<div class="payments-page">
+
+    <!-- ============================================================
+         Header
+         ============================================================ -->
+
+    <div class="payments-header">
+
+        <div class="d-flex justify-content-between
+                    align-items-center
+                    flex-wrap gap-3">
+
+            <div>
+
+                <h1>
+                    💳 إدارة المدفوعات والسندات
+                </h1>
+
+                <p>
+                    سندات القبض والصرف وحالة سداد الفواتير المرتبطة بها
+                </p>
+
+            </div>
+
+            <div class="d-flex gap-2 print-hide">
+
+                <button onclick="window.print()"
+                        class="btn btn-light fw-bold">
+
+                    🖨️ طباعة
+
+                </button>
+
+                <a asp-action="CustomersStatements"
+                   class="btn btn-outline-light fw-bold">
+
+                    👤 حسابات العملاء
+
+                </a>
+
+                <a asp-action="SuppliersStatements"
+                   class="btn btn-outline-light fw-bold">
+
+                    🚚 حسابات الموردين
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ============================================================
+         Summary
+         ============================================================ -->
+
+    <div class="summary-grid">
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                إجمالي سندات القبض
+            </div>
+
+            <div class="summary-value text-success">
+                @Model.TotalReceipts.ToString("N2")
+            </div>
+
+        </div>
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                إجمالي سندات الصرف
+            </div>
+
+            <div class="summary-value text-danger">
+                @Model.TotalPayments.ToString("N2")
+            </div>
+
+        </div>
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                الفواتير غير المسددة
+            </div>
+
+            <div class="summary-value text-warning">
+                @Model.OpenInvoicesCount
+            </div>
+
+        </div>
+
+        <div class="summary-card">
+
+            <div class="summary-label">
+                إجمالي المستحقات المفتوحة
+            </div>
+
+            <div class="summary-value text-primary">
+                @Model.OpenInvoicesAmount.ToString("N2")
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ============================================================
+         Search
+         ============================================================ -->
+
+    <div class="search-box print-hide">
+
+        <div class="row g-3">
+
+            <div class="col-md-10">
+
+                <input type="text"
+                       id="paymentSearch"
+                       class="form-control"
+                       value="@Model.Search"
+                       placeholder="🔎 ابحث بالمرجع، العميل، المورد، الفاتورة، نوع السند، طريقة الدفع أو حالة السداد..." />
+
+            </div>
+
+            <div class="col-md-2">
+
+                <button type="button"
+                        onclick="clearSearch()"
+                        class="btn btn-outline-secondary w-100">
+
+                    ↻ إعادة
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ============================================================
+         1. جميع السندات
+         ============================================================ -->
+
+    <div class="payments-card searchable-section">
+
+        <div class="payments-card-header header-all">
+
+            <span>
+                📋 جميع السندات
+            </span>
+
+            <span>
+                @Model.AllVouchers.Count سجل
+            </span>
+
+        </div>
+
+        <div class="payments-card-body">
+
+            @await Html.PartialAsync(
+                "_PaymentTable",
+                Model.AllVouchers)
+
+        </div>
+
+    </div>
+
+    <!-- ============================================================
+         2. السندات المسددة
+         ============================================================ -->
+
+    <div class="payments-card searchable-section">
+
+        <div class="payments-card-header header-paid">
+
+            <span>
+                ✅ السندات المرتبطة بفواتير مسددة
+            </span>
+
+            <span>
+                @Model.SettledVouchers.Count سجل
+            </span>
+
+        </div>
+
+        <div class="payments-card-body">
+
+            @await Html.PartialAsync(
+                "_PaymentTable",
+                Model.SettledVouchers)
+
+        </div>
+
+    </div>
+
+    <!-- ============================================================
+         3. السندات غير المسددة / الجزئية
+         ============================================================ -->
+
+    <div class="payments-card searchable-section">
+
+        <div class="payments-card-header header-unpaid">
+
+            <span>
+                ⚠️ السندات المرتبطة بفواتير غير مكتملة السداد
+            </span>
+
+            <span>
+                @Model.UnsettledVouchers.Count سجل
+            </span>
+
+        </div>
+
+        <div class="payments-card-body">
+
+            @await Html.PartialAsync(
+                "_PaymentTable",
+                Model.UnsettledVouchers)
+
+        </div>
+
+    </div>
+
+    <!-- ============================================================
+         4. سندات القبض
+         ============================================================ -->
+
+    <div class="payments-card searchable-section">
+
+        <div class="payments-card-header header-receipts">
+
+            <span>
+                💰 سندات القبض المسددة
+            </span>
+
+            <span>
+                @Model.Receipts.Count سند
+            </span>
+
+        </div>
+
+        <div class="payments-card-body">
+
+            @await Html.PartialAsync(
+                "_PaymentTable",
+                Model.Receipts)
+
+        </div>
+
+    </div>
+
+    <!-- ============================================================
+         5. سندات الصرف
+         ============================================================ -->
+
+    <div class="payments-card searchable-section">
+
+        <div class="payments-card-header header-payments">
+
+            <span>
+                💸 سندات الصرف المسددة
+            </span>
+
+            <span>
+                @Model.Payments.Count سند
+            </span>
+
+        </div>
+
+        <div class="payments-card-body">
+
+            @await Html.PartialAsync(
+                "_PaymentTable",
+                Model.Payments)
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+<script>
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            const search =
+                document.getElementById(
+                    "paymentSearch");
+
+            search.addEventListener(
+                "input",
+                function () {
+
+                    const value =
+                        this.value
+                            .trim()
+                            .toLowerCase();
+
+                    document
+                        .querySelectorAll(
+                            ".searchable-section")
+                        .forEach(function (section) {
+
+                            const rows =
+                                section.querySelectorAll(
+                                    "tbody tr");
+
+                            let visibleCount = 0;
+
+                            rows.forEach(
+                                function (row) {
+
+                                    const match =
+                                        row.innerText
+                                            .toLowerCase()
+                                            .includes(value);
+
+                                    row.style.display =
+                                        match
+                                            ? ""
+                                            : "none";
+
+                                    if (match)
+                                        visibleCount++;
+                                });
+
+                            section.style.display =
+                                visibleCount === 0 &&
+                                value !== ""
+                                    ? "none"
+                                    : "";
+
+                        });
+
+                });
+
+        });
+
+    function clearSearch() {
+
+        const search =
+            document.getElementById(
+                "paymentSearch");
+
+        search.value = "";
+
+        search.dispatchEvent(
+            new Event("input"));
+
+    }
+
+</script>
+
+}
+
+...........

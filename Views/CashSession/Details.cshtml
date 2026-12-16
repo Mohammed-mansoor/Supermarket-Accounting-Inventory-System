@@ -1,0 +1,63 @@
+﻿@model CashSession
+
+@{
+    ViewData["Title"] = "تفاصيل جلسة الكاش";
+}
+
+<h2>تفاصيل جلسة الكاش</h2>
+
+<div class="card mb-3">
+    <div class="card-header">
+        <strong>المستخدم:</strong> @Model.User.FullName (@Model.User.UserName)
+    </div>
+    <div class="card-body">
+        <p><strong>تاريخ فتح الجلسة:</strong> @Model.OpenTime.ToString("yyyy/MM/dd HH:mm")</p>
+        <p><strong>تاريخ إغلاق الجلسة:</strong> @(Model.CloseTime.HasValue ? Model.CloseTime.Value.ToString("yyyy/MM/dd HH:mm") : "لم تغلق بعد")</p>
+        <p><strong>الرصيد الابتدائي:</strong> @Model.OpeningBalance.ToString("N2")</p>
+        <p><strong>الرصيد النهائي:</strong> @Model.ClosingBalance.ToString("N2")</p>
+        <p><strong>الفارق:</strong> @Model.Difference.ToString("N2")</p>
+    </div>
+</div>
+
+<h3>العمليات المسجلة في الجلسة</h3>
+
+<table class="table table-bordered table-striped table-hover">
+    <thead class="table-dark">
+        <tr>
+            <th>#</th>
+            <th>التاريخ والوقت</th>
+            <th>نوع العملية</th>
+            <th>المرجع</th>
+            <th>المبلغ</th>
+            <th>الوضع</th>
+            <th>ملاحظات</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.CashSessionTransactions != null && Model.CashSessionTransactions.Any())
+        {
+            int i = 1;
+            foreach (var tx in Model.CashSessionTransactions.OrderByDescending(t => t.Date))
+            {
+                <tr>
+                    <td>@i</td>
+                    <td>@tx.Date.ToString("yyyy/MM/dd HH:mm")</td>
+                    <td>@tx.OperationType</td>
+                    <td>@tx.Reference</td>
+                    <td>@tx.Amount.ToString("N2")</td>
+                    <td>@(tx.IsIncoming ? "دخل" : "خرج")</td>
+                    <td>@tx.Notes</td>
+                </tr>
+                i++;
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="7" class="text-center">لا توجد عمليات مسجلة لهذه الجلسة.</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a href="@Url.Action("Index", "CashSession")" class="btn btn-secondary mt-3">العودة إلى الجلسات</a>

@@ -1,0 +1,211 @@
+﻿
+@model Suppermaket.Models.ViewModel.PostingRuleEditorViewModel
+
+@{
+    ViewData["Title"] = "إضافة قاعدة ترحيل";
+}
+
+<div class="container-fluid py-4 accounting-page">
+
+    <div class="mb-4">
+
+        <div class="text-muted small">
+            قواعد الترحيل / إضافة
+        </div>
+
+        <h2 class="fw-bold">
+            <i class="bi bi-plus-circle me-2"></i>
+            إضافة قاعدة ترحيل
+        </h2>
+
+    </div>
+
+    <div class="row justify-content-center">
+
+        <div class="col-xl-9">
+
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-body p-4">
+
+                    <form asp-action="Create"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="alert alert-danger"></div>
+
+                        <div class="mb-4">
+
+                            <label asp-for="Operation"
+                                   class="form-label fw-semibold">
+                                العملية المحاسبية
+                            </label>
+
+                            <select asp-for="Operation"
+                                    asp-items="ViewBag.Operations"
+                                    class="form-select"
+                                    id="operationSelect">
+
+                                <option value="">
+                                    اختر العملية
+                                </option>
+
+                            </select>
+
+                            <div id="operationHelp"
+                                 class="form-text mt-2">
+                                اختر العملية لعرض شرحها.
+                            </div>
+
+                            <span asp-validation-for="Operation"
+                                  class="text-danger small"></span>
+
+                        </div>
+
+                        <div class="row g-4">
+
+                            <div class="col-md-6">
+
+                                <label asp-for="DebitAccountID"
+                                       class="form-label fw-semibold">
+                                    الحساب المدين
+                                </label>
+
+                                <select asp-for="DebitAccountID"
+                                        asp-items="ViewBag.DebitAccounts"
+                                        class="form-select">
+
+                                    <option value="0">
+                                        اختر الحساب المدين
+                                    </option>
+
+                                </select>
+
+                                <span asp-validation-for="DebitAccountID"
+                                      class="text-danger small"></span>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label asp-for="CreditAccountID"
+                                       class="form-label fw-semibold">
+                                    الحساب الدائن
+                                </label>
+
+                                <select asp-for="CreditAccountID"
+                                        asp-items="ViewBag.CreditAccounts"
+                                        class="form-select">
+
+                                    <option value="0">
+                                        اختر الحساب الدائن
+                                    </option>
+
+                                </select>
+
+                                <span asp-validation-for="CreditAccountID"
+                                      class="text-danger small"></span>
+
+                            </div>
+
+                            <div class="col-12">
+
+                                <label asp-for="Description"
+                                       class="form-label fw-semibold">
+                                    الوصف
+                                </label>
+
+                                <textarea asp-for="Description"
+                                          class="form-control"
+                                          rows="3"
+                                          placeholder="وصف اختياري لقاعدة الترحيل"></textarea>
+
+                            </div>
+
+                        </div>
+
+                        <div class="alert alert-info border-0 mt-4">
+
+                            <i class="bi bi-info-circle-fill me-2"></i>
+
+                            لا يمكن استخدام الحسابات التجميعية في طرفي القيد.
+                            يجب اختيار حسابات قابلة للترحيل.
+
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+
+                            <a asp-action="Index"
+                               class="btn btn-light px-4">
+                                إلغاء
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-primary px-4">
+
+                                <i class="bi bi-check2-circle me-1"></i>
+                                حفظ القاعدة
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    const operationCatalog = @Html.Raw(
+        System.Text.Json.JsonSerializer.Serialize(
+            Suppermaket.Models.Accounting.PostingOperationCatalog.All
+                .Select(x => new
+                {
+                    code = x.Code,
+                    helpText = x.HelpText
+                })
+        )
+    );
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const select =
+            document.getElementById("operationSelect");
+
+        const help =
+            document.getElementById("operationHelp");
+
+        function updateHelp() {
+
+            const item =
+                operationCatalog.find(
+                    x => x.code === select.value
+                );
+
+            help.textContent =
+                item
+                    ? item.helpText
+                    : "اختر العملية لعرض شرحها.";
+        }
+
+        select.addEventListener(
+            "change",
+            updateHelp);
+
+        updateHelp();
+    });
+</script>
+
+@section Scripts
+{
+    <partial name="_ValidationScriptsPartial" />
+}

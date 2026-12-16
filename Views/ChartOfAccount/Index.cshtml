@@ -1,0 +1,1027 @@
+﻿@using Microsoft.AspNetCore.Mvc.Rendering
+@model Suppermaket.Models.ViewModel.ChartOfAccountDashboardViewModel
+
+@{
+    ViewData["Title"] = "الدليل المحاسبي";
+
+    var accountTypes =
+        ViewBag.AccountTypes as IEnumerable<SelectListItem>
+        ?? Enumerable.Empty<SelectListItem>();
+}
+
+<div class="container-fluid py-4 accounting-page">
+
+    <!-- ===================================================== -->
+    <!-- رأس الصفحة -->
+    <!-- ===================================================== -->
+    <div class="page-header mb-4">
+
+        <div>
+            <div class="breadcrumb-text mb-1">
+                المحاسبة
+                <span class="mx-1">/</span>
+                الدليل المحاسبي
+            </div>
+
+            <h2 class="page-title mb-1">
+                <i class="bi bi-diagram-3-fill me-2"></i>
+                الدليل المحاسبي
+            </h2>
+
+            <div class="page-description">
+                إدارة شجرة الحسابات ومراجعة الأرصدة والحسابات القابلة للترحيل
+            </div>
+        </div>
+
+        <div class="page-actions">
+
+            <a asp-action="Create"
+               class="btn btn-primary px-4">
+
+                <i class="bi bi-plus-lg me-1"></i>
+                حساب جديد
+
+            </a>
+
+            <button type="button"
+                    class="btn btn-outline-secondary"
+                    id="expandAllBtn">
+
+                <i class="bi bi-arrows-expand me-1"></i>
+                فتح الكل
+
+            </button>
+
+            <button type="button"
+                    class="btn btn-outline-secondary"
+                    id="collapseAllBtn">
+
+                <i class="bi bi-arrows-collapse me-1"></i>
+                طي الكل
+
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- الرسائل -->
+    <!-- ===================================================== -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success border-0 shadow-sm alert-dismissible fade show"
+             role="alert">
+
+            <i class="bi bi-check-circle-fill me-2"></i>
+
+            @TempData["Success"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="إغلاق">
+            </button>
+
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger border-0 shadow-sm alert-dismissible fade show"
+             role="alert">
+
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+
+            @TempData["Error"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="إغلاق">
+            </button>
+
+        </div>
+    }
+
+    <!-- ===================================================== -->
+    <!-- بطاقات الإحصائيات -->
+    <!-- ===================================================== -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-xl-3 col-md-6">
+            <div class="summary-card">
+
+                <div class="summary-icon">
+                    <i class="bi bi-collection-fill"></i>
+                </div>
+
+                <div class="summary-content">
+
+                    <div class="summary-label">
+                        إجمالي الحسابات
+                    </div>
+
+                    <div class="summary-value">
+                        @Model.TotalCount
+                    </div>
+
+                    <div class="summary-help">
+                        جميع الحسابات
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="summary-card">
+
+                <div class="summary-icon">
+                    <i class="bi bi-diagram-3"></i>
+                </div>
+
+                <div class="summary-content">
+
+                    <div class="summary-label">
+                        الحسابات الرئيسية
+                    </div>
+
+                    <div class="summary-value">
+                        @Model.MainCount
+                    </div>
+
+                    <div class="summary-help">
+                        جذور شجرة الحسابات
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="summary-card">
+
+                <div class="summary-icon">
+                    <i class="bi bi-diagram-2"></i>
+                </div>
+
+                <div class="summary-content">
+
+                    <div class="summary-label">
+                        الحسابات الفرعية
+                    </div>
+
+                    <div class="summary-value">
+                        @Model.SubCount
+                    </div>
+
+                    <div class="summary-help">
+                        مرتبطة بحسابات أب
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="summary-card">
+
+                <div class="summary-icon">
+                    <i class="bi bi-journal-check"></i>
+                </div>
+
+                <div class="summary-content">
+
+                    <div class="summary-label">
+                        حسابات عليها قيود
+                    </div>
+
+                    <div class="summary-value">
+                        @Model.JournalLinkedCount
+                    </div>
+
+                    <div class="summary-help">
+                        مرتبطة باليومية
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- البحث والفلاتر -->
+    <!-- ===================================================== -->
+    <div class="card border-0 shadow-sm filter-card mb-4">
+
+        <div class="card-body p-4">
+
+            <form asp-action="Index"
+                  method="get"
+                  id="accountFilterForm">
+
+                <div class="row g-3 align-items-end">
+
+                    <!-- البحث -->
+                    <div class="col-xl-5 col-lg-5">
+
+                        <label for="accountSearch"
+                               class="form-label fw-semibold">
+                            البحث في الدليل
+                        </label>
+
+                        <div class="search-box">
+
+                            <i class="bi bi-search"></i>
+
+                            <input type="text"
+                                   id="accountSearch"
+                                   name="search"
+                                   value="@Model.Search"
+                                   class="form-control"
+                                   autocomplete="off"
+                                   placeholder="رقم الحساب أو اسم الحساب..." />
+
+                        </div>
+
+                    </div>
+
+                    <!-- النوع -->
+                    <div class="col-xl-2 col-lg-2 col-md-4">
+
+                        <label for="accountType"
+                               class="form-label fw-semibold">
+                            نوع الحساب
+                        </label>
+
+                        <select id="accountType"
+                                name="type"
+                                class="form-select">
+
+                            <option value="">
+                                كل الأنواع
+                            </option>
+
+                            @foreach (var item in accountTypes)
+                            {
+                                <option value="@item.Value"
+                                        selected="@(Model.Type == item.Value ? "selected" : null)">
+                                    @item.Text
+                                </option>
+                            }
+
+                        </select>
+
+                    </div>
+
+                    <!-- الحالة -->
+                    <div class="col-xl-2 col-lg-2 col-md-4">
+
+                        <label for="accountStatus"
+                               class="form-label fw-semibold">
+                            الحالة
+                        </label>
+
+                        <select id="accountStatus"
+                                name="status"
+                                class="form-select">
+
+                            <option value="all"
+                                    selected="@(Model.Status == "all" ? "selected" : null)">
+                                الكل
+                            </option>
+
+                            <option value="active"
+                                    selected="@(Model.Status == "active" ? "selected" : null)">
+                                النشطة
+                            </option>
+
+                            <option value="inactive"
+                                    selected="@(Model.Status == "inactive" ? "selected" : null)">
+                                المعطلة
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- البنية -->
+                    <div class="col-xl-2 col-lg-2 col-md-4">
+
+                        <label for="accountStructure"
+                               class="form-label fw-semibold">
+                            بنية الحساب
+                        </label>
+
+                        <select id="accountStructure"
+                                name="structure"
+                                class="form-select">
+
+                            <option value="all"
+                                    selected="@(Model.Structure == "all" ? "selected" : null)">
+                                الكل
+                            </option>
+
+                            <option value="main"
+                                    selected="@(Model.Structure == "main" ? "selected" : null)">
+                                رئيسية
+                            </option>
+
+                            <option value="sub"
+                                    selected="@(Model.Structure == "sub" ? "selected" : null)">
+                                فرعية
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- تطبيق -->
+                    <div class="col-xl-1 col-lg-1 col-md-12">
+
+                        <button type="submit"
+                                class="btn btn-dark filter-button w-100">
+
+                            <i class="bi bi-search me-1"></i>
+
+                            تطبيق
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- ===================================================== -->
+    <!-- شجرة الحسابات -->
+    <!-- ===================================================== -->
+    <div class="card border-0 shadow-sm account-tree-card">
+
+        <div class="card-header bg-white border-0 px-4 py-3">
+
+            <div class="tree-header">
+
+                <div>
+
+                    <div class="tree-title">
+
+                        <i class="bi bi-diagram-3-fill me-2"></i>
+
+                        شجرة الحسابات
+
+                    </div>
+
+                    <div class="tree-description">
+
+                        اضغط على السهم لفتح الحسابات الفرعية،
+                        واضغط على اسم الحساب لعرض التفاصيل.
+
+                    </div>
+
+                </div>
+
+                <div class="tree-count">
+
+                    <span>
+                        @Model.Tree.Count
+                    </span>
+
+                    حساب رئيسي ظاهر
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="card-body p-0">
+
+            @if (!Model.Tree.Any())
+            {
+                <div class="empty-state">
+
+                    <div class="empty-icon">
+                        <i class="bi bi-folder2-open"></i>
+                    </div>
+
+                    <div class="empty-title">
+                        لا توجد حسابات مطابقة
+                    </div>
+
+                    <div class="empty-description">
+                        جرّب تغيير كلمة البحث أو الفلاتر.
+                    </div>
+
+                </div>
+            }
+            else
+            {
+                <div id="accountTree"
+                     class="account-tree">
+
+                    @foreach (var root in Model.Tree)
+                    {
+                        @await Html.PartialAsync(
+                            "_AccountTreeNode",
+                            root)
+                    }
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+
+    /* =========================================================
+       الصفحة العامة
+       ========================================================= */
+
+    .accounting-page {
+        direction: rtl;
+    }
+
+    .page-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 20px;
+    }
+
+    .breadcrumb-text {
+        color: #7b8794;
+        font-size: .82rem;
+    }
+
+    .page-title {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: #1f2937;
+    }
+
+    .page-description {
+        color: #6b7280;
+        font-size: .9rem;
+    }
+
+    .page-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    /* =========================================================
+       بطاقات الإحصائيات
+       ========================================================= */
+
+    .summary-card {
+        height: 100%;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 18px;
+        background: #fff;
+        border: 1px solid #edf0f3;
+        border-radius: 16px;
+        box-shadow: 0 .125rem .5rem rgba(0,0,0,.04);
+    }
+
+    .summary-icon {
+        width: 46px;
+        height: 46px;
+        min-width: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 13px;
+        background: #f1f5f9;
+        font-size: 1.2rem;
+    }
+
+    .summary-label {
+        color: #6b7280;
+        font-size: .82rem;
+        margin-bottom: 3px;
+    }
+
+    .summary-value {
+        color: #111827;
+        font-size: 1.45rem;
+        font-weight: 800;
+        line-height: 1.2;
+    }
+
+    .summary-help {
+        color: #9ca3af;
+        font-size: .73rem;
+        margin-top: 3px;
+    }
+
+    /* =========================================================
+       البحث والفلاتر
+       ========================================================= */
+
+    .filter-card {
+        border-radius: 16px;
+    }
+
+    .search-box {
+        position: relative;
+    }
+
+    .search-box i {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #9ca3af;
+        z-index: 2;
+    }
+
+    .search-box input {
+        padding-right: 42px;
+        min-height: 44px;
+    }
+
+    .filter-card .form-select {
+        min-height: 44px;
+    }
+
+    .filter-button {
+        min-height: 44px;
+    }
+
+    /* =========================================================
+       رأس الشجرة
+       ========================================================= */
+
+    .account-tree-card {
+        border-radius: 16px;
+        overflow: visible !important;
+    }
+
+    .tree-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .tree-title {
+        font-weight: 800;
+        font-size: 1rem;
+        color: #1f2937;
+    }
+
+    .tree-description {
+        margin-top: 4px;
+        color: #7b8794;
+        font-size: .78rem;
+    }
+
+    .tree-count {
+        color: #6b7280;
+        font-size: .78rem;
+        white-space: nowrap;
+    }
+
+    .tree-count span {
+        color: #111827;
+        font-weight: 800;
+    }
+
+    /* =========================================================
+       الشجرة
+       ========================================================= */
+
+    .account-tree {
+        background: #fff;
+        padding: 12px;
+        overflow: visible;
+    }
+
+    .account-tree-node {
+        width: 100%;
+    }
+
+    .account-tree-row {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 62px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+        border-radius: 12px;
+        transition:
+            background .15s ease,
+            box-shadow .15s ease;
+    }
+
+    .account-tree-row:hover {
+        background: rgba(13,110,253,.045);
+    }
+
+    .account-tree-toggle {
+        width: 32px;
+        min-width: 32px;
+        height: 32px;
+        border: 0;
+        background: #f3f5f7;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        cursor: pointer;
+    }
+
+    .account-tree-toggle:hover {
+        background: #e6e9ed;
+    }
+
+    .account-tree-toggle-placeholder {
+        width: 32px;
+        min-width: 32px;
+        height: 32px;
+        display: inline-block;
+    }
+
+    .account-node-icon {
+        width: 38px;
+        min-width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: #f1f3f5;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .account-title {
+        min-width: 0;
+        flex: 1;
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .account-title:hover {
+        color: inherit;
+    }
+
+    .account-name {
+        font-weight: 800;
+        color: #1f2937;
+        line-height: 1.4;
+    }
+
+    .account-subtitle {
+        display: block;
+        margin-top: 3px;
+        color: #7b8794;
+        font-size: .76rem;
+        line-height: 1.4;
+    }
+
+    .account-balance {
+        min-width: 145px;
+        text-align: start;
+        font-family: Consolas, monospace;
+        font-size: .9rem;
+        font-weight: 800;
+        direction: ltr;
+    }
+
+    .account-actions {
+        min-width: 42px;
+        position: relative;
+        z-index: 20;
+    }
+
+    .account-children {
+        margin-inline-start: 18px;
+        padding-inline-start: 18px;
+        border-inline-start: 1px dashed #d9dee4;
+    }
+
+    /* =========================================================
+       Dropdown
+       ========================================================= */
+
+    .account-actions .dropdown {
+        position: relative;
+    }
+
+    .account-actions .dropdown-menu {
+        z-index: 9999;
+        min-width: 210px;
+        border: 0;
+        border-radius: 12px;
+        box-shadow: 0 12px 35px rgba(0,0,0,.14);
+    }
+
+    .account-actions .dropdown-item {
+        padding: 9px 14px;
+        font-size: .88rem;
+    }
+
+    .account-actions .dropdown-item i {
+        width: 20px;
+        text-align: center;
+    }
+
+    .system-lock {
+        font-size: .7rem;
+    }
+
+    /* =========================================================
+       الحالة الفارغة
+       ========================================================= */
+
+    .empty-state {
+        padding: 65px 20px;
+        text-align: center;
+        color: #6b7280;
+    }
+
+    .empty-icon {
+        width: 70px;
+        height: 70px;
+        margin: 0 auto 16px;
+        border-radius: 18px;
+        background: #f3f5f7;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.9rem;
+    }
+
+    .empty-title {
+        color: #374151;
+        font-weight: 700;
+    }
+
+    .empty-description {
+        margin-top: 5px;
+        font-size: .84rem;
+    }
+
+    /* =========================================================
+       Responsive
+       ========================================================= */
+
+    @@media (max-width: 992px) {
+
+        .page-header {
+            flex-direction: column;
+        }
+
+        .page-actions {
+            width: 100%;
+        }
+
+    }
+
+   @@media (max-width: 768px) {
+
+        .account-tree-row {
+            gap: 6px;
+        }
+
+        .account-node-icon {
+            display: none;
+        }
+
+        .account-balance {
+            min-width: 90px;
+            font-size: .78rem;
+        }
+
+        .tree-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+    }
+
+    @@media (max-width: 576px) {
+
+        .page-title {
+            font-size: 1.45rem;
+        }
+
+        .page-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            width: 100%;
+        }
+
+        .page-actions .btn:first-child {
+            grid-column: 1 / -1;
+        }
+
+        .account-balance {
+            min-width: 75px;
+        }
+
+    }
+
+</style>
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        // =====================================================
+        // البحث التلقائي
+        // =====================================================
+
+        const form =
+            document.getElementById("accountFilterForm");
+
+        const searchInput =
+            document.getElementById("accountSearch");
+
+        let searchTimer = null;
+
+        if (form && searchInput) {
+
+            searchInput.addEventListener(
+                "input",
+                function () {
+
+                    clearTimeout(searchTimer);
+
+                    searchTimer =
+                        setTimeout(
+                            function () {
+
+                                form.submit();
+
+                            },
+                            500
+                        );
+
+                }
+            );
+
+        }
+
+        // =====================================================
+        // فتح / إغلاق الشجرة
+        // =====================================================
+
+        function setTreeNode(
+            button,
+            expanded) {
+
+            const targetId =
+                button.getAttribute(
+                    "data-target");
+
+            if (!targetId)
+                return;
+
+            const children =
+                document.getElementById(
+                    targetId);
+
+            if (!children)
+                return;
+
+            const icon =
+                button.querySelector("i");
+
+            children.style.display =
+                expanded
+                    ? "block"
+                    : "none";
+
+            button.setAttribute(
+                "aria-expanded",
+                expanded
+                    ? "true"
+                    : "false");
+
+            if (icon) {
+
+                icon.classList.toggle(
+                    "bi-chevron-down",
+                    expanded);
+
+                icon.classList.toggle(
+                    "bi-chevron-left",
+                    !expanded);
+
+            }
+
+        }
+
+        document
+            .querySelectorAll(
+                "[data-tree-toggle]"
+            )
+            .forEach(
+                function (button) {
+
+                    button.addEventListener(
+                        "click",
+                        function (event) {
+
+                            event.preventDefault();
+                            event.stopPropagation();
+
+                            const expanded =
+                                this.getAttribute(
+                                    "aria-expanded"
+                                ) === "true";
+
+                            setTreeNode(
+                                this,
+                                !expanded);
+
+                        });
+
+                });
+
+        // =====================================================
+        // فتح الكل
+        // =====================================================
+
+        const expandAllBtn =
+            document.getElementById(
+                "expandAllBtn");
+
+        if (expandAllBtn) {
+
+            expandAllBtn.addEventListener(
+                "click",
+                function () {
+
+                    document
+                        .querySelectorAll(
+                            "[data-tree-toggle]"
+                        )
+                        .forEach(
+                            function (button) {
+
+                                setTreeNode(
+                                    button,
+                                    true);
+
+                            });
+
+                });
+
+        }
+
+        // =====================================================
+        // طي الكل
+        // =====================================================
+
+        const collapseAllBtn =
+            document.getElementById(
+                "collapseAllBtn");
+
+        if (collapseAllBtn) {
+
+            collapseAllBtn.addEventListener(
+                "click",
+                function () {
+
+                    document
+                        .querySelectorAll(
+                            "[data-tree-toggle]"
+                        )
+                        .forEach(
+                            function (button) {
+
+                                setTreeNode(
+                                    button,
+                                    false);
+
+                            });
+
+                });
+
+        }
+
+    });
+
+</script>

@@ -1,0 +1,227 @@
+﻿@model List<GeneralLedgerRowVM>
+
+@{
+    ViewData["Title"] = "دفتر الأستاذ";
+
+    decimal totalDebit =
+        ViewBag.TotalDebit;
+
+    decimal totalCredit =
+        ViewBag.TotalCredit;
+
+    decimal finalBalance =
+        ViewBag.FinalBalance;
+}
+
+<div class="container-fluid">
+
+    <div class="card shadow mb-4">
+
+        <div class="card-header">
+
+            <h3>
+                دفتر الأستاذ العام
+            </h3>
+
+        </div>
+
+        <div class="card-body">
+
+            <h5>
+                @ViewBag.AccountCode
+                -
+                @ViewBag.AccountName
+            </h5>
+
+        </div>
+
+    </div>
+
+    <form method="get">
+
+        <input type="hidden"
+               name="accountId"
+               value="@ViewBag.AccountID" />
+
+        <div class="row mb-3">
+
+            <div class="col-md-4">
+
+                <label>من تاريخ</label>
+
+                <input type="date"
+                       name="fromDate"
+                       class="form-control"
+                       value="@(ViewBag.FromDate?.ToString("yyyy-MM-dd"))" />
+
+            </div>
+
+            <div class="col-md-4">
+
+                <label>إلى تاريخ</label>
+
+                <input type="date"
+                       name="toDate"
+                       class="form-control"
+                       value="@(ViewBag.ToDate?.ToString("yyyy-MM-dd"))" />
+
+            </div>
+
+            <div class="col-md-4">
+
+                <label>&nbsp;</label>
+
+                <button class="btn btn-success form-control">
+
+                    بحث
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </form>
+
+    <div class="row mb-3">
+
+        <div class="col-md-4">
+
+            <div class="card border-primary">
+
+                <div class="card-body text-center">
+
+                    <h6>إجمالي المدين</h6>
+
+                    <h3>
+                        @totalDebit.ToString("N2")
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="card border-danger">
+
+                <div class="card-body text-center">
+
+                    <h6>إجمالي الدائن</h6>
+
+                    <h3>
+                        @totalCredit.ToString("N2")
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="card border-success">
+
+                <div class="card-body text-center">
+
+                    <h6>الرصيد النهائي</h6>
+
+                    <h3>
+                        @finalBalance.ToString("N2")
+                    </h3>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <table class="table table-bordered table-striped table-hover">
+
+        <thead class="table-dark">
+
+            <tr>
+
+                <th>التاريخ</th>
+
+                <th>المرجع</th>
+
+                <th>البيان</th>
+
+                <th>مدين</th>
+
+                <th>دائن</th>
+
+                <th>الرصيد الجاري</th>
+
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            @foreach (var row in Model)
+            {
+                <tr>
+
+                    <td>
+                        @row.Date.ToString("yyyy/MM/dd")
+                    </td>
+
+                    <td>
+                        @row.RefNo
+                    </td>
+
+                    <td>
+                        @row.Description
+                    </td>
+
+                    <td>
+                        @row.Debit.ToString("N2")
+                    </td>
+
+                    <td>
+                        @row.Credit.ToString("N2")
+                    </td>
+
+                    <td>
+                        @row.Balance.ToString("N2")
+                    </td>
+
+                </tr>
+            }
+
+        </tbody>
+
+        <tfoot class="table-secondary">
+
+            <tr>
+
+                <th colspan="3">
+                    الإجمالي
+                </th>
+
+                <th>
+                    @totalDebit.ToString("N2")
+                </th>
+
+                <th>
+                    @totalCredit.ToString("N2")
+                </th>
+
+                <th>
+                    @finalBalance.ToString("N2")
+                </th>
+
+            </tr>
+
+        </tfoot>
+
+    </table>
+
+</div>

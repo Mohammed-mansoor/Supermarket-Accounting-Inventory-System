@@ -1,0 +1,111 @@
+﻿@model Unit
+
+@{
+    ViewData["Title"] = "تفاصيل الوحدة";
+}
+
+<div class="container py-4">
+
+    <div class="card border-0 shadow-sm rounded-4">
+
+        <div class="card-header bg-primary text-white p-4">
+
+            <h4 class="fw-bold">
+                📏 تفاصيل الوحدة
+            </h4>
+
+        </div>
+
+        <div class="card-body p-4">
+
+            <div class="row g-4">
+
+                <div class="col-md-4">
+
+                    <div class="text-muted small">
+                        رقم الوحدة
+                    </div>
+
+                    <div class="fw-bold fs-5">
+                        @Model.UnitID
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="text-muted small">
+                        الكود
+                    </div>
+
+                    <div class="fw-bold fs-5 text-primary">
+                        @Model.Code
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="text-muted small">
+                        الاسم
+                    </div>
+
+                    <div class="fw-bold fs-5">
+                        @Model.Name
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="text-muted small">
+                        المنتجات المرتبطة
+                    </div>
+
+                    <div class="fw-bold fs-5">
+                        @ViewBag.ProductsCount
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="text-muted small">
+                        تحويلات الوحدات
+                    </div>
+
+                    <div class="fw-bold fs-5">
+                        @ViewBag.ConversionsCount
+                    </div>
+
+                </div>
+
+            </div>
+
+            <hr />
+
+            <div class="d-flex gap-2">
+
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+                    ↩️ رجوع
+                </a>
+
+                <a asp-action="Edit"
+                   asp-route-id="@Model.UnitID"
+                   class="btn btn-primary">
+                    ✏️ تعديل
+                </a>
+
+                <button onclick="window.print()"
+                        class="btn btn-danger">
+                    🖨️ طباعة
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

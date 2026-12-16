@@ -1,0 +1,56 @@
+﻿@model IEnumerable<ChartOfAccount>
+
+@{
+    ViewData["Title"] = "دفتر الأستاذ العام";
+}
+
+<div class="card shadow mb-4">
+    <div class="card-header">
+        <h3>دفتر الأستاذ العام</h3>
+    </div>
+
+    <div class="card-body">
+
+        <table class="table table-bordered table-hover">
+
+            <thead class="table-dark">
+
+                <tr>
+                    <th>الكود</th>
+                    <th>اسم الحساب</th>
+                    <th width="120">عرض</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+
+                        <td>@item.Code</td>
+
+                        <td>@item.Name</td>
+
+                        <td>
+
+                            <a asp-action="GeneralLedger"
+                           asp-route-accountId="@item.AccountID"
+                           class="btn btn-primary btn-sm">
+
+                                عرض الأستاذ
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+</div>

@@ -1,0 +1,171 @@
+﻿@model Suppermaket.Models.ViewModel.RoleViewModel
+
+@{
+    ViewData["Title"] = "إضافة دور";
+}
+
+<style>
+    .role-form-page {
+        max-width: 700px;
+        margin: 40px auto;
+    }
+
+    .role-form-card {
+        border: 0;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 10px 35px rgba(0,0,0,.08);
+    }
+
+    .role-form-header {
+        background: linear-gradient(135deg, #0d6efd, #0a58ca);
+        color: white;
+        padding: 25px 30px;
+    }
+
+        .role-form-header h3 {
+            margin: 0;
+            font-weight: 800;
+        }
+
+    .role-form-body {
+        padding: 30px;
+    }
+
+    .form-control {
+        border-radius: 12px;
+        padding: 13px 15px;
+    }
+
+        .form-control:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 .2rem rgba(13,110,253,.12);
+        }
+
+    .form-label {
+        font-weight: 800;
+    }
+
+    .info-box {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 14px;
+        padding: 16px;
+    }
+
+    .action-btn {
+        border-radius: 12px;
+        padding: 12px 24px;
+        font-weight: 800;
+    }
+</style>
+
+<div class="container-fluid">
+
+    <div class="role-form-page">
+
+        <div class="card role-form-card">
+
+            <div class="role-form-header">
+
+                <h3>
+                    <i class="bi bi-shield-plus me-2"></i>
+                    إضافة دور جديد
+                </h3>
+
+                <div class="mt-2 opacity-75">
+                    أنشئ دوراً جديداً لاستخدامه مع المستخدمين.
+                </div>
+
+            </div>
+
+            <div class="role-form-body">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger">
+                </div>
+
+                <form asp-action="NewRole"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-4">
+
+                        <label asp-for="RoleName"
+                               class="form-label">
+
+                            اسم الدور
+
+                        </label>
+
+                        <input asp-for="RoleName"
+                               class="form-control form-control-lg"
+                               placeholder="مثال: SalesManager"
+                               autocomplete="off"
+                               autofocus />
+
+                        <span asp-validation-for="RoleName"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                    <div class="info-box mb-4">
+
+                        <div class="fw-bold mb-2">
+
+                            <i class="bi bi-info-circle-fill text-primary me-1"></i>
+
+                            ملاحظة مهمة
+
+                        </div>
+
+                        <div class="text-muted">
+
+                            استخدم اسماً واضحاً للدور، ويفضل أن يكون باللغة
+                            الإنجليزية لأنه سيستخدم داخل
+                            <code>Authorize(Roles = "...")</code>.
+
+                        </div>
+
+                    </div>
+
+                    <div class="d-flex gap-2 flex-wrap">
+
+                        <button type="submit"
+                                class="btn btn-primary action-btn">
+
+                            <i class="bi bi-check-circle-fill me-1"></i>
+
+                            إنشاء الدور
+
+                        </button>
+
+                        <a asp-action="Index"
+                           class="btn btn-outline-secondary action-btn">
+
+                            <i class="bi bi-arrow-right me-1"></i>
+
+                            العودة
+
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    }
+

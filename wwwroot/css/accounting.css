@@ -1,0 +1,183 @@
+﻿body {
+}
+
+.accounting-page {
+    direction: rtl;
+}
+
+.page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.summary-card {
+    background: #fff;
+    border: 1px solid #edf0f3;
+    border-radius: 16px;
+    padding: 18px;
+    height: 100%;
+    box-shadow: 0 .125rem .5rem rgba(0,0,0,.04);
+}
+
+    .summary-card span {
+        display: block;
+        color: #6c757d;
+        font-size: .85rem;
+        margin-bottom: 8px;
+    }
+
+    .summary-card strong {
+        display: block;
+        font-size: 1.45rem;
+        font-weight: 800;
+    }
+
+.table thead th {
+    white-space: nowrap;
+}
+
+.table td,
+.table th {
+    vertical-align: middle;
+}
+
+.account-tree {
+    background: #fff;
+}
+
+.account-tree-node {
+    width: 100%;
+}
+
+.account-tree-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 64px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    padding-right: 13px;
+    padding-left: 13px;
+    border-radius: 12px;
+    transition: background .15s ease;
+}
+
+    .account-tree-row:hover {
+        background: rgba(13,110,253,.055);
+    }
+
+.account-tree-toggle {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 8px;
+    background: #f3f5f7;
+    padding: 0;
+}
+
+    .account-tree-toggle:hover {
+        background: #e9ecef;
+    }
+
+.account-tree-toggle-placeholder {
+    width: 32px;
+    min-width: 32px;
+}
+
+.account-node-icon {
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #f1f3f5;
+}
+
+.account-title {
+    min-width: 0;
+    flex: 1;
+    color: inherit;
+}
+
+.account-name {
+    font-weight: 800;
+}
+
+.account-subtitle {
+    display: block;
+    font-size: .78rem;
+    color: #6c757d;
+    margin-top: 3px;
+}
+
+.account-code {
+    font-family: Consolas, monospace;
+    direction: ltr;
+}
+
+.account-balance {
+    min-width: 140px;
+    text-align: start;
+    font-family: Consolas, monospace;
+    font-weight: 800;
+}
+
+.account-actions {
+    min-width: 42px;
+}
+
+.account-children {
+    margin-inline-start: 18px;
+    padding-inline-start: 18px;
+    border-inline-start: 1px dashed #d7dce1;
+}
+
+.dropdown-menu {
+    z-index: 1080;
+}
+
+.rule-side {
+    border: 1px solid #edf0f2;
+    border-radius: 16px;
+    padding: 18px;
+}
+
+.debit-side {
+    border-inline-start: 4px solid #198754;
+}
+
+.credit-side {
+    border-inline-start: 4px solid #0d6efd;
+}
+
+.system-lock {
+    font-size: .72rem;
+}
+
+@media (max-width: 768px) {
+
+    .account-balance {
+        min-width: 90px;
+        font-size: .82rem;
+    }
+
+    .account-tree-row {
+        gap: 6px;
+    }
+
+    .account-node-icon {
+        display: none;
+    }
+
+    .page-heading {
+        align-items: flex-start;
+    }
+}

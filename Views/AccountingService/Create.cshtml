@@ -1,0 +1,77 @@
+﻿@model JournalEntry
+
+@{
+    ViewData["Title"] = "إضافة قيد يومية";
+    var accounts = ViewBag.Accounts as SelectList;
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<form asp-action="Create" method="post">
+    <div class="form-group">
+        <label asp-for="Date"></label>
+        <input asp-for="Date" type="date" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Description"></label>
+        <input asp-for="Description" class="form-control" />
+    </div>
+
+    <h4>تفاصيل القيد</h4>
+    <table class="table" id="detailsTable">
+        <thead>
+            <tr>
+                <th>الحساب</th>
+                <th>مدين</th>
+                <th>دائن</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    <select name="Accounts[0].AccountID" class="form-control">
+                        @foreach (var acc in accounts)
+                        {
+                            <option value="@acc.Value">@acc.Text</option>
+                        }
+                    </select>
+                </td>
+                <td><input name="Accounts[0].Debit" class="form-control" value="0" /></td>
+                <td><input name="Accounts[0].Credit" class="form-control" value="0" /></td>
+                <td><button type="button" class="btn btn-danger btn-sm" onclick="removeRow(this)">X</button></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <button type="button" class="btn btn-secondary" onclick="addRow()">إضافة سطر</button>
+    <br /><br />
+    <button type="submit" class="btn btn-primary">حفظ</button>
+</form>
+
+@section Scripts {
+    <script>
+        let rowIndex = 1;
+        function addRow() {
+            let row = `
+            <tr>
+                <td>
+                    <select name="Accounts[${rowIndex}].AccountID" class="form-control">
+                        ${$("#detailsTable select:first").html()}
+                    </select>
+                </td>
+                <td><input name="Accounts[${rowIndex}].Debit" class="form-control" value="0" /></td>
+                <td><input name="Accounts[${rowIndex}].Credit" class="form-control" value="0" /></td>
+                <td><button type="button" class="btn btn-danger btn-sm" onclick="removeRow(this)">X</button></td>
+            </tr>`;
+            $("#detailsTable tbody").append(row);
+            rowIndex++;
+        }
+
+        function removeRow(btn) {
+            $(btn).closest("tr").remove();
+        }
+    </script>
+}
+

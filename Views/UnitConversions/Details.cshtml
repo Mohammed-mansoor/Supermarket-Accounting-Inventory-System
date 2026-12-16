@@ -1,0 +1,119 @@
+﻿@model UnitConversion
+
+@{
+    ViewData["Title"] = "تفاصيل تحويل الوحدة";
+}
+
+<div class="container py-4">
+
+    <div class="card border-0 shadow-sm rounded-4">
+
+        <div class="card-header bg-primary text-white p-4">
+
+            <h4 class="fw-bold">
+                🔄 تفاصيل تحويل الوحدة
+            </h4>
+
+        </div>
+
+        <div class="card-body p-4">
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+
+                    <div class="text-muted small">
+                        المنتج
+                    </div>
+
+                    <div class="fw-bold fs-5">
+                        @Model.Product.Name
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="text-muted small">
+                        من الوحدة
+                    </div>
+
+                    <div class="fw-bold fs-5">
+                        @Model.FromUnit.Code -
+                        @Model.FromUnit.Name
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="text-muted small">
+                        إلى الوحدة
+                    </div>
+
+                    <div class="fw-bold fs-5">
+                        @Model.ToUnit.Code -
+                        @Model.ToUnit.Name
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="text-muted small">
+                        معامل التحويل
+                    </div>
+
+                    <div class="fw-bold fs-5 text-primary">
+                        @Model.Factor.ToString("N4")
+                    </div>
+
+                </div>
+
+                <div class="col-12">
+
+                    <div class="alert alert-info">
+
+                        <strong>
+                            القاعدة:
+                        </strong>
+
+                        1
+                        @Model.FromUnit.Name
+                        =
+                        @Model.Factor.ToString("N4")
+                        @Model.ToUnit.Name
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <hr />
+
+            <div class="d-flex gap-2">
+
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+                    ↩️ رجوع
+                </a>
+
+                <a asp-action="Edit"
+                   asp-route-id="@Model.ConversionID"
+                   class="btn btn-primary">
+                    ✏️ تعديل
+                </a>
+
+                <button onclick="window.print()"
+                        class="btn btn-danger">
+                    🖨️ طباعة
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

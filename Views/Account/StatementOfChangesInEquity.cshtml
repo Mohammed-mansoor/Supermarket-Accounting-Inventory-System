@@ -1,0 +1,145 @@
+﻿@model StatementOfEquityVM
+
+@{
+    ViewData["Title"] = "قائمة التغير في حقوق الملكية";
+}
+
+<div class="container-fluid">
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body text-center">
+
+            <h2 class="mb-1">
+                قائمة التغير في حقوق الملكية
+            </h2>
+
+            <h5 class="text-muted">
+                Statement Of Changes In Equity
+            </h5>
+
+        </div>
+    </div>
+
+    <div class="row mb-4">
+
+        <div class="col-md-3">
+            <div class="card border-primary shadow-sm">
+                <div class="card-body text-center">
+
+                    <h6>رأس المال</h6>
+
+                    <h3>
+                        @Model.AdditionalCapital.ToString("N2")
+                    </h3>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-success shadow-sm">
+                <div class="card-body text-center">
+
+                    <h6>صافي الربح</h6>
+
+                    <h3>
+                        @Model.NetProfit.ToString("N2")
+                    </h3>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-danger shadow-sm">
+                <div class="card-body text-center">
+
+                    <h6>المسحوبات الشخصية</h6>
+
+                    <h3>
+                        @Model.Withdrawals.ToString("N2")
+                    </h3>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-dark shadow-sm">
+                <div class="card-body text-center">
+
+                    <h6>حقوق الملكية النهائية</h6>
+
+                    <h3>
+                        @Model.ClosingEquity.ToString("N2")
+                    </h3>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm">
+
+        <div class="card-body">
+
+            <table class="table table-bordered table-hover">
+
+                <thead class="table-dark">
+
+                    <tr>
+                        <th>البيان</th>
+                        <th>المبلغ</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>رأس المال</td>
+                        <td>
+                            @Model.AdditionalCapital.ToString("N2")
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>يضاف: صافي الربح</td>
+                        <td>
+                            @Model.NetProfit.ToString("N2")
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>يطرح: المسحوبات الشخصية</td>
+                        <td>
+                            (@Model.Withdrawals.ToString("N2"))
+                        </td>
+                    </tr>
+
+                </tbody>
+
+                <tfoot>
+
+                    <tr class="table-success">
+
+                        <th>
+                            حقوق الملكية آخر المدة
+                        </th>
+
+                        <th>
+                            @Model.ClosingEquity.ToString("N2")
+                        </th>
+
+                    </tr>
+
+                </tfoot>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>

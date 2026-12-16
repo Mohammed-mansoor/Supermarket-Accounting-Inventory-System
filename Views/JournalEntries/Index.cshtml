@@ -1,0 +1,286 @@
+﻿@model Suppermaket.Models.ViewModel.JournalEntriesDashboardViewModel
+
+@{
+    ViewData["Title"] = "القيود اليومية";
+}
+
+<div class="container-fluid py-4 accounting-page">
+
+    <div class="page-heading mb-4">
+
+        <div>
+            <div class="text-muted small mb-1">
+                المحاسبة / اليومية
+            </div>
+
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-journal-check me-2"></i>
+                القيود اليومية
+            </h2>
+
+            <div class="text-muted">
+                مراجعة القيود والتحقق من توازن المدين والدائن
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-xl-3 col-md-6">
+            <div class="summary-card">
+                <span>إجمالي القيود</span>
+                <strong>@Model.TotalEntries</strong>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="summary-card">
+                <span>قيود متزنة</span>
+                <strong class="text-success">
+                    @Model.BalancedEntries
+                </strong>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="summary-card">
+                <span>قيود غير متزنة</span>
+                <strong class="text-danger">
+                    @Model.UnbalancedEntries
+                </strong>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="summary-card">
+                <span>الفرق المحاسبي</span>
+
+                <strong>
+                    @(Math.Abs(Model.TotalDebit - Model.TotalCredit)
+                        .ToString("N2"))
+                </strong>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <form method="get">
+
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-xl-4">
+
+                        <label class="form-label fw-semibold">
+                            بحث
+                        </label>
+
+                        <input name="search"
+                               value="@Model.Search"
+                               class="form-control"
+                               placeholder="المرجع أو البيان أو المستخدم..." />
+
+                    </div>
+
+                    <div class="col-xl-2 col-md-4">
+
+                        <label class="form-label fw-semibold">
+                            من
+                        </label>
+
+                        <input type="date"
+                               name="dateFrom"
+                               value="@(Model.DateFrom?.ToString("yyyy-MM-dd"))"
+                               class="form-control" />
+
+                    </div>
+
+                    <div class="col-xl-2 col-md-4">
+
+                        <label class="form-label fw-semibold">
+                            إلى
+                        </label>
+
+                        <input type="date"
+                               name="dateTo"
+                               value="@(Model.DateTo?.ToString("yyyy-MM-dd"))"
+                               class="form-control" />
+
+                    </div>
+
+                    <div class="col-xl-2 col-md-4">
+
+                        <label class="form-label fw-semibold">
+                            حالة القيد
+                        </label>
+
+                        <select name="status"
+                                class="form-select">
+
+                            <option value="all"
+                                    selected="@(Model.Status == "all" ? "selected" : null)">
+                                الكل
+                            </option>
+
+                            <option value="balanced"
+                                    selected="@(Model.Status == "balanced" ? "selected" : null)">
+                                متزن
+                            </option>
+
+                            <option value="unbalanced"
+                                    selected="@(Model.Status == "unbalanced" ? "selected" : null)">
+                                غير متزن
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-xl-2">
+
+                        <button type="submit"
+                                class="btn btn-dark w-100">
+                            <i class="bi bi-search me-1"></i>
+                            بحث
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white border-0 py-3">
+
+            <strong>
+                سجل القيود
+            </strong>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead class="table-light">
+
+                    <tr>
+
+                        <th>التاريخ</th>
+                        <th>المرجع</th>
+                        <th>البيان</th>
+                        <th>المستخدم</th>
+                        <th class="text-center">السطور</th>
+                        <th class="text-end">مدين</th>
+                        <th class="text-end">دائن</th>
+                        <th>الحالة</th>
+                        <th></th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @if (!Model.Entries.Any())
+                    {
+                        <tr>
+                            <td colspan="9"
+                            class="text-center text-muted py-5">
+                                لا توجد قيود مطابقة.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var item in Model.Entries)
+                        {
+                            <tr>
+
+                                <td>
+                                    @item.Date.ToString("yyyy/MM/dd HH:mm")
+                                </td>
+
+                                <td>
+                                    <span class="badge text-bg-light font-monospace">
+                                        @item.RefNo
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="fw-semibold">
+                                        @item.Description
+                                    </div>
+                                </td>
+
+                                <td>
+                                    @item.UserName
+                                </td>
+
+                                <td class="text-center">
+                                    @item.LinesCount
+                                </td>
+
+                                <td class="text-end font-monospace">
+                                    @item.TotalDebit.ToString("N2")
+                                </td>
+
+                                <td class="text-end font-monospace">
+                                    @item.TotalCredit.ToString("N2")
+                                </td>
+
+                                <td>
+
+                                    @if (item.IsBalanced)
+                                    {
+                                        <span class="badge text-bg-success">
+                                            <i class="bi bi-check-circle me-1"></i>
+                                            متزن
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge text-bg-danger">
+                                            <i class="bi bi-exclamation-triangle me-1"></i>
+                                            غير متزن
+                                        </span>
+                                    }
+
+                                </td>
+
+                                <td class="text-end">
+
+                                    <a asp-action="Details"
+                               asp-route-id="@item.EntryID"
+                               class="btn btn-sm btn-outline-primary">
+
+                                        <i class="bi bi-eye"></i>
+                                        عرض
+
+                                    </a>
+
+                                </td>
+
+                            </tr>
+                        }
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
